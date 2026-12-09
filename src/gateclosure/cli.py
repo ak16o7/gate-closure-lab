@@ -13,6 +13,9 @@ import typer
 
 from gateclosure import __version__
 from gateclosure.adapters.omie import OmieTradesAdapter
+from gateclosure.analytics.config import load_analytics_config
+from gateclosure.analytics.report import write_report
+from gateclosure.analytics.run import run_analytics
 from gateclosure.config import DEFAULT_CONFIG_DIR, load_data_config
 from gateclosure.ingest.build import build_prices, build_trades
 from gateclosure.ingest.downloader import Outcome, PoliteDownloader
@@ -34,12 +37,14 @@ from gateclosure.report.results import (
     with_metric,
     with_phase,
 )
-from gateclosure.spec import load_venue_specs
-from gateclosure.stats.bootstrap import load_bootstrap_config
+from gateclosure.spec import load_market_spec, load_venue_specs
+from gateclosure.stats.bootstrap import UndefinedStatisticError, load_bootstrap_config
 
 EXIT_NOT_IMPLEMENTED = 3
 DEFAULT_RESULTS_PATH = Path("reports/results.json")
 QA_METRIC_PREFIXES = ("market.", "qa.")
+ANALYTICS_PREFIX = "analytics."
+ANALYTICS_TABLES_DIR = "analytics"
 
 ConfigDirOption = Annotated[
     Path, typer.Option(help="Configuration directory.", file_okay=False, exists=True)
@@ -162,9 +167,58 @@ def qa(
 
 
 @app.command()
-def analytics() -> None:
+def analytics(
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+    reports_dir: Annotated[Path, typer.Option(help="Output directory.", file_okay=False)] = Path(
+        "reports"
+    ),
+    images: Annotated[
+        bool, typer.Option("--images/--no-images", help="Render the PNG charts (needs a browser).")
+    ] = True,
+) -> None:
     """Compute the microstructure analytics and write reports/analytics.md."""
-    _not_implemented("analytics", 2)
+    data_cfg = load_data_config(config_dir)
+    cfg = load_analytics_config(config_dir)
+    spec = load_market_spec(cfg.reference_zone, config_dir)
+    try:
+        run = run_analytics(
+            data_cfg.store_dir,
+            data_cfg.store_start,
+            spec,
+            cfg,
+            load_bootstrap_config(config_dir),
+            log=typer.echo,
+        )
+    except UndefinedStatisticError as error:
+        typer.echo(f"analytics: not enough data in the store. {error}", err=True)
+        raise typer.Exit(code=1) from error
+    tables_dir = reports_dir / ANALYTICS_TABLES_DIR
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    for name, table in sorted(run.summary.tables.items()):
+        with (tables_dir / f"{name}.csv").open("wb") as handle:
+            table.write_csv(handle, float_precision=4)
+    results_path = reports_dir / "results.json"
+    previous = load_results(results_path)
+    # Replace every analytics metric so a renamed or dropped statistic cannot linger.
+    kept = {k: m for k, m in previous.metrics.items() if not k.startswith(ANALYTICS_PREFIX)}
+    results = Results(phases=dict(previous.phases), metrics=kept)
+    for key, metric in sorted(run.summary.metrics.items()):
+        results = with_metric(results, key, metric)
+    save_results(results, results_path)
+    chart_list = write_report(
+        results,
+        run.summary.tables,
+        cfg,
+        spec,
+        reports_dir,
+        excluded=run.excluded,
+        generated_on=dt.datetime.now(dt.UTC).date(),
+        render_images=images,
+    )
+    typer.echo(
+        f"wrote {reports_dir / 'analytics.md'} ({len(chart_list)} charts), "
+        f"{len(run.summary.tables)} tables, {len(run.summary.metrics)} metrics"
+    )
 
 
 @app.command()

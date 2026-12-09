@@ -8,6 +8,7 @@ of millions of trades costs a few small matrix products.
 
 from collections.abc import Callable
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
@@ -33,6 +34,13 @@ class _StatsConfig(BaseModel):
     bootstrap: BootstrapConfig
 
 
+MIN_DEFINED_SHARE = 0.99
+
+
+class UndefinedStatisticError(ValueError):
+    """A statistic has no value on the window: too few observations."""
+
+
 def load_bootstrap_config(config_dir: Path = DEFAULT_CONFIG_DIR) -> BootstrapConfig:
     return load_yaml_model(config_dir / "stats.yaml", _StatsConfig).bootstrap
 
@@ -48,28 +56,51 @@ class Estimate:
     level: float
 
 
+@lru_cache(maxsize=8)
 def day_weights(n_days: int, n_resamples: int, seed: int) -> FloatArray:
-    """(n_resamples, n_days) multiplicities of each day in each resample."""
+    """(n_resamples, n_days) multiplicities of each day in each resample.
+
+    Cached (one draw per window and seed); the returned array is read-only.
+    """
     if n_days < 1:
         raise ValueError("bootstrap needs at least one day")
     rng = np.random.default_rng(seed)
     draws = rng.integers(0, n_days, size=(n_resamples, n_days))
     weights = np.zeros((n_resamples, n_days))
     np.add.at(weights, (np.arange(n_resamples)[:, None], draws), 1.0)
+    weights.flags.writeable = False
     return weights
 
 
 def bootstrap(
-    statistic: Callable[[FloatArray], FloatArray], n_days: int, config: BootstrapConfig
+    statistic: Callable[[FloatArray], FloatArray],
+    n_days: int,
+    config: BootstrapConfig,
+    *,
+    min_defined_share: float = MIN_DEFINED_SHARE,
 ) -> Estimate:
     """Point estimate (all weights 1) and percentile interval over day resamples.
 
-    `statistic` maps a (k, n_days) weight matrix to k values.
+    `statistic` maps a (k, n_days) weight matrix to k values. A resample can draw no day
+    with an observation, which leaves a ratio undefined there; such resamples are dropped
+    from the interval, and the statistic is refused when the point estimate is undefined
+    or more than 1 - min_defined_share of resamples are (1% by default).
     """
-    point = float(statistic(np.ones((1, n_days)))[0])
-    replicates = statistic(day_weights(n_days, config.n_resamples, config.seed))
+    with np.errstate(divide="ignore", invalid="ignore"):
+        point = float(statistic(np.ones((1, n_days)))[0])
+        if not np.isfinite(point):
+            raise UndefinedStatisticError(
+                f"the statistic is undefined on these {n_days} delivery days (no observations)"
+            )
+        replicates = statistic(day_weights(n_days, config.n_resamples, config.seed))
+    finite = replicates[np.isfinite(replicates)]
+    if finite.size < min_defined_share * replicates.size:
+        raise UndefinedStatisticError(
+            f"the statistic is undefined in {replicates.size - finite.size} of "
+            f"{replicates.size} resamples of {n_days} delivery days"
+        )
     tail = (1.0 - config.level) / 2.0
-    low, high = np.quantile(replicates, [tail, 1.0 - tail])
+    low, high = np.quantile(finite, [tail, 1.0 - tail])
     return Estimate(
         value=point,
         low=float(low),
@@ -123,3 +154,51 @@ def median_of_days(values: FloatArray) -> Callable[[FloatArray], FloatArray]:
         return sorted_values[np.minimum(index, len(sorted_values) - 1)]
 
     return statistic
+
+
+def pooled_quantile(
+    values: FloatArray, day_index: NDArray[np.int64], q: float, *, chunk: int = 100
+) -> Callable[[FloatArray], FloatArray]:
+    """Quantile of pooled observations, each weighted by its delivery day's multiplicity.
+
+    `day_index[i]` is the position (0..n_days-1) of observation i's delivery day.
+    """
+    if not 0.0 <= q <= 1.0:
+        raise ValueError("q must lie in [0, 1]")
+    order = np.argsort(values, kind="stable")
+    sorted_values = values[order]
+    sorted_days = day_index[order]
+
+    def statistic(w: FloatArray) -> FloatArray:
+        out = np.empty(w.shape[0])
+        for start in range(0, w.shape[0], chunk):
+            block = w[start : start + chunk][:, sorted_days]
+            cumulative = np.cumsum(block, axis=1)
+            target = q * cumulative[:, -1:]
+            index = (cumulative < target).sum(axis=1)
+            out[start : start + chunk] = sorted_values[np.minimum(index, len(sorted_values) - 1)]
+        return out
+
+    return statistic
+
+
+def std_from_moments(
+    count: FloatArray, total: FloatArray, total_sq: FloatArray
+) -> Callable[[FloatArray], FloatArray]:
+    """Pooled standard deviation from per-day count, sum and sum of squares."""
+
+    def statistic(w: FloatArray) -> FloatArray:
+        n = w @ count
+        mean = (w @ total) / n
+        variance = (w @ total_sq) / n - mean**2
+        return np.sqrt(np.maximum(variance, 0.0))
+
+    return statistic
+
+
+def day_positions(
+    days: NDArray[np.object_] | list[object], all_days: list[object]
+) -> NDArray[np.int64]:
+    """Map each observation's delivery day to its position in `all_days`."""
+    position = {day: i for i, day in enumerate(all_days)}
+    return np.array([position[d] for d in days], dtype=np.int64)

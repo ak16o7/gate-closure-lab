@@ -34,6 +34,11 @@ from gateclosure.store import (
     scan_trades,
 )
 
+NEMO_IDA_PACKAGE_URL = (
+    "https://www.nemo-committee.eu/assets/files/"
+    "IDAs-information%20package-final-c0ca4ca554dd80597fdb286076f79017.pdf"
+)
+
 
 @dataclass
 class QaResult:
@@ -542,6 +547,15 @@ def _render(**ctx: Any) -> str:
         for h in es.auction_halts
     )
     add(f"\nConfigured: {configured_halts}.\n")
+    add(
+        "\nPrimary source for the halt timing: NEMO Committee, *Information Package About "
+        f"Intraday Auction - IDA*, p. 4 (<{NEMO_IDA_PACKAGE_URL}>). From 20 minutes before each "
+        "IDA gate closure, SIDC halts cross-border allocation in continuous trading for 40 "
+        "minutes; final results are published, and cross-border continuous trading reopens, no "
+        "later than 20 minutes after gate closure. OMIE's files show no trade at all in the 20 "
+        "minutes after gate closure, the halt window configured above; the 20 minutes before "
+        "it stay open to domestic trades only (reports/analytics.md, section D).\n"
+    )
 
     add("## 8. Day-ahead prices (marginalpdbc)\n")
     add(frame_table(da["periods_per_day"]))

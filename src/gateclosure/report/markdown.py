@@ -6,6 +6,8 @@ from typing import Any
 
 import polars as pl
 
+from gateclosure.report.results import Metric
+
 
 def fmt(value: Any, digits: int = 2) -> str:
     if value is None:
@@ -43,3 +45,17 @@ def date_list(days: Sequence[dt.date], limit: int = 12) -> str:
         return "none"
     shown = ", ".join(d.isoformat() for d in days[:limit])
     return shown + (f" and {len(days) - limit} more" if len(days) > limit else "")
+
+
+def metric_cells(metric: Metric, *, share: bool = False, digits: int = 2) -> list[str]:
+    """[value, 95% CI, N, window] of a metric, shares as percentages."""
+    if share:
+        value = pct(metric.value)
+        ci = f"{pct(metric.ci.low)} to {pct(metric.ci.high)}" if metric.ci else "n/a"
+    else:
+        value = fmt(metric.value, digits)
+        ci = (
+            f"{fmt(metric.ci.low, digits)} to {fmt(metric.ci.high, digits)}" if metric.ci else "n/a"
+        )
+    window = f"{metric.window.start} to {metric.window.end}"
+    return [value, ci, f"{metric.n:,} {metric.n_counts}", window]

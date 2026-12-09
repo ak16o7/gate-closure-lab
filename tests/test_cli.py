@@ -13,7 +13,6 @@ runner = CliRunner()
 
 PIPELINE_COMMANDS = ("download", "build", "qa", "analytics", "backtest", "flow", "report")
 UNBUILT_STAGES = {
-    "analytics": 2,
     "backtest": 3,
     "flow": 4,
     "report": 5,

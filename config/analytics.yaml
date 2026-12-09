@@ -1,0 +1,64 @@
+# Phase 2 microstructure analytics (SPEC 4, Phase 2). Window: complete delivery days from
+# config/data.yaml store_start. Trades with an ambiguous DST timestamp are excluded from every
+# time-sensitive statistic (SPEC 3.3).
+
+# Price statistics use trades with at least one leg in this zone, as OMIE's own MedioES does.
+reference_zone: ES
+
+# Complete delivery days left out of every Phase 2 statistic (none by default). Candidates are
+# listed in reports/qa.md: 2025-04-28 (trading stops at noon, likely the blackout) and the
+# days whose trades do not reproduce OMIE's published prices (section 10).
+exclude_days: []
+
+# Spreads to the day-ahead price are headline numbers only where both are 15-minute
+# (SPEC 2.6); the earlier hourly day-ahead regime is reported separately.
+da_quarter_hour_start: 2025-10-01
+
+term_structure:
+  bucket_minutes: 5         # minutes-to-gate-closure (and to-delivery) bucket width
+  horizon_minutes: 720      # chart range; trades further out are kept in the totals
+  # Headline windows for the std of 5-minute VWAP changes, in minutes before gate closure.
+  late_window_minutes: [0, 30]
+  early_window_minutes: [240, 360]
+
+indices:
+  id3_minutes: 180          # ID3_gct: VWAP over [GC - 3h, GC]; ID3_del: [start - 3h, start)
+  id1_minutes: 60
+  spread_threshold_eur_mwh: 20
+
+efficiency:
+  taus_minutes: [360, 180, 120, 60, 30, 15]   # decision time t = GC - tau
+  vwap_window_minutes: 15   # VWAP_tau: trades in [t - 15 min, t)
+  drift_window_minutes: 45  # drift: VWAP_tau minus VWAP of [t - 60 min, t - 15 min)
+  min_train_months: 2       # walk-forward: expanding window, first test month after this
+
+auctions:
+  halts: [IDA2, IDA3]
+  liquidity_window_minutes: 20   # liquidity before the halt starts and after it ends
+  jump_window_minutes: 10        # VWAP over 10 min before vs 10 min after the halt
+  placebo_offset_minutes: 60     # same windows shifted 60 min earlier, no halt in between
+  # Final IDA results are published 20 min after the auction gate closure, when continuous
+  # trading reopens (NEMO Committee, Information Package About Intraday Auction, p. 4), so
+  # the clearing price is public at the end of the halt.
+  convergence_bins: 10           # quantile bins of the auction gap for the convergence chart
+
+coupling:
+  # Per-contract share of volume with a foreign counterparty (one blank side; a hypothesis).
+  # The distribution is bimodal (reports/analytics.md): a mass at zero and a broad mode
+  # above one half.
+  isolated_below: 0.05
+  coupled_from: 0.5
+  histogram_bins: 20
+  # Blocks of local delivery hours (inclusive) for the net cross-border direction.
+  hour_blocks:
+    night: [0, 6]
+    midday: [11, 16]
+    evening: [20, 23]
+
+concentration:
+  bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]   # last bucket is open-ended
+
+charts:
+  width_px: 1000
+  height_px: 540
+  scale: 2
