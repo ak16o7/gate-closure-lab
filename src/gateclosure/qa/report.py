@@ -38,6 +38,12 @@ NEMO_IDA_PACKAGE_URL = (
     "https://www.nemo-committee.eu/assets/files/"
     "IDAs-information%20package-final-c0ca4ca554dd80597fdb286076f79017.pdf"
 )
+FEE_SEARCH_RESULTS = (
+    "https://cnmc.es/sites/default/files/editor_contenidos/Energia/Consulta%20Publica/"
+    "1_RAP_DE_008_24_Resolucion_Estimacion_Costes_CACM_OMIE_2025.pdf",
+    "https://www.cnmc.es/sites/default/files/6769030.pdf",
+    "https://boe.es/buscar/act.php?id=BOE-A-2021-8362",
+)
 
 
 @dataclass
@@ -640,6 +646,26 @@ def _render(**ctx: Any) -> str:
         "use, manipulation or alteration. This repository therefore publishes only aggregated "
         "derived "
         "statistics with OMIE cited as the source, and never redistributes raw files.\n"
+    )
+
+    add("## 14. Backtest inputs without a primary source\n")
+    add(
+        "- **Exchange fee.** No primary source for OMIE's per-MWh fee in the continuous "
+        "intraday market was found. Searched on 2026-12-09 (OMIE's website, and the terms "
+        "*tarifa*, *precios a repercutir a los agentes* and *retribución del operador del "
+        "mercado*); the results were CNMC and BOE documents on the estimation and allocation of "
+        "OMIE's costs, not a fee schedule: "
+        + ", ".join(f"<{url}>" for url in FEE_SEARCH_RESULTS)
+        + ". The backtest therefore uses the SPEC placeholder (`fee_eur_mwh_per_side`, flagged "
+        "`fee_is_placeholder` in `config/assets/`) and reports the result with no fee and with a "
+        "higher one in its sensitivity table (reports/backtest.md).\n"
+        "- **Imbalance prices.** Spanish imbalance prices come from REE's ESIOS API, which needs "
+        "a token this project does not have. Residual imbalance is settled at the proxy in "
+        "`config/backtest/default.yaml` (`settlement`), not at real imbalance prices.\n"
+        "- **Spread fallback.** Most consecutive trades of a contract print at the same price, "
+        "so the SPEC's fallback (median |price change| of trades under 60 s apart) is zero; "
+        "reports/backtest.md, section *Spread estimates and the fallback*, gives the numbers and "
+        "the statistic used instead.\n"
     )
     # One trailing newline, as the end-of-file hook expects of committed reports.
     return "\n".join(out).rstrip() + "\n"

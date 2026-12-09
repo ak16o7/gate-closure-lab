@@ -1,0 +1,394 @@
+"""One delivery day of one benchmark: day-ahead intrinsic, auction legs, continuous rolling
+intrinsic with a fill model, perfect foresight, then physical dispatch and settlement.
+
+Every trade goes through the Ledger (one row per trade), so the day can be reconciled: cash
+from the trade rows equals the running cash, and the physical schedule equals the net position
+plus the residual imbalance, contract by contract.
+"""
+
+import datetime as dt
+import math
+from dataclasses import dataclass, field
+
+import numpy as np
+from numpy.typing import NDArray
+
+from gateclosure.execution.fills import BUY, SELL, Order, execute
+from gateclosure.replay.day import DayInput, FloatArray
+from gateclosure.replay.state import MarketState, bucket_index, halted
+from gateclosure.strategy.bess_lp import BessLp, Plan
+from gateclosure.strategy.config import AssetConfig, BacktestConfig
+
+EPS_MWH = 1e-7
+BoolArray = NDArray[np.bool_]
+AUCTIONS = ("IDA1", "IDA2", "IDA3")
+KINDS = ("day_ahead", "auctions", "continuous", "perfect_foresight")
+
+
+@dataclass(frozen=True)
+class Variant:
+    """A benchmark run: B0..B5 or a sensitivity of one of them."""
+
+    name: str
+    kind: str
+    asset: AssetConfig
+    fill_model: str = ""
+    participation_cap: float = 0.10
+    step_minutes: int = 15
+
+    def __post_init__(self) -> None:
+        if self.kind not in KINDS:
+            raise ValueError(f"unknown kind {self.kind!r}")
+        if self.kind == "continuous" and not self.fill_model:
+            raise ValueError("a continuous variant needs a fill model")
+
+
+@dataclass
+class Ledger:
+    n: int
+    rows: list[tuple[str, int, int, float, float, float]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.sold = np.zeros(self.n)
+        self.bought = np.zeros(self.n)
+        self.cash = np.zeros(self.n)
+        self.fees = np.zeros(self.n)
+
+    @property
+    def position(self) -> FloatArray:
+        """Net sold energy per contract, MWh (positive: the asset must deliver)."""
+        return self.sold - self.bought
+
+    def trade(self, market: str, k: int, side: int, qty: float, price: float, fee: float) -> None:
+        if qty <= 0:
+            return
+        if side == SELL:
+            self.sold[k] += qty
+            self.cash[k] += price * qty
+        else:
+            self.bought[k] += qty
+            self.cash[k] -= price * qty
+        self.fees[k] += fee * qty
+        self.rows.append((market, k, side, qty, price, fee))
+
+    def take_plan(self, market: str, plan: Plan, prices: FloatArray, fee: float) -> None:
+        for k in np.flatnonzero(plan.sell_mwh > EPS_MWH):
+            self.trade(market, int(k), SELL, float(plan.sell_mwh[k]), float(prices[k]), fee)
+        for k in np.flatnonzero(plan.buy_mwh > EPS_MWH):
+            self.trade(market, int(k), BUY, float(plan.buy_mwh[k]), float(prices[k]), fee)
+
+
+@dataclass(frozen=True)
+class DayResult:
+    variant: str
+    day: dt.date
+    pnl_eur: float
+    cash_eur: float
+    fees_eur: float
+    degradation_eur: float
+    imbalance_cost_eur: float
+    imbalance_mwh: float
+    discharge_mwh: float
+    cycles: float
+    traded_mwh: float  # continuous or auction trades after day-ahead, both sides
+    orders: int
+    ordered_mwh: float
+    slippage_eur: float  # fill price against the mark at decision time
+    bucket_filled_mwh: tuple[float, ...]
+    bucket_slippage_eur: tuple[float, ...]
+    priced_cells: int
+    roll_cells: int
+    accounting_error_eur: float
+    schedule_error_mwh: float
+    detail: dict[str, object] | None = None
+
+
+def trade_limit(asset: AssetConfig, dt_hours: float) -> float:
+    """Largest trade in one contract that can matter: a swing from full charge to full
+    discharge, twice over to absorb any earlier imbalance."""
+    return 4.0 * asset.power_mw * dt_hours
+
+
+def new_lp(day: DayInput, asset: AssetConfig, cfg: BacktestConfig) -> BessLp:
+    return BessLp(
+        asset,
+        day.n_contracts,
+        day.period_hours,
+        degradation_eur_per_mwh=asset.degradation_eur_per_mwh_discharged,
+        imbalance_penalty_eur_mwh=cfg.strategy.imbalance_penalty_eur_mwh,
+    )
+
+
+def trade_at_prices(
+    lp: BessLp, ledger: Ledger, market: str, prices: FloatArray, asset: AssetConfig, dt_hours: float
+) -> None:
+    """Price-taking re-optimisation at known prices (NaN = not tradable), fees on both sides."""
+    tradable = np.isfinite(prices)
+    if not tradable.any():
+        return
+    fee = asset.fee_eur_mwh_per_side
+    p = np.where(tradable, prices, 0.0)
+    plan = lp.solve(
+        position_mwh=ledger.position,
+        buy_price=p + fee,
+        sell_price=p - fee,
+        trade_limit_mwh=np.where(tradable, trade_limit(asset, dt_hours), 0.0),
+    )
+    ledger.take_plan(market, plan, p, fee)
+
+
+def tradable_now(day: DayInput, state: MarketState, s: int, cfg: BacktestConfig) -> BoolArray:
+    """Contracts that may be traded at step s: before gate closure, a fresh mark, and a
+    half-spread and sigma estimate (Roll or fallback)."""
+    t = int(state.steps_us[s])
+    mask: BoolArray = (
+        (day.gct_us > t)
+        & (state.mark_age_min[s] <= cfg.mark.max_mark_age_minutes)
+        & np.isfinite(state.half_spread[s])
+        & np.isfinite(state.sigma[s])
+    )
+    return mask
+
+
+def decide(
+    lp: BessLp,
+    day: DayInput,
+    state: MarketState,
+    s: int,
+    position: FloatArray,
+    asset: AssetConfig,
+    cfg: BacktestConfig,
+    hold: bool,
+    notrade_objective: float | None,
+) -> tuple[list[Order], float | None]:
+    """Orders at step s, from the market state at t (trades before t) and current positions.
+
+    Returns the orders and the objective of holding the current positions (cached by the
+    caller until a fill changes them).
+    """
+    t = int(state.steps_us[s])
+    if hold or t < day.open_us:
+        return [], notrade_objective
+    half, sigma, mark = state.half_spread[s], state.sigma[s], state.mark[s]
+    tradable = tradable_now(day, state, s, cfg)
+    if not tradable.any():
+        return [], notrade_objective
+    cost = np.where(tradable, half, 0.0) + asset.fee_eur_mwh_per_side
+    m = np.where(tradable, mark, 0.0)
+    plan = lp.solve(
+        position_mwh=position,
+        buy_price=m + cost,
+        sell_price=m - cost,
+        trade_limit_mwh=np.where(tradable, trade_limit(asset, day.period_hours), 0.0),
+    )
+    if notrade_objective is None:
+        notrade_objective = lp.dispatch(position).objective_eur
+    if notrade_objective - plan.objective_eur <= cfg.strategy.hysteresis_eur:
+        return [], notrade_objective
+    net = plan.sell_mwh - plan.buy_mwh
+    step_mw = asset.min_order_mw
+    orders = []
+    for k in np.flatnonzero(tradable):
+        qty_mw = math.floor(abs(float(net[k])) / day.period_hours / step_mw + 1e-9) * step_mw
+        if qty_mw < step_mw - 1e-12:
+            continue
+        orders.append(
+            Order(
+                contract=int(k),
+                side=SELL if net[k] > 0 else BUY,
+                qty_mwh=qty_mw * day.period_hours,
+                mark=float(mark[k]),
+                half_spread=float(half[k]),
+                sigma=float(sigma[k]),
+                minutes_to_gct=float(state.minutes_to_gct[s, k]),
+            )
+        )
+    return orders, notrade_objective
+
+
+@dataclass
+class ExecutionLog:
+    n_buckets: int
+    orders: int = 0
+    ordered_mwh: float = 0.0
+    slippage_eur: float = 0.0
+    priced_cells: int = 0  # tradable contract-steps
+    roll_cells: int = 0  # of which the half-spread came from Roll
+    records: list[dict[str, float | int | str]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        self.bucket_filled = np.zeros(self.n_buckets)
+        self.bucket_slippage = np.zeros(self.n_buckets)
+
+
+def continuous(
+    lp: BessLp,
+    day: DayInput,
+    state: MarketState,
+    ledger: Ledger,
+    variant: Variant,
+    cfg: BacktestConfig,
+    log: ExecutionLog,
+    *,
+    keep_records: bool = False,
+) -> None:
+    asset = variant.asset
+    fee = asset.fee_eur_mwh_per_side
+    hold = halted(day, state.steps_us)
+    edges = cfg.report.fill_bucket_edges_minutes
+    notrade: float | None = None
+    for s in range(state.n_steps):
+        if not hold[s] and state.steps_us[s] >= day.open_us:
+            live = tradable_now(day, state, s, cfg)
+            log.priced_cells += int(live.sum())
+            log.roll_cells += int((live & state.roll_defined[s]).sum())
+        orders, notrade = decide(
+            lp, day, state, s, ledger.position, asset, cfg, bool(hold[s]), notrade
+        )
+        filled_any = False
+        for order in orders:
+            k = order.contract
+            window = slice(int(state.win_lo[s, k]), int(state.win_hi[s, k]))
+            prices, energies = day.trade_price[window], day.trade_energy[window]
+            fill = execute(
+                variant.fill_model,
+                order,
+                prices,
+                energies,
+                cap=variant.participation_cap,
+                kappa=cfg.fills.impact_kappa,
+                switch_minutes=cfg.fills.hybrid_switch_minutes,
+            )
+            log.orders += 1
+            log.ordered_mwh += order.qty_mwh
+            if fill.qty_mwh > 0:
+                slip = order.side * (fill.price - order.mark) * fill.qty_mwh
+                b = int(bucket_index(np.array([order.minutes_to_gct]), edges)[0])
+                log.slippage_eur += slip
+                log.bucket_filled[b] += fill.qty_mwh
+                log.bucket_slippage[b] += slip
+                ledger.trade("continuous", k, order.side, fill.qty_mwh, fill.price, fee)
+                filled_any = True
+            if keep_records:
+                log.records.append(
+                    {
+                        "step_us": int(state.steps_us[s]),
+                        "contract": k,
+                        "side": order.side,
+                        "ordered_mwh": order.qty_mwh,
+                        "filled_mwh": fill.qty_mwh,
+                        "price_eur_mwh": fill.price,
+                        "mark_eur_mwh": order.mark,
+                        "model": fill.model,
+                    }
+                )
+        if filled_any:
+            notrade = None
+
+
+def settle(
+    day: DayInput, ledger: Ledger, lp: BessLp, asset: AssetConfig, cfg: BacktestConfig
+) -> tuple[Plan, dict[str, float]]:
+    """Dispatch the battery against the final positions and settle the residual imbalance."""
+    plan = lp.dispatch(ledger.position)
+    dt_h = day.period_hours
+    premium = cfg.settlement.imbalance_premium_eur_mwh
+    ref = np.where(np.isfinite(day.id1_gct), day.id1_gct, day.da_price)
+    short_price = np.maximum(day.da_price, ref) + premium
+    long_price = np.minimum(day.da_price, ref) - premium
+    imbalance_cost = float(plan.short_mwh @ short_price - plan.long_mwh @ long_price)
+    discharge = float(plan.discharge_mw.sum() * dt_h)
+    degradation = asset.degradation_eur_per_mwh_discharged * discharge
+    cash = float(ledger.cash.sum())
+    fees = float(ledger.fees.sum())
+    # Reconciliation: cash and fees recomputed from the trade rows, and the physical schedule
+    # against the net position plus imbalance, contract by contract.
+    row_cash = sum(
+        price * qty * (1 if side == SELL else -1) for _, _, side, qty, price, _ in ledger.rows
+    )
+    row_fees = sum(qty * fee for *_, qty, _, fee in ledger.rows)
+    delivered = dt_h * (plan.discharge_mw - plan.charge_mw)
+    schedule_error = float(
+        np.abs(delivered - ledger.position - (plan.long_mwh - plan.short_mwh)).max(initial=0.0)
+    )
+    return plan, {
+        "cash_eur": cash,
+        "fees_eur": fees,
+        "degradation_eur": degradation,
+        "imbalance_cost_eur": imbalance_cost,
+        "imbalance_mwh": float(plan.long_mwh.sum() + plan.short_mwh.sum()),
+        "discharge_mwh": discharge,
+        "cycles": float(
+            plan.discharge_mw.sum() * dt_h / asset.one_way_efficiency / asset.energy_mwh
+        ),
+        "pnl_eur": cash - fees - degradation - imbalance_cost,
+        "accounting_error_eur": abs(row_cash - cash) + abs(row_fees - fees),
+        "schedule_error_mwh": schedule_error,
+    }
+
+
+def run_variant(
+    day: DayInput,
+    variant: Variant,
+    cfg: BacktestConfig,
+    state: MarketState | None = None,
+    *,
+    keep_records: bool = False,
+) -> DayResult:
+    asset = variant.asset
+    lp = new_lp(day, asset, cfg)
+    ledger = Ledger(day.n_contracts)
+    log = ExecutionLog(len(cfg.report.fill_bucket_edges_minutes))
+    if variant.kind == "perfect_foresight":
+        prices = np.where(np.isfinite(day.id3_gct), day.id3_gct, day.da_price)
+        trade_at_prices(lp, ledger, "perfect_foresight", prices, asset, day.period_hours)
+    else:
+        trade_at_prices(lp, ledger, "day_ahead", day.da_price, asset, day.period_hours)
+    after_da = float(ledger.bought.sum() + ledger.sold.sum())
+    if variant.kind == "auctions":
+        for auction in AUCTIONS:
+            if auction in day.ida_price:
+                ida = day.ida_price[auction]
+                trade_at_prices(lp, ledger, auction, ida, asset, day.period_hours)
+    if variant.kind == "continuous":
+        if state is None:
+            raise ValueError("a continuous variant needs the market state")
+        continuous(lp, day, state, ledger, variant, cfg, log, keep_records=keep_records)
+    plan, totals = settle(day, ledger, lp, asset, cfg)
+    traded = float(ledger.bought.sum() + ledger.sold.sum())
+    detail = None
+    if keep_records:
+        detail = {
+            "records": log.records,
+            "soc_mwh": plan.soc_mwh.tolist(),
+            "position_mwh": ledger.position.tolist(),
+            "charge_mw": plan.charge_mw.tolist(),
+            "discharge_mw": plan.discharge_mw.tolist(),
+            "long_mwh": plan.long_mwh.tolist(),
+            "short_mwh": plan.short_mwh.tolist(),
+            # (market, contract, side, MWh, price, fee per MWh) for every trade of the day
+            "trades": [list(row) for row in ledger.rows],
+        }
+    return DayResult(
+        variant=variant.name,
+        day=day.day,
+        pnl_eur=totals["pnl_eur"],
+        cash_eur=totals["cash_eur"],
+        fees_eur=totals["fees_eur"],
+        degradation_eur=totals["degradation_eur"],
+        imbalance_cost_eur=totals["imbalance_cost_eur"],
+        imbalance_mwh=totals["imbalance_mwh"],
+        discharge_mwh=totals["discharge_mwh"],
+        cycles=totals["cycles"],
+        traded_mwh=traded - (0.0 if variant.kind == "perfect_foresight" else after_da),
+        orders=log.orders,
+        priced_cells=log.priced_cells,
+        roll_cells=log.roll_cells,
+        ordered_mwh=log.ordered_mwh,
+        slippage_eur=log.slippage_eur,
+        bucket_filled_mwh=tuple(float(v) for v in log.bucket_filled),
+        bucket_slippage_eur=tuple(float(v) for v in log.bucket_slippage),
+        accounting_error_eur=totals["accounting_error_eur"],
+        schedule_error_mwh=totals["schedule_error_mwh"],
+        detail=detail,
+    )

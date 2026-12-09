@@ -6,6 +6,7 @@ pretending to succeed.
 """
 
 import datetime as dt
+import os
 from pathlib import Path
 from typing import Annotated, NoReturn
 
@@ -27,11 +28,14 @@ from gateclosure.ingest.omie_download import (
 )
 from gateclosure.ingest.sources import load_source
 from gateclosure.qa.report import run_qa
+from gateclosure.report.replay import write_replay
 from gateclosure.report.results import (
     FIRST_PHASE,
     LAST_PHASE,
+    Metric,
     PhaseState,
     Results,
+    Window,
     load_results,
     save_results,
     with_metric,
@@ -39,12 +43,18 @@ from gateclosure.report.results import (
 )
 from gateclosure.spec import load_market_spec, load_venue_specs
 from gateclosure.stats.bootstrap import UndefinedStatisticError, load_bootstrap_config
+from gateclosure.strategy import report as backtest_report
+from gateclosure.strategy.config import load_asset_config, load_backtest_config
+from gateclosure.strategy.run import most_divergent_day, replay_day, run_backtest
+from gateclosure.strategy.runner import select_benchmarks
 
 EXIT_NOT_IMPLEMENTED = 3
 DEFAULT_RESULTS_PATH = Path("reports/results.json")
 QA_METRIC_PREFIXES = ("market.", "qa.")
 ANALYTICS_PREFIX = "analytics."
 ANALYTICS_TABLES_DIR = "analytics"
+BACKTEST_PREFIX = "backtest."
+REPLAY_METRIC = "backtest.replay.mean_abs_id3_minus_da_eur_mwh"
 
 ConfigDirOption = Annotated[
     Path, typer.Option(help="Configuration directory.", file_okay=False, exists=True)
@@ -223,14 +233,102 @@ def analytics(
 
 @app.command()
 def backtest(
-    bench: Annotated[str, typer.Option(help="Benchmark id (B0..B5) or 'all'.")] = "B3",
+    bench: Annotated[str, typer.Option(help="Benchmark id (B0..B5, B4) or 'all'.")] = "B3",
     sensitivities: Annotated[
         bool,
         typer.Option("--sensitivities/--no-sensitivities", help="Also run the sensitivity grid."),
     ] = False,
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+    reports_dir: Annotated[Path, typer.Option(help="Output directory.", file_okay=False)] = Path(
+        "reports"
+    ),
+    readme: Annotated[
+        Path, typer.Option(help="README that receives the assumptions table.", dir_okay=False)
+    ] = Path("README.md"),
+    images: Annotated[
+        bool, typer.Option("--images/--no-images", help="Render the PNG charts (needs a browser).")
+    ] = True,
+    workers: Annotated[int, typer.Option(help="Worker processes; 0 uses one per CPU.", min=0)] = 0,
 ) -> None:
-    """Replay the continuous market and run the BESS benchmarks."""
-    _not_implemented("backtest", 3)
+    """Replay the continuous market and run the BESS benchmarks; write reports/backtest.md."""
+    try:
+        chosen = select_benchmarks(bench)
+    except ValueError as error:
+        raise typer.BadParameter(str(error), param_hint="--bench") from error
+    data_cfg = load_data_config(config_dir)
+    cfg = load_backtest_config(config_dir)
+    asset = load_asset_config(config_dir, cfg.asset)
+    spec = load_market_spec(cfg.reference_zone, config_dir)
+    id_cfg = load_analytics_config(config_dir).indices
+    try:
+        run = run_backtest(
+            data_cfg.store_dir,
+            data_cfg.backtest_start,
+            spec,
+            cfg,
+            asset,
+            id_cfg,
+            load_bootstrap_config(config_dir),
+            chosen=chosen,
+            sensitivities=sensitivities,
+            workers=workers or (os.cpu_count() or 1),
+            log=typer.echo,
+        )
+    except (UndefinedStatisticError, ValueError) as error:
+        typer.echo(f"backtest: not enough data in the store. {error}", err=True)
+        raise typer.Exit(code=1) from error
+    tables_dir = reports_dir / backtest_report.TABLES_DIR
+    tables_dir.mkdir(parents=True, exist_ok=True)
+    for name, frame in sorted(run.summary.tables.items()):
+        with (tables_dir / f"{name}.csv").open("wb") as handle:
+            frame.write_csv(handle, float_precision=4)
+    results_path = reports_dir / "results.json"
+    previous = load_results(results_path)
+    # Replace every backtest metric so a renamed or dropped statistic cannot linger.
+    kept = {k: m for k, m in previous.metrics.items() if not k.startswith(BACKTEST_PREFIX)}
+    results = Results(phases=dict(previous.phases), metrics=kept)
+    for key, metric in sorted(run.summary.metrics.items()):
+        results = with_metric(results, key, metric)
+    replay_file = None
+    if "B3" in chosen and run.divergence:
+        day = most_divergent_day(run.divergence)
+        results = with_metric(
+            results,
+            REPLAY_METRIC,
+            Metric(
+                value=run.divergence[day],
+                unit="EUR/MWh",
+                n=1,
+                n_counts="delivery days",
+                window=Window(start=day, end=day),
+                note="Mean |ID3_gct - day-ahead| on the replayed day, the largest in the window.",
+            ),
+        )
+        replayed = replay_day(data_cfg.store_dir, spec, cfg, asset, id_cfg, day)
+        replay_file = write_replay(replayed, spec.tz, run.divergence[day], reports_dir).name
+    save_results(results, results_path)
+    figures = backtest_report.write_report(
+        results,
+        run.summary.tables,
+        asset,
+        cfg,
+        reports_dir,
+        benches=run.benchmarks,
+        skipped=run.skipped,
+        excluded=run.excluded,
+        missing_auctions=run.auctions_without_prices,
+        replay_file=replay_file,
+        generated_on=dt.datetime.now(dt.UTC).date(),
+        render_images=images,
+    )
+    text = readme.read_text(encoding="utf-8")
+    block = backtest_report.assumptions_table(asset, cfg)
+    readme.write_bytes(backtest_report.inject_readme(text, block).encode("utf-8"))
+    typer.echo(
+        f"wrote {reports_dir / 'backtest.md'} ({len(figures)} charts), "
+        f"{len(run.summary.tables)} tables, {len(run.summary.metrics)} metrics, "
+        f"{len(run.days)} days; replay: {replay_file or 'none'}"
+    )
 
 
 @app.command()

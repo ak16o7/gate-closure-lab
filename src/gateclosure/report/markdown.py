@@ -29,10 +29,15 @@ def pct(value: float | None, digits: int = 1) -> str:
     return "n/a" if value is None else f"{100 * value:.{digits}f}%"
 
 
+def _cell(text: str) -> str:
+    """A literal '|' (as in |price change|) would end the cell, so it is escaped."""
+    return text.replace("|", r"\|")
+
+
 def table(headers: Sequence[str], rows: Sequence[Sequence[Any]], digits: int = 2) -> str:
-    head = "| " + " | ".join(headers) + " |"
+    head = "| " + " | ".join(_cell(h) for h in headers) + " |"
     rule = "|" + "|".join("---" for _ in headers) + "|"
-    body = ["| " + " | ".join(fmt(v, digits) for v in row) + " |" for row in rows]
+    body = ["| " + " | ".join(_cell(fmt(v, digits)) for v in row) + " |" for row in rows]
     return "\n".join([head, rule, *body])
 
 

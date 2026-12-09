@@ -99,6 +99,20 @@ def save_png(fig: go.Figure, path: Path, *, width: int, height: int, scale: floa
     return path
 
 
+def save_html(fig: go.Figure, path: Path, *, title: str, subtitle: str, div_id: str) -> Path:
+    """An interactive page of `fig` with its title. Plotly comes from its CDN, and the fixed
+    div id keeps reruns byte-identical, so the page diffs cleanly. Needs no browser to write."""
+    page = go.Figure(fig)
+    page.update_layout(
+        title={"text": f"{title}<br><sup>{subtitle}</sup>", "x": 0.01, "xanchor": "left"},
+        margin={"t": 96},
+    )
+    path.parent.mkdir(parents=True, exist_ok=True)
+    html = page.to_html(include_plotlyjs="cdn", full_html=True, div_id=div_id)
+    path.write_bytes(html.encode("utf-8"))
+    return path
+
+
 def _clip(values: Sequence[float | None], cap: float) -> list[float | None]:
     return [None if v is None else min(v, cap) for v in values]
 

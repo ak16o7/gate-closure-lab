@@ -1,0 +1,74 @@
+# Phase 3 backtest: replay, marks, cost estimators, fill models, decision rule, settlement
+# and sensitivities (SPEC Phase 3). The window starts at backtest_start in config/data.yaml.
+reference_zone: ES
+asset: bess_default
+# Delivery days left out of the backtest (complete days only are used).
+exclude_days: []
+
+replay:
+  # Decision clock: steps on a grid of step_minutes (UTC) from the contracts' opening to the
+  # last gate closure of the delivery day.
+  step_minutes: 15
+
+mark:
+  # Mark = VWAP of the contract's trades in the last vwap_window_minutes before t; else the last
+  # trade; else the day-ahead price. The strategy never trades a contract whose last trade is
+  # older than max_mark_age_minutes (a day-ahead-only mark is never traded).
+  vwap_window_minutes: 15
+  max_mark_age_minutes: 60
+
+costs:
+  # Half-spread: Roll estimator on the contract's trade-to-trade price changes in the trailing
+  # window, if it has at least roll_min_pairs pairs and a negative autocovariance.
+  roll_window_minutes: 60
+  roll_min_pairs: 10
+  # Fallback: median |price change| between consecutive trades of a contract less than
+  # fallback_pair_seconds apart, by bucket of minutes to gate closure, from the delivery days
+  # before the one being traded (median of daily medians over fallback_lookback_days).
+  fallback_pair_seconds: 60
+  # Which |price change| the fallback takes the median of. SPEC: all pairs
+  # (median_abs_change). On OMIE more than half of consecutive trades print at the same
+  # price (one aggressive order filling several resting ones within a second), so that
+  # median is 0 and would make trading free; the default takes the median over the
+  # pairs whose price changed (median_nonzero_abs_change). reports/backtest.md shows both.
+  fallback_statistic: median_nonzero_abs_change
+  fallback_lookback_days: 14
+  fallback_bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]
+  # sigma for the impact term: std of the same trade-to-trade changes over the roll window,
+  # with the same fallback by bucket.
+  sigma_min_changes: 10
+
+fills:
+  # M1: price = mark +/- (half_spread + kappa x sigma x sqrt(q / V)); q <= participation x V.
+  participation_cap: 0.10
+  impact_kappa: 1.0
+  # M3: passive (M2) until hybrid_switch_minutes before gate closure, then aggressive (M1).
+  hybrid_switch_minutes: 30
+
+strategy:
+  # An order is sent only if the re-optimised plan beats holding the current positions by
+  # more than this buffer, after the estimated half-spread and fees.
+  hysteresis_eur: 2.0
+  # Imbalance slack in the LP: large enough that it is used only when nothing else is feasible.
+  imbalance_penalty_eur_mwh: 10000.0
+
+settlement:
+  # No ESIOS token: residual imbalance is settled at a conservative proxy. A short position
+  # pays max(day-ahead, ID1_gct) + premium; a long one receives min(day-ahead, ID1_gct) - premium.
+  imbalance_premium_eur_mwh: 20.0
+
+# One-at-a-time sensitivities around the defaults, run for B0 and B3 (make backtest SENS=1).
+sensitivities:
+  participation_cap: [0.05, 0.10, 0.25]
+  step_minutes: [5, 15, 60]
+  duration_hours: [1, 2, 4]
+  fee_eur_mwh_per_side: [0.0, 0.10, 0.30]
+  degradation_eur_per_mwh_discharged: [0.0, 4.0, 8.0]
+
+report:
+  # Bucket edges for "fills by minutes to gate closure".
+  fill_bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]
+  charts:
+    width_px: 1000
+    height_px: 620
+    scale: 2

@@ -1,0 +1,23 @@
+# Battery and cost assumptions of the Phase 3 backtest (SPEC Phase 3, "Asset").
+# Every value here is rendered into the assumptions tables of README.md and reports/backtest.md.
+name: BESS 10 MW / 20 MWh
+power_mw: 10.0
+energy_mwh: 20.0
+# Round-trip efficiency, split as its square root on charge and on discharge.
+round_trip_efficiency: 0.88
+soc_min_share: 0.05
+soc_max_share: 0.95
+# Each delivery day starts at the initial state of charge and must end at the terminal one.
+initial_soc_share: 0.50
+terminal_soc_share: 0.50
+# A full cycle draws energy_mwh out of the cells: sum(discharge x dt / sqrt(eta)) <= cycles x E.
+max_cycles_per_day: 2.0
+degradation_eur_per_mwh_discharged: 4.0
+# Exchange and clearing fee per MWh traded, charged on each side the asset trades (buy or sell)
+# in every market. OMIE's per-MWh tariff was not found in a primary source (searched OMIE and
+# CNMC publications, 2026-12-09), so this is SPEC's placeholder value and is flagged as such.
+fee_eur_mwh_per_side: 0.10
+fee_is_placeholder: true
+# Smallest order the strategy sends; quantities are rounded down to this step (OMIE trades in
+# multiples of 0.1 MW).
+min_order_mw: 0.1
