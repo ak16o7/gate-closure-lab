@@ -53,7 +53,7 @@ def _root(
 
 def _not_implemented(command: str, phase: int) -> NoReturn:
     typer.echo(
-        f"'{command}' is not implemented yet: it is built in Phase {phase} (docs/SPEC.md §4).",
+        f"'{command}' is not implemented yet: it is built in Phase {phase} (docs/SPEC.md, sec. 4).",
         err=True,
     )
     raise typer.Exit(code=EXIT_NOT_IMPLEMENTED)
