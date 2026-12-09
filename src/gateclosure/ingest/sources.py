@@ -7,7 +7,7 @@ from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, model_validator
 
 from gateclosure.config import DEFAULT_CONFIG_DIR, load_yaml_model
 
@@ -16,17 +16,31 @@ class Granularity(StrEnum):
     MONTH = "month"
     DAY = "day"
     DAY_SESSION = "day_session"
+    # One fixed URL whose file the publisher overwrites in place, with no history.
+    # Each fetch is kept under its fetch date.
+    SNAPSHOT = "snapshot"
 
 
 class DatasetSpec(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    parents: str
+    parents: str = ""
     granularity: Granularity
     filename: str
     sessions: tuple[int, ...] = ()
     # Highest version suffix to try when version 1 of a file is missing (1: no fallback).
     max_version: int = Field(default=1, ge=1)
+    # Snapshot datasets only: the fixed URL (other datasets use the source's download_url).
+    url: HttpUrl | None = None
+
+    @model_validator(mode="after")
+    def _url_only_for_snapshots(self) -> "DatasetSpec":
+        snapshot = self.granularity is Granularity.SNAPSHOT
+        if snapshot != (self.url is not None):
+            raise ValueError("a snapshot dataset needs `url`, and only a snapshot has one")
+        if not snapshot and not self.parents:
+            raise ValueError("a dated dataset needs `parents`")
+        return self
 
 
 class SourceSpec(BaseModel):
@@ -112,7 +126,10 @@ def latest_versions(paths: Iterable[Path]) -> list[Path]:
 def plan_requests(
     source: SourceSpec, dataset: str, start: dt.date, end: dt.date
 ) -> list[FileRequest]:
-    """All files of `dataset` that cover dates in [start, end], oldest first."""
+    """All files of `dataset` that cover dates in [start, end], oldest first.
+
+    A snapshot dataset has one file, the copy fetched on `end`.
+    """
     spec = source.datasets[dataset]
     base = str(source.download_url)
     requests: list[FileRequest] = []
@@ -125,6 +142,17 @@ def plan_requests(
             )
         )
 
+    if spec.granularity is Granularity.SNAPSHOT:
+        filename = spec.filename.format(yyyymmdd=f"{end:%Y%m%d}")
+        return [
+            FileRequest(
+                dataset=dataset,
+                filename=filename,
+                url=str(spec.url),
+                period_start=end,
+                period_end=end,
+            )
+        ]
     if spec.granularity is Granularity.MONTH:
         for month in _months(start, end):
             add(spec.filename.format(yyyymm=f"{month:%Y%m}"), month, month_end(month))

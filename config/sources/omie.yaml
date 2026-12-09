@@ -40,6 +40,18 @@ datasets:
     granularity: day
     filename: pibcic_tot_{yyyymmdd}.1
     max_version: 5
+  # Offering units and agents registered at OMIE, linked from https://www.omie.es/en/list-agents
+  # ("List of units", "Agents List"). OMIE overwrites both files in place and keeps no
+  # history, so each fetch is stored under its fetch date. They name firms: they stay in
+  # data/raw (gitignored), and only aggregates by archetype leave data/ (Phase 4).
+  lista_unidades:
+    granularity: snapshot
+    url: https://www.omie.es/sites/default/files/dados/listados/LISTA_UNIDADES.XLS
+    filename: LISTA_UNIDADES_{yyyymmdd}.XLS
+  lista_agentes:
+    granularity: snapshot
+    url: https://www.omie.es/sites/default/files/dados/listados/LISTA_AGENTES.XLS
+    filename: LISTA_AGENTES_{yyyymmdd}.XLS
 
 # Unit of `Cantidad` in trades files. The trades section of OMIE's file model (v1.37,
 # 5.3.2.7) gives no unit; the orders file of the same market (5.3.3.1) defines its quantity

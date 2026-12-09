@@ -25,6 +25,8 @@ TRADES = "trades"
 DAILY_DATASETS = ("precios_pibcic", "marginalpdbc", "marginalpibc")
 # Fetched only for the configured validation days, not the whole window.
 SAMPLE_DATASETS = ("pibcic_tot",)
+# Registers that OMIE overwrites in place: one copy per fetch date (Phase 4 archetypes).
+SNAPSHOT_DATASETS = ("lista_unidades", "lista_agentes")
 _SESSION_MEMBER = re.compile(r"^trades_(\d{8})\.1$")
 
 
@@ -128,7 +130,7 @@ def download_window(
     start: dt.date,
     today: dt.date,
     end: dt.date | None = None,
-    datasets: Iterable[str] = (TRADES, *DAILY_DATASETS, *SAMPLE_DATASETS),
+    datasets: Iterable[str] = (TRADES, *DAILY_DATASETS, *SAMPLE_DATASETS, *SNAPSHOT_DATASETS),
     sample_days: Iterable[dt.date] = (),
     log: Callable[[str], None] = lambda _: None,
 ) -> DownloadSummary:
@@ -160,4 +162,13 @@ def download_window(
                 for r in plan_requests(source, dataset, d, d)
             ]
             _fetch_all(downloader, plan, summary, log, source.datasets[dataset].max_version)
+    # Snapshots: at most one fetch per day; earlier copies are kept.
+    for dataset in SNAPSHOT_DATASETS:
+        if dataset in wanted:
+            _fetch_all(
+                downloader,
+                [(r, False) for r in plan_requests(source, dataset, today, today)],
+                summary,
+                log,
+            )
     return summary

@@ -13,6 +13,7 @@ authors = [{ name = "Kaan Akdere" }]
 requires-python = ">=3.12"
 dependencies = [
     "duckdb>=1.1",
+    "fastexcel>=0.12",
     "highspy>=1.8",
     "httpx>=0.28",
     "kaleido>=1.0",
