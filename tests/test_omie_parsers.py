@@ -153,6 +153,20 @@ def test_star_only_auction_file_means_no_result() -> None:
     assert parsed.frame.schema["price_es_eur_mwh"] == pl.Float64
 
 
+def test_auction_file_values_without_leading_zero() -> None:
+    day = dt.date(2025, 3, 19)
+    content = b"MARGINALPIBC;\r\n2025;03;19;1;.00;-.24;\r\n2025;03;19;2;-3;12.5;\r\n*\r\n"
+    parsed = parse_marginal(content, kind="MARGINALPIBC")
+    assert parsed.frame.rows() == [(day, 1, 0.0, -0.24), (day, 2, -3.0, 12.5)]
+
+
+@pytest.mark.parametrize("bad", ["-", ".", "1.", "--1", "1.2.3", ""])
+def test_decimal_point_values_are_strict(bad: str) -> None:
+    content = f"MARGINALPIBC;\r\n2025;03;19;1;{bad};1.0;\r\n*\r\n".encode("latin-1")
+    with pytest.raises(OmieFormatError):
+        parse_marginal(content, kind="MARGINALPIBC")
+
+
 def test_marginal_file_rejects_decimal_comma() -> None:
     content = marginal_file("MARGINALPDBC", [(dt.date(2026, 9, 2), 1, 1.0, 2.0)]).replace(
         b"1.0;", b"1,0;"
@@ -206,3 +220,26 @@ def test_pibcic_tot_rejects_an_unknown_total() -> None:
     content = pibcic_tot_file(dt.date(2026, 9, 2), [(1, "Total Raro", "ES", {1: 1.0})])
     with pytest.raises(OmieFormatError, match="unknown totals"):
         parse_pibcic_tot(content)
+
+
+def test_continuous_prices_file_without_morocco_columns() -> None:
+    day = dt.date(2026, 3, 11)
+    lines = [
+        "OMIE - Mercado de electricidad;Fecha Emisión :20/10/2026 - 17:30;;11/03/2026;"
+        "Precios Máximos, Mínimos y Medios ponderados del Mercado Continuo;;;;",
+        "",
+        "Año;Mes;Día;Periodo;MáximoES;MáximoPT;MínimoES;MínimoPT;MedioES;MedioPT;",
+        "2026;3;11;1;131,50;107,50;34,20;107,50;110,40;107,50;",
+        ";;;;;;;;;;",
+        "",
+    ]
+    parsed = parse_cont_prices("\r\n".join(lines).encode("latin-1"))
+    row = parsed.frame.row(0, named=True)
+    assert parsed.delivery_date == day
+    assert (row["max_es_eur_mwh"], row["min_es_eur_mwh"], row["avg_pt_eur_mwh"]) == (
+        131.5,
+        34.2,
+        107.5,
+    )
+    assert row["avg_mo_eur_mwh"] is None
+    assert parsed.frame.schema["avg_mo_eur_mwh"] == pl.Float64

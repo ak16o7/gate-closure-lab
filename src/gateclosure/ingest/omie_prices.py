@@ -4,6 +4,7 @@
   decimal POINT. Column 5 is Portugal and column 6 is Spain (file model 5.1.1.1).
   A file holding only `KIND;` and `*` means the session produced no result.
 * precios_pibcic: metadata line, blank line, header, rows with decimal COMMA, final `;` line.
+  Morocco (MO) columns are missing in some re-issued files; they are then null.
 * pibcic_tot (5.3.2.6): metadata line, header `Ronda;Total;Pais;H1Q1;...`, one row per round,
   total (buys/sells) and country with the power traded per period in MW, decimal COMMA.
 """
@@ -26,24 +27,24 @@ from gateclosure.ingest.omie_text import (
 )
 
 MARGINAL_KINDS = ("MARGINALPDBC", "MARGINALPIBC")
-PIBCIC_HEADER = (
-    "Año",
-    "Mes",
-    "Día",
-    "Periodo",
-    "MáximoES",
-    "MáximoPT",
-    "MáximoMO",
-    "MínimoES",
-    "MínimoPT",
-    "MínimoMO",
-    "MedioES",
-    "MedioPT",
-    "MedioMO",
-)
+_STAT_NAMES = {"max": "Máximo", "min": "Mínimo", "avg": "Medio"}
 _PIBCIC_VALUES = tuple(
     f"{stat}_{zone}_eur_mwh" for stat in ("max", "min", "avg") for zone in ("es", "pt", "mo")
 )
+
+
+def _pibcic_header(zones: tuple[str, ...]) -> tuple[str, ...]:
+    values = (f"{_STAT_NAMES[s]}{z.upper()}" for s in _STAT_NAMES for z in zones)
+    return ("Año", "Mes", "Día", "Periodo", *values)
+
+
+# Usual layout, and the layout without Morocco seen in two files re-issued on 20/10/2026
+# (delivery 2026-03-11 and 2026-03-27).
+PIBCIC_LAYOUTS = {
+    _pibcic_header(("es", "pt", "mo")): ("es", "pt", "mo"),
+    _pibcic_header(("es", "pt")): ("es", "pt"),
+}
+PIBCIC_HEADER = _pibcic_header(("es", "pt", "mo"))
 
 _DATE = pl.date(pl.col("y").cast(pl.Int32), pl.col("m").cast(pl.Int8), pl.col("d").cast(pl.Int8))
 
@@ -96,19 +97,26 @@ def parse_cont_prices(content: bytes, *, name: str = "precios_pibcic") -> Contin
         raise OmieFormatError(f"{name}: unexpected metadata line {lines[0]!r}")
     delivery = parse_ddmmyyyy(meta[3], f"{name} metadata delivery date")
     header = tuple(lines[2].removesuffix(";").split(";"))
-    if header != PIBCIC_HEADER:
+    zones = PIBCIC_LAYOUTS.get(header)
+    if zones is None:
         raise OmieFormatError(f"{name}: unexpected header {header}")
     rows = [line.removesuffix(";").split(";") for line in lines[3:] if not is_filler(line)]
-    if any(len(row) != len(PIBCIC_HEADER) for row in rows):
-        raise OmieFormatError(f"{name}: rows must have {len(PIBCIC_HEADER)} fields")
-    columns = ("y", "m", "d", "period", *_PIBCIC_VALUES)
+    if any(len(row) != len(header) for row in rows):
+        raise OmieFormatError(f"{name}: rows must have {len(header)} fields")
+    present = tuple(f"{stat}_{zone}_eur_mwh" for stat in ("max", "min", "avg") for zone in zones)
+    columns = ("y", "m", "d", "period", *present)
     raw = pl.DataFrame(rows, schema=dict.fromkeys(columns, pl.String), orient="row")
-    for column in _PIBCIC_VALUES:
+    for column in present:
         check_pattern(raw, column, DECIMAL_COMMA, file=name)
     frame = raw.select(
         _DATE.alias("delivery_date"),
         pl.col("period").cast(pl.Int16),
-        *(number(c, decimal=DECIMAL_COMMA).alias(c) for c in _PIBCIC_VALUES),
+        *(
+            number(c, decimal=DECIMAL_COMMA).alias(c)
+            if c in present
+            else pl.lit(None, dtype=pl.Float64).alias(c)
+            for c in _PIBCIC_VALUES
+        ),
     )
     if frame.filter(pl.col("delivery_date") != delivery).height:
         raise OmieFormatError(f"{name}: rows dated other than the metadata delivery date")
