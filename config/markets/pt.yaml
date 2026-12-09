@@ -1,0 +1,92 @@
+# MarketSpec: Portuguese bidding zone, continuous intraday via SIDC, local NEMO OMIE.
+zone: PT
+name: Portugal
+venue: OMIE
+# Market time for the whole MIBEL is Spanish time (CET/CEST), not Portuguese civil time
+# (Europe/Lisbon, one hour behind): OMIE files label PT contracts in Spanish time.
+timezone: Europe/Madrid
+eic: 10YPT-REN------W
+
+# Continuous products by delivery date (SPEC 2.6: 15-minute intraday products from 2025-03-19).
+products:
+  - minutes: 60
+    effective_from: 2018-06-12
+    effective_to: 2025-03-18
+  - minutes: 15
+    effective_from: 2025-03-19
+
+# Resolution of published price series by delivery date; QA checks the period counts
+# (92/96/100 for quarter-hours, 23/24/25 for hours).
+price_resolution:
+  day_ahead:
+    - minutes: 60
+      effective_from: 2018-01-01
+      effective_to: 2025-09-30
+    - minutes: 15
+      effective_from: 2025-10-01
+  intraday_auction:
+    - minutes: 60
+      effective_from: 2024-06-13
+      effective_to: 2025-03-18
+    - minutes: 15
+      effective_from: 2025-03-19
+  continuous_prices:
+    - minutes: 60
+      effective_from: 2018-06-12
+      effective_to: 2025-03-18
+    - minutes: 15
+      effective_from: 2025-03-19
+
+# Versioned gate-closure rules (SPEC 2.3). "hour_round": every product inside a delivery hour
+# closes together, offset_minutes before the start of that hour ("24 rounds"). "per_product":
+# each product closes offset_minutes before its own start. CNMC approved 96 rounds on
+# 2026-08-31; add a per_product rule with its effective date once the switch is detected.
+gate_closure:
+  - name: 24 hourly rounds
+    kind: hour_round
+    offset_minutes: 60
+    scopes: [intrazonal, cross_zonal]
+    effective_from: 2018-06-12
+
+# Earliest moment a delivery day's contracts may trade: day_offset days before delivery at
+# local_time. Derived empirically (reports/qa.md): over 2025-03-19..2026-09-10 the earliest
+# first trade of any contract was 15:20:02 local on D-1, after IDA1. Used as a feasibility
+# bound to disambiguate DST-fold timestamps.
+contract_opening:
+  day_offset: -1
+  local_time: "15:20"
+
+# Pan-European intraday auctions (since 2024-06-13). OMIE is the only NEMO in Iberia, so the
+# continuous market halts for the products an auction covers. QA detects halts empirically:
+# 10:00-10:20 (IDA3) and 22:00-22:20 (IDA2). IDA1 (15:00 D-1) covers D+1 products, which open
+# only after it, so today's contracts keep trading: no continuous halt at IDA1.
+auction_halts:
+  - name: IDA1
+    start_local: "15:00"
+    end_local: "15:20"
+    halts_continuous: false
+    effective_from: 2024-06-13
+  - name: IDA2
+    start_local: "22:00"
+    end_local: "22:20"
+    halts_continuous: true
+    effective_from: 2024-06-13
+  - name: IDA3
+    start_local: "10:00"
+    end_local: "10:20"
+    halts_continuous: true
+    effective_from: 2024-06-13
+
+imbalance:
+  settlement_period_minutes: 15
+  price_source: REN imbalance price for the Portuguese control area
+
+regimes:
+  - start: 2018-06-12
+    label: SIDC (XBID) live for MIBEL, alongside six regional intraday auctions
+  - start: 2024-06-13
+    label: Pan-European intraday auctions IDA1-3
+  - start: 2025-03-19
+    label: 15-minute intraday products, including continuous
+  - start: 2025-10-01
+    label: 15-minute day-ahead

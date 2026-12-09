@@ -23,6 +23,7 @@ dependencies = [
     "pydantic>=2.9",
     "pyyaml>=6.0",
     "typer>=0.15",
+    "tzdata>=2025.2",
 ]
 
 [project.scripts]
