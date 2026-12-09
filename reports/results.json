@@ -7631,8 +7631,8 @@
       "updated_on": "2026-12-09"
     },
     "5": {
-      "note": "",
-      "status": "pending",
+      "note": "Portability and polish: DE-LU market spec (control areas, three gate-closure scopes, blocks, partial IDA halts) sourced from EPEX, ACER, NEMO Committee and netztransparenz.de; EPEX Continuous_Trades adapter run on a synthetic fixture only; quarter-hour position ledger with gate-closure checks; report command writes README and docs from results.json and config. ENTSOE_TOKEN and ESIOS_TOKEN not set. PNG export still blocked; two hero charts linked as HTML.",
+      "status": "complete",
       "updated_on": "2026-12-09"
     }
   },
