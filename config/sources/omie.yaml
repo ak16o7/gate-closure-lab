@@ -35,5 +35,6 @@ datasets:
 # Unit of `Cantidad` in trades files. The trades section of OMIE's file model (v1.37,
 # 5.3.2.7) gives no unit; the orders file of the same market (5.3.3.1) defines its quantity
 # as "Potencia insertada MW", and continuous-market totals (5.3.2.5, 5.3.2.6) are in MW per
-# period. QA reconciles Cantidad against PIBCIC_TOT before any absolute volume is reported.
+# period. Confirmed empirically: on the validation days the PIBCIC_TOT totals equal the sum
+# of Cantidad (pooled ratio 1, not 4); see reports/qa.md, section 11.
 trades_quantity_unit: MW

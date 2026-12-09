@@ -1,5 +1,335 @@
 {
-  "metrics": {},
+  "metrics": {
+    "market.active_agents_in_window": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Distinct Iberian agents over the whole window (count, no interval).",
+      "unit": "agents",
+      "value": 208.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.active_agents_per_day": {
+      "ci": {
+        "high": 81.0,
+        "level": 0.95,
+        "low": 79.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Median across days of distinct Iberian agents trading that day.",
+      "unit": "agents",
+      "value": 80.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.cross_border_share_trades": {
+      "ci": {
+        "high": 0.5646346325389662,
+        "level": 0.95,
+        "low": 0.5341711780126018,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hypothesis: one blank side = foreign SIDC counterparty (not validated).",
+      "unit": "share of trades",
+      "value": 0.5492108289432917,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.cross_border_share_volume": {
+      "ci": {
+        "high": 0.4972711343786848,
+        "level": 0.95,
+        "low": 0.4655477737199858,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hypothesis: one blank side = foreign SIDC counterparty (not validated).",
+      "unit": "share of volume",
+      "value": 0.4813989769554435,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.es_pt_share_volume": {
+      "ci": {
+        "high": 0.07716368295952362,
+        "level": 0.95,
+        "low": 0.06857724670466141,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "",
+      "unit": "share of volume",
+      "value": 0.07282752797674096,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.median_trade_size": {
+      "ci": {
+        "high": 0.9,
+        "level": 0.95,
+        "low": 0.8,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Median over all trades (pooled).",
+      "unit": "MW",
+      "value": 0.8,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.self_trade_share_trades": {
+      "ci": {
+        "high": 0.06703168111087014,
+        "level": 0.95,
+        "low": 0.06126969437801529,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "",
+      "unit": "share of trades",
+      "value": 0.06422581310052385,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.self_trade_share_volume": {
+      "ci": {
+        "high": 0.0613614038271103,
+        "level": 0.95,
+        "low": 0.05294684531461327,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Same agent on both sides, different units.",
+      "unit": "share of volume",
+      "value": 0.05714901074535129,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.share_volume_last_120min_before_gct": {
+      "ci": {
+        "high": 0.4721952655938817,
+        "level": 0.95,
+        "low": 0.45965182633582885,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Trades with a known timestamp; minutes_to_gct <= 120.",
+      "unit": "share of volume",
+      "value": 0.46588747192608887,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.share_volume_last_60min_before_gct": {
+      "ci": {
+        "high": 0.3470537141600707,
+        "level": 0.95,
+        "low": 0.3365158905802319,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Trades with a known timestamp; minutes_to_gct <= 60.",
+      "unit": "share of volume",
+      "value": 0.3418695256118986,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.trades_per_day": {
+      "ci": {
+        "high": 53569.802226345084,
+        "level": 0.95,
+        "low": 50950.544202226345,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "",
+      "unit": "trades/day",
+      "value": 52269.801484230054,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "market.volume_per_day": {
+      "ci": {
+        "high": 21356.92195037106,
+        "level": 0.95,
+        "low": 20225.653069341373,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Continuous trades delivered per day, each trade counted once.",
+      "unit": "MWh/day",
+      "value": 20793.113914656777,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.ambiguous_timestamps": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "DST-fold stamps with two feasible folds; excluded from time-sensitive analytics.",
+      "unit": "trades",
+      "value": 2864.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.cantidad_unit_pooled_ratio": {
+      "ci": null,
+      "n": 576,
+      "n_counts": "quarter-hours",
+      "note": "PIBCIC_TOT summed over rounds vs trades; 1 means Cantidad is MW, 4 would mean MWh.",
+      "unit": "OMIE MW total / sum of Cantidad",
+      "value": 1.0004128581964034,
+      "window": {
+        "end": "2026-09-02",
+        "start": "2025-03-20"
+      }
+    },
+    "qa.cantidad_unit_pooled_ratio_without_identical_rows": {
+      "ci": null,
+      "n": 576,
+      "n_counts": "quarter-hours",
+      "note": "Same, with rows identical to an earlier row dropped.",
+      "unit": "OMIE MW total / sum of Cantidad",
+      "value": 1.2522547211732447,
+      "window": {
+        "end": "2026-09-02",
+        "start": "2025-03-20"
+      }
+    },
+    "qa.reconciliation_es_failing_days": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Days with at least one ES quarter-hour that does not reproduce precios_pibcic.",
+      "unit": "delivery days",
+      "value": 5.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.reconciliation_es_share_periods_reproduced": {
+      "ci": null,
+      "n": 51740,
+      "n_counts": "traded quarter-hours",
+      "note": "Trades with a ES leg reproduce precios_pibcic MedioES within 0.005 EUR/MWh and Máximo/MínimoES exactly.",
+      "unit": "share of traded quarter-hours",
+      "value": 0.9993042133745651,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.reconciliation_pt_failing_days": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Days with at least one PT quarter-hour that does not reproduce precios_pibcic.",
+      "unit": "delivery days",
+      "value": 4.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.reconciliation_pt_share_periods_reproduced": {
+      "ci": null,
+      "n": 43403,
+      "n_counts": "traded quarter-hours",
+      "note": "Trades with a PT leg reproduce precios_pibcic MedioPT within 0.005 EUR/MWh and Máximo/MínimoPT exactly.",
+      "unit": "share of traded quarter-hours",
+      "value": 0.9996313618874272,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.trades_after_gate_closure": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Trades with trade_ts_utc > gate_closure_utc; must be 0.",
+      "unit": "trades",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "qa.trades_in_window": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "",
+      "unit": "trades",
+      "value": 28173423.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    }
+  },
   "phases": {
     "0": {
       "note": "Scaffold: uv, ruff, mypy --strict, pytest + hypothesis, pre-commit, Makefile, typer CLI, CI. make check green locally and on a clean clone.",
@@ -7,8 +337,8 @@
       "updated_on": "2026-12-09"
     },
     "1": {
-      "note": "",
-      "status": "pending",
+      "note": "Data layer: polite downloader, OMIE parsers, canonical Parquet store, QA report, golden tests on 6 days, Cantidad confirmed MW. make check green.",
+      "status": "complete",
       "updated_on": "2026-12-09"
     },
     "2": {
