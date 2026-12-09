@@ -59,7 +59,7 @@ flow:
 	$(CLI) flow
 
 report:
-	$(CLI) report
+	$(CLI) report $(if $(IMAGES),--images,)
 
 # Target-specific values propagate to prerequisites: the full run backtests every benchmark.
 all: BENCH := all

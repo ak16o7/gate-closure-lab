@@ -1,20 +1,16 @@
-"""CLI skeleton: every pipeline stage exists and later-phase stages fail loudly."""
+"""CLI skeleton: every pipeline stage exists."""
 
 import json
 from pathlib import Path
 
-import pytest
 from typer.testing import CliRunner
 
 from gateclosure import __version__
-from gateclosure.cli import EXIT_NOT_IMPLEMENTED, app
+from gateclosure.cli import app
 
 runner = CliRunner()
 
 PIPELINE_COMMANDS = ("download", "build", "qa", "analytics", "backtest", "flow", "report")
-UNBUILT_STAGES = {
-    "report": 5,
-}
 
 
 def test_help_lists_every_pipeline_command() -> None:
@@ -28,13 +24,6 @@ def test_version() -> None:
     result = runner.invoke(app, ["--version"])
     assert result.exit_code == 0
     assert __version__ in result.output
-
-
-@pytest.mark.parametrize(("command", "phase"), UNBUILT_STAGES.items())
-def test_unbuilt_stages_exit_non_zero_and_name_their_phase(command: str, phase: int) -> None:
-    result = runner.invoke(app, [command])
-    assert result.exit_code == EXIT_NOT_IMPLEMENTED
-    assert f"Phase {phase}" in result.output
 
 
 def test_backtest_rejects_an_unknown_benchmark_before_touching_data() -> None:

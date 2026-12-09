@@ -1,0 +1,961 @@
+"""README.md and docs/*.md, generated from reports/results.json and config (SPEC 5).
+
+No figure on these pages is typed by hand: statistics come from results.json, parameters from
+config/*.yaml. A missing metric stops the run instead of printing a placeholder. The pages
+carry no generation date, so rerunning on unchanged results reproduces them byte for byte;
+tests/test_report.py checks the committed pages against the committed results.
+"""
+
+import datetime as dt
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+from gateclosure.analytics.config import AnalyticsConfig, load_analytics_config
+from gateclosure.flow.config import FOREIGN, FlowConfig, load_flow_config
+from gateclosure.report import charts
+from gateclosure.report.citations import (
+    ACER_GCT_URL,
+    EIC_URL,
+    EPEX_SPEC_URL,
+    GERMAN_SOURCES_READ_ON,
+    NEMO_IDA_PACKAGE_URL,
+    REBAP_URL,
+)
+from gateclosure.report.markdown import table
+from gateclosure.report.results import Metric, Results, load_results
+from gateclosure.spec import GateClosureKind, MarketSpec, Scope, load_market_spec
+from gateclosure.stats.bootstrap import BootstrapConfig, load_bootstrap_config
+from gateclosure.strategy import report as backtest_report
+from gateclosure.strategy.config import (
+    AssetConfig,
+    BacktestConfig,
+    load_asset_config,
+    load_backtest_config,
+)
+
+DOCS = ("desk_memo.md", "methodology.md", "limitations.md", "porting_to_germany.md")
+OPTIONAL_TOKENS = ("ENTSOE_TOKEN", "ESIOS_TOKEN")
+
+
+class MissingMetricError(KeyError):
+    """A page needs a metric that results.json does not hold."""
+
+
+@dataclass(frozen=True)
+class PageContext:
+    results: Results
+    asset: AssetConfig
+    backtest: BacktestConfig
+    analytics: AnalyticsConfig
+    flow: FlowConfig
+    boot: BootstrapConfig
+    es: MarketSpec
+    de: MarketSpec
+    reports_dir: Path
+    figures: frozenset[str]  # files present in reports/figures
+
+
+def load_context(config_dir: Path, reports_dir: Path) -> PageContext:
+    backtest = load_backtest_config(config_dir)
+    figures_dir = reports_dir / "figures"
+    present = (
+        frozenset(p.name for p in figures_dir.iterdir()) if figures_dir.is_dir() else frozenset()
+    )
+    return PageContext(
+        results=load_results(reports_dir / "results.json"),
+        asset=load_asset_config(config_dir, backtest.asset),
+        backtest=backtest,
+        analytics=load_analytics_config(config_dir),
+        flow=load_flow_config(config_dir),
+        boot=load_bootstrap_config(config_dir),
+        es=load_market_spec(backtest.reference_zone, config_dir),
+        de=load_market_spec("DE_LU", config_dir),
+        reports_dir=reports_dir,
+        figures=present,
+    )
+
+
+# Formatting ------------------------------------------------------------------------------------
+
+
+class _R:
+    """Read metrics; format values, intervals, N and window."""
+
+    def __init__(self, results: Results) -> None:
+        self.metrics = results.metrics
+
+    def m(self, key: str) -> Metric:
+        if key not in self.metrics:
+            raise MissingMetricError(key)
+        return self.metrics[key]
+
+    def v(self, key: str) -> float:
+        return self.m(key).value
+
+    def sign(self, key: str) -> int:
+        """+1 / -1 if the interval excludes zero (or, without one, the value's sign)."""
+        m = self.m(key)
+        low, high = (m.ci.low, m.ci.high) if m.ci else (m.value, m.value)
+        return 1 if low > 0 else -1 if high < 0 else 0
+
+    def above(self, key: str, level: float) -> bool | None:
+        """True/False if the interval lies wholly above/below `level`, None if it spans it."""
+        m = self.m(key)
+        low, high = (m.ci.low, m.ci.high) if m.ci else (m.value, m.value)
+        return True if low > level else False if high < level else None
+
+    def n(self, key: str) -> str:
+        m = self.m(key)
+        return f"N = {m.n:,} {m.n_counts}"
+
+    def window(self, key: str) -> str:
+        w = self.m(key).window
+        return f"{w.start} to {w.end}"
+
+    def fmt(self, key: str, kind: str) -> tuple[str, str]:
+        """(value, interval) as text; kind: keur, share, eur, signed, mwh, plain."""
+        m = self.m(key)
+        f = _FORMATS[kind]
+        ci = f"{f(m.ci.low)} to {f(m.ci.high)}" if m.ci else "n/a"
+        return f(m.value), ci
+
+    def text(self, key: str, kind: str, unit: str = "") -> str:
+        value, ci = self.fmt(key, kind)
+        unit = f" {unit}" if unit else ""
+        return f"{value}{unit} (95% CI {ci}; {self.n(key)}, {self.window(key)})"
+
+
+def _signed(v: float) -> str:
+    return "0.00" if abs(v) < 0.005 else f"{v:+.2f}"
+
+
+_FORMATS: dict[str, Callable[[float], str]] = {
+    "keur": lambda v: f"{v / 1000:,.1f}k",
+    "share": lambda v: f"{100 * v:.1f}%",
+    "eur": lambda v: f"{v:.2f}",
+    "signed": _signed,
+    "mwh": lambda v: f"{v:,.0f}",
+    "plain": lambda v: f"{v:,.3f}",
+    "ratio": lambda v: f"{v:.4f}",
+}
+
+
+WEAK_R2 = 0.05
+SCOPE_LABELS = {
+    Scope.CROSS_ZONAL: "cross-zonal",
+    Scope.INTRAZONAL: "intrazonal",
+    Scope.CONTROL_AREA: "within a control area",
+}
+
+
+def _iberian_lead(ctx: PageContext) -> str:
+    """How long before delivery the reference zone closes, from its MarketSpec."""
+    day = _R(ctx.results).m("backtest.b3.eur_per_mw_year").window.end
+    rule = ctx.es.gate_closure_rule(day, Scope.INTRAZONAL)
+    if rule.kind == GateClosureKind.PER_PRODUCT:
+        return f"Each product closes {rule.offset_minutes} minutes before delivery"
+    shortest = min(ctx.es.product_minutes(day))
+    latest = rule.offset_minutes + 60 - shortest
+    return (
+        f"{ctx.es.name} closes in hourly rounds, {rule.offset_minutes} to {latest} minutes "
+        "before delivery"
+    )
+
+
+def _rule_minutes(spec: MarketSpec, scope: Scope, day: dt.date) -> str:
+    try:
+        return f"{spec.gate_closure_rule(day, scope).offset_minutes} min"
+    except LookupError:
+        return "n/a"
+
+
+# README ----------------------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class Hero:
+    name: str
+    heading: str
+    report: str
+
+
+HEROES = (
+    Hero("term_structure", "Liquidity and price variability against the clock", "analytics.md"),
+    Hero("backtest_waterfall", "What a battery earns, and what naive fills add", "backtest.md"),
+    Hero("flow_markouts", "Who gains after trading: markouts by archetype", "flow.md"),
+)
+
+
+def scorecard_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
+    """(label, metric key, format) of the README contract's headline scorecard (SPEC 5)."""
+    h = ctx.flow.markouts.headline_horizon_minutes
+    solar = ctx.flow.labels()[ctx.flow.solar_archetype]
+    volume_unit = _R(ctx.results).m("market.volume_per_day").unit
+    return [
+        (f"Continuous volume per day ({volume_unit})", "market.volume_per_day", "mwh"),
+        (
+            "Share of volume in the last 60 min before gate closure",
+            "market.share_volume_last_60min_before_gct",
+            "share",
+        ),
+        ("Median abs(ID3_gct - DA), €/MWh", "analytics.indices.median_abs_id3_gct_minus_da", "eur"),
+        ("BESS value, day-ahead only (B0), k€/MW/yr", "backtest.b0.eur_per_mw_year", "keur"),
+        ("+ continuous, naive fills (B2), k€/MW/yr", "backtest.b2.eur_per_mw_year", "keur"),
+        ("+ continuous, realistic fills (B3), k€/MW/yr", "backtest.b3.eur_per_mw_year", "keur"),
+        (
+            "Perfect foresight at ID3_gct, no costs (B5), k€/MW/yr",
+            "backtest.b5.eur_per_mw_year",
+            "keur",
+        ),
+        ("Capture ratio B3 / B5", "backtest.capture_ratio_b3_over_b5", "share"),
+        (
+            "Backtest inflation B2 - B3, k€/MW/yr",
+            "backtest.inflation_b2_minus_b3_eur_per_mw_year",
+            "keur",
+        ),
+        (
+            f"Markout of {solar.lower()} selling, at +{h} min, €/MWh",
+            f"flow.{ctx.flow.solar_archetype}.sell_markout_h{h}_eur_mwh",
+            "signed",
+        ),
+    ]
+
+
+def _scorecard(ctx: PageContext) -> str:
+    r = _R(ctx.results)
+    rows = []
+    for label, key, kind in scorecard_rows(ctx):
+        value, ci = r.fmt(key, kind)
+        m = r.m(key)
+        rows.append([label, value, ci, f"{m.n:,} {m.n_counts}", r.window(key)])
+    return table(["Metric", "Value", "95% CI", "N", "Window"], rows)
+
+
+def _hero(ctx: PageContext, hero: Hero) -> list[str]:
+    r = _R(ctx.results)
+    png, page = f"{hero.name}.png", f"{hero.name}.html"
+    report = f"reports/{hero.report}"
+    if png in ctx.figures:
+        picture = f"![{hero.heading}](reports/figures/{png})"
+        if page in ctx.figures:
+            picture += f"\n\n[Interactive version](reports/figures/{page})"
+    elif page in ctx.figures:
+        picture = (
+            f"*Interactive chart: [reports/figures/{page}](reports/figures/{page}). No static "
+            "image yet: `make report IMAGES=1` renders it where a Chromium browser works.*"
+        )
+    else:
+        picture = f"*No chart in this run; see [{report}]({report}).*"
+    if hero.name == "term_structure":
+        late = ctx.analytics.term_structure.late_window_minutes
+        early = ctx.analytics.term_structure.early_window_minutes
+        share = r.fmt("market.share_volume_last_60min_before_gct", "share")[0]
+        lk = f"analytics.term.mean_abs_5min_change_{late[0]}_{late[1]}min_before_gct"
+        ek = f"analytics.term.mean_abs_5min_change_{early[0]}_{early[1]}min_before_gct"
+        line = (
+            f"{share} of volume trades in the last hour before gate closure, and 5-minute price "
+            f"moves average {r.fmt(lk, 'eur')[0]} €/MWh in the last {late[1]} minutes against "
+            f"{r.fmt(ek, 'eur')[0]} €/MWh {early[0] // 60}-{early[1] // 60} hours out. "
+            "*Implication:* liquidity and price risk arrive together; size and urgency of "
+            "orders should follow the clock to gate closure."
+        )
+    elif hero.name == "backtest_waterfall":
+        line = (
+            f"Continuous trading with taker fills adds "
+            f"{r.text('backtest.uplift_b3_minus_b0_eur_per_mw_year', 'keur', '€/MW/yr')} over "
+            "day-ahead alone. Naive fills would add "
+            f"{r.fmt('backtest.inflation_b2_minus_b3_eur_per_mw_year', 'keur')[0]} €/MW/yr more. "
+            "*Implication:* ask how fills were modelled before trusting any intraday battery "
+            "business case."
+        )
+    else:
+        h = ctx.flow.markouts.headline_horizon_minutes
+        labels = ctx.flow.labels()
+        solar = ctx.flow.solar_archetype
+        line = (
+            f"{labels[FOREIGN]}: {r.fmt(f'flow.{FOREIGN}.markout_h{h}_eur_mwh', 'signed')[0]} "
+            f"€/MWh at +{h} min; {labels[solar].lower()} selling: "
+            f"{r.fmt(f'flow.{solar}.sell_markout_h{h}_eur_mwh', 'signed')[0]} €/MWh. "
+            "*Implication:* who is on the other side matters more than the chart."
+        )
+    return [f"### {hero.heading}", "", picture, "", line, "", f"Details: [{report}]({report}).", ""]
+
+
+MERMAID = """```mermaid
+flowchart LR
+  subgraph Inputs
+    OMIE["OMIE public files"]
+    EPEX["EPEX trades file<br/>(synthetic fixture only)"]
+    SPEC["config/markets/*.yaml<br/>MarketSpec"]
+  end
+  OMIE --> DL["Polite downloader<br/>rate-limited, cached, manifest"] --> PA["Parsers"]
+  PA --> AO["OmieTradesAdapter"]
+  EPEX --> AE["EpexTradesAdapter"]
+  SPEC --> AO
+  SPEC --> AE
+  AO --> ST[("Parquet store<br/>canonical trades, UTC")]
+  AE -.-> ST
+  ST --> QA["qa"]
+  ST --> AN["analytics"]
+  ST --> RP["replay<br/>no look-ahead"]
+  ST --> FL["flow<br/>archetypes, markouts"]
+  RP --> EX["execution<br/>fill models M0-M3"]
+  EX --> SG["strategy<br/>HiGHS rolling intrinsic, B0-B5"]
+  RP --> LG["ledger<br/>quarter-hour legs"]
+  QA --> RJ["reports/results.json"]
+  AN --> RJ
+  SG --> RJ
+  FL --> RJ
+  RJ --> RE["report<br/>README, docs"]
+```"""
+
+
+def readme(ctx: PageContext) -> str:
+    r = _R(ctx.results)
+    a = ctx.asset
+    infl = "backtest.inflation_b2_minus_b3_eur_per_mw_year"
+    if r.sign(infl) > 0:
+        why = (
+            f"with taker fills it earns {r.fmt('backtest.b3.eur_per_mw_year', 'keur')[0]} "
+            f"€/MW/yr, while naive fills (all at the window VWAP, no size limit) would report "
+            f"{r.fmt('backtest.b2.eur_per_mw_year', 'keur')[0]}"
+        )
+    else:
+        why = (
+            f"with taker fills it earns {r.fmt('backtest.b3.eur_per_mw_year', 'keur')[0]} "
+            "€/MW/yr, and naive fills report no measurably different value"
+        )
+    capture = "backtest.capture_ratio_b3_over_b5"
+    b5_note = (
+        "B5 trades every contract at its ID3_gct with perfect foresight and no costs. B3 trades "
+        "individual prints, which scatter around ID3_gct, so B5 is a reference rather than an "
+        "upper bound: "
+        + (
+            "the capture ratio's interval includes or exceeds 100%."
+            if r.above(capture, 1.0) is not False
+            else "here B3 stays below it."
+        )
+    )
+    tokens = ", ".join(f"`{t}`" for t in OPTIONAL_TOKENS)
+    lines = [
+        "# Gate Closure Lab",
+        "",
+        f"Gate Closure Lab replays every trade of the Iberian continuous intraday market (OMIE, "
+        f"SIDC) to measure what a {a.power_mw:g} MW / {a.energy_mwh:g} MWh battery earns there "
+        f"after realistic execution: {why}.",
+        "",
+        "The thesis: continuous intraday is not a forecasting problem. It is a sequential "
+        "decision problem with limited liquidity, a hard deadline (gate closure) and an outside "
+        "option (imbalance settlement). The edge comes from information, flexibility and "
+        "execution. The engine is market-agnostic: German EPEX trades map onto the same "
+        "schema through an adapter.",
+        "",
+        "## Headline scorecard",
+        "",
+        "Generated by `gateclosure report` from [reports/results.json](reports/results.json). "
+        f"Intervals: 95% block bootstrap by delivery day ({ctx.boot.n_resamples:,} resamples). "
+        "Windows differ by row: statistics that need the 15-minute day-ahead price, and the "
+        "backtest, start when that auction began.",
+        "",
+        _scorecard(ctx),
+        "",
+        b5_note,
+        "",
+        "## Three charts",
+        "",
+    ]
+    for hero in HEROES:
+        lines += _hero(ctx, hero)
+    lines += [
+        "## Reproduce in three commands",
+        "",
+        "After `make setup` (uv and pre-commit):",
+        "",
+        "```",
+        "make data     # download OMIE's public files (polite, cached), build the store, QA",
+        "make all      # analytics, backtest (all benchmarks), participant flow, report",
+        "make report   # README, docs and hero charts from reports/results.json",
+        "```",
+        "",
+        "`make check` runs ruff, `mypy --strict src` and the offline test suite.",
+        "",
+        "## Architecture",
+        "",
+        MERMAID,
+        "",
+        "## Backtest assumptions",
+        "",
+        "Rendered from `config/assets/` and `config/backtest/`; edit the configuration, not "
+        "this table.",
+        "",
+        backtest_report.README_BEGIN,
+        backtest_report.assumptions_table(ctx.asset, ctx.backtest).strip(),
+        backtest_report.README_END,
+        "",
+        "## Documents",
+        "",
+        "- [Desk memo](docs/desk_memo.md): five findings, each with its trading implication, "
+        "size and caveat.",
+        "- [Methodology](docs/methodology.md): data, indices, statistics, backtest and flow.",
+        "- [Limitations](docs/limitations.md): what the data and models cannot show.",
+        "- [Porting to Germany](docs/porting_to_germany.md): the DE-LU market spec, the EPEX "
+        "adapter and the quarter-hour ledger.",
+        "- Reports: [QA](reports/qa.md), [analytics](reports/analytics.md), "
+        "[backtest](reports/backtest.md), [participant flow](reports/flow.md).",
+        "- [Specification](docs/SPEC.md).",
+        "",
+        "## Commands",
+        "",
+        table(
+            ["Command", "What it does"],
+            [
+                ["`make setup`", "`uv sync` and `pre-commit install`"],
+                ["`make check`", "ruff, `mypy --strict src`, pytest (offline)"],
+                ["`make data`", "download, build the Parquet store, write the QA report"],
+                ["`make analytics`", "microstructure analytics"],
+                [
+                    "`make backtest`",
+                    "replay and BESS benchmarks (`BENCH=all`, `SENS=1` for sensitivities)",
+                ],
+                ["`make flow`", "participant archetypes, markouts and liquidity provision"],
+                [
+                    "`make report`",
+                    "README and docs from `results.json` (`IMAGES=1` renders hero PNGs)",
+                ],
+                ["`make all`", "data, analytics, backtest, flow, report"],
+            ],
+        ),
+        "",
+        f"Optional inputs: {tokens} (day-ahead prices for DE-LU, Spanish forecast revisions) "
+        "extend the analysis when set in the environment; they are never committed. "
+        "See [docs/limitations.md](docs/limitations.md) for what runs without them.",
+        "",
+        "Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU make "
+        "(on Windows: `winget install ezwinports.make`).",
+        "",
+        "## Ground rules",
+        "",
+        "- No look-ahead: a decision at time t sees only trades with `trade_ts_utc < t`; a "
+        "truncation-invariance test enforces it.",
+        "- UTC everywhere internally; local time only at parsing and in plot labels.",
+        "- Units in column names; price changes in €/MWh, never log returns.",
+        "- Every published number comes from `reports/results.json`, with its N, its window "
+        "and a block-bootstrap confidence interval by delivery day.",
+        "- Public outputs are aggregated by archetype; no firm names, agent codes or unit codes.",
+        "- Network access only through the polite downloader; tests and CI never touch the "
+        "network.",
+        "",
+        "## Data and terms of use",
+        "",
+        "Code: [MIT](LICENSE).",
+        "",
+        "Data: source OMIE (www.omie.es). OMIE's [legal notice](https://www.omie.es/en/legal-"
+        "warning) allows free use of the public information on its website provided its "
+        "original content is fully respected, requires citing the source when the information "
+        "is used in its original format, and disclaims liability for any use, manipulation or "
+        "alteration. It grants no redistribution licence. This repository therefore never "
+        "commits or redistributes raw OMIE files (they stay under the gitignored `data/`) and "
+        "publishes only aggregated statistics derived from them, citing OMIE as the source "
+        "([reports/qa.md](reports/qa.md), section 13). EPEX SPOT trade files are sold by "
+        "subscription; none is in this repository.",
+    ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# Desk memo -------------------------------------------------------------------------------------
+
+
+def _finding(title: str, finding: str, implication: str, size: str, caveat: str) -> list[str]:
+    return [
+        f"### {title}",
+        "",
+        f"- **Finding.** {finding}",
+        f"- **Trading implication.** {implication}",
+        f"- **Size.** {size}",
+        f"- **Caveat.** {caveat}",
+        "",
+    ]
+
+
+def desk_memo(ctx: PageContext) -> str:
+    r = _R(ctx.results)
+    labels = ctx.flow.labels()
+    h = ctx.flow.markouts.headline_horizon_minutes
+    solar = ctx.flow.solar_archetype
+    fills = ctx.backtest.fills
+    lines = [
+        "# Desk memo: five findings",
+        "",
+        "For heads of intraday desks and battery optimisers. Each finding gives the trading "
+        "implication, its size with a 95% day-block bootstrap interval, N and window, and the "
+        "caveat that matters most. Generated from `reports/results.json`; details in the "
+        "reports linked from the [README](../README.md).",
+        "",
+    ]
+
+    infl, share = (
+        "backtest.inflation_b2_minus_b3_eur_per_mw_year",
+        "backtest.inflation_b2_over_b3_share",
+    )
+    if r.sign(infl) > 0:
+        lines += _finding(
+            "1. Naive fills inflate a battery's intraday value",
+            "Filling every order at the window VWAP, with no size limit, reports far more value "
+            "than paying the spread and impact on a participation-capped share of the tape.",
+            "Any continuous-intraday business case for a battery should state its fill model; "
+            "without one, discount the intraday uplift heavily.",
+            f"B2 - B3 = {r.text(infl, 'keur', '€/MW/yr')}; naive fills report "
+            f"{r.fmt(share, 'share')[0]} more than taker fills.",
+            "Every fill model is an assumption about orders the data does not show: OMIE "
+            "publishes trades, not the order book.",
+        )
+    else:
+        lines += _finding(
+            "1. Fill models do not move a battery's intraday value",
+            "Naive and taker fills give no measurably different value.",
+            "The fill model is not the binding assumption here.",
+            f"B2 - B3 = {r.text(infl, 'keur', '€/MW/yr')}.",
+            "OMIE publishes trades, not the order book.",
+        )
+
+    up = "backtest.uplift_b3_minus_b0_eur_per_mw_year"
+    lines += _finding(
+        "2. "
+        + (
+            "The continuous market still pays after realistic execution"
+            if r.sign(up) > 0
+            else "After realistic execution the continuous market adds nothing measurable"
+        ),
+        "Re-optimising every "
+        f"{ctx.backtest.replay.step_minutes} minutes on top of the day-ahead schedule, "
+        f"paying the half-spread, impact and fees and taking at most "
+        f"{100 * fills.participation_cap:g}% of the tape's volume per step, "
+        + (
+            "earns more than the day-ahead schedule alone."
+            if r.sign(up) > 0
+            else "earns no measurable premium over the day-ahead schedule alone."
+        ),
+        "Keep a battery's day-ahead schedule open to the continuous market; the value is in "
+        "re-optimising, not in forecasting the price.",
+        f"B3 - B0 = {r.text(up, 'keur', '€/MW/yr')}.",
+        "The exchange fee is a placeholder (no primary source found) and residual imbalance "
+        "is settled at a proxy, not at ESIOS imbalance prices; see the backtest sensitivities.",
+    )
+
+    late = ctx.analytics.term_structure.late_window_minutes
+    early = ctx.analytics.term_structure.early_window_minutes
+    lk = f"analytics.term.mean_abs_5min_change_{late[0]}_{late[1]}min_before_gct"
+    ek = f"analytics.term.mean_abs_5min_change_{early[0]}_{early[1]}min_before_gct"
+    lines += _finding(
+        "3. Liquidity and price risk peak in the last hour before gate closure",
+        "Volume crowds into the last hour before gate closure, and 5-minute price moves are "
+        "largest there.",
+        "Plan to trade late for size but price the risk: moves grow as volume arrives, so "
+        "urgency should be a function of minutes to gate closure.",
+        f"Share of volume in the last 60 min: "
+        f"{r.text('market.share_volume_last_60min_before_gct', 'share')}. Mean |5-min VWAP "
+        f"change|, last {late[1]} min: {r.fmt(lk, 'eur')[0]} €/MWh (95% CI "
+        f"{r.fmt(lk, 'eur')[1]}); {early[0]}-{early[1]} min out: {r.fmt(ek, 'eur')[0]} €/MWh "
+        f"(95% CI {r.fmt(ek, 'eur')[1]}).",
+        f"{_iberian_lead(ctx)}; the clock is minutes to gate closure, not to delivery.",
+    )
+
+    taus = ctx.analytics.efficiency.taus_minutes
+    r2 = {t: f"analytics.efficiency.oos_r2_tau_{t}min" for t in taus}
+    best = max(taus, key=lambda t: r.v(r2[t]))
+    lines += _finding(
+        "4. The price path does not predict the late price"
+        if r.above(r2[best], 0.0) is not True or r.v(r2[best]) < WEAK_R2
+        else "4. The price path predicts part of the late price",
+        "Walk-forward by month, recent VWAP and drift explain "
+        + ("almost none" if r.v(r2[best]) < WEAK_R2 else "some")
+        + " of the move to ID3_gct at any decision time.",
+        "The intraday edge is information (forecast updates, flows) and flexibility, not "
+        "charting the price; do not pay for a price-path model.",
+        f"Best out-of-sample R², at {best} min before gate closure: {r.text(r2[best], 'plain')}.",
+        "A linear model on price features only; fundamentals (ESIOS forecast revisions) need "
+        "a token this run did not have.",
+    )
+
+    fk = f"flow.{FOREIGN}.markout_h{h}_eur_mwh"
+    sk = f"flow.{solar}.sell_markout_h{h}_eur_mwh"
+    lines += _finding(
+        "5. Cross-border flow is informed; solar selling is not",
+        f"{h} minutes after a trade, the price has moved toward "
+        + ("cross-border counterparties" if r.sign(fk) > 0 else "neither side consistently")
+        + " and "
+        + (
+            "against solar units that sold"
+            if r.sign(sk) < 0
+            else "not measurably against solar sellers"
+        )
+        + ".",
+        "Quote tighter to solar flow and wider, or skewed, to cross-border flow near gate closure.",
+        f"{labels[FOREIGN]}: {r.text(fk, 'signed', '€/MWh')}. {labels[solar]} selling: "
+        f"{r.text(sk, 'signed', '€/MWh')}.",
+        "Foreign means a blank side in OMIE's file, a hypothesis; markouts are gross of costs "
+        "and defined only where the contract trades near t + h.",
+    )
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# Methodology -----------------------------------------------------------------------------------
+
+
+def methodology(ctx: PageContext) -> str:
+    bt, a, fl = ctx.backtest, ctx.analytics, ctx.flow
+    idx = a.indices
+    lines = [
+        "# Methodology",
+        "",
+        "How every number in this repository is produced. Parameters are read from "
+        "`config/`; results are in `reports/results.json` and the reports.",
+        "",
+        "## Data",
+        "",
+        "- **Source:** OMIE's public trade files (every continuous trade with contract, both "
+        "sides' agent, unit and zone, price, quantity and match time), day-ahead and IDA "
+        "prices, and OMIE's per-period continuous statistics, fetched by one polite "
+        "downloader (rate-limited, cached, with a SHA-256 manifest).",
+        "- **Canonical schema:** each trade gets UTC delivery times, its gate closure from "
+        "`config/markets/*.yaml`, minutes to gate closure, and flags for cross-border, ES-PT and "
+        "same-agent trades ([SPEC](SPEC.md), section 3.1). Units are in column names.",
+        "- **Time:** OMIE prints local times without a fold marker. In the repeated autumn hour "
+        "a timestamp is resolved by feasibility (contract opening ≤ t ≤ gate closure); if both "
+        "folds are feasible the trade is flagged ambiguous and left out of time-sensitive "
+        "statistics. Counts are in [reports/qa.md](../reports/qa.md).",
+        "- **Unit of `Cantidad`:** MW, confirmed against OMIE's published continuous totals "
+        "(QA report, section 11).",
+        "- **Validation anchor:** golden tests rebuild OMIE's published per-period VWAP, "
+        "maximum and minimum from the trades.",
+        "",
+        "## Indices",
+        "",
+        f"- **ID3_gct / ID1_gct:** VWAP of a contract's trades in the last {idx.id3_minutes} / "
+        f"{idx.id1_minutes} minutes before its gate closure.",
+        "- **ID3_del / ID1_del:** the delivery-relative windows EPEX uses. In Iberia, gate "
+        "closure comes before the last hour before delivery, so ID1_del is undefined.",
+        "",
+        "## Statistics",
+        "",
+        f"- **Intervals:** {100 * ctx.boot.level:g}% percentile intervals from a block "
+        f"bootstrap that resamples whole delivery days ({ctx.boot.n_resamples:,} resamples, "
+        f"seed {ctx.boot.seed}), because trades within a day are dependent.",
+        "- **N and window** accompany every statistic in `results.json`.",
+        f"- **Fitted models** are evaluated walk-forward by month (expanding window, first test "
+        f"month after {a.efficiency.min_train_months} months); in-sample fits are never "
+        "reported as performance.",
+        "- **Price changes** are in €/MWh; prices can be negative, so no log returns.",
+        "",
+        "## Microstructure analytics",
+        "",
+        "Term structure of volume and price variability against minutes to gate closure; "
+        "gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); "
+        "the continuous market around the IDA halts; cross-border coupling; concentration of "
+        "agent volume (HHI, published only as aggregates). Details: "
+        "[reports/analytics.md](../reports/analytics.md).",
+        "",
+        "## Backtest",
+        "",
+        f"- **Asset:** {ctx.asset.power_mw:g} MW / {ctx.asset.energy_mwh:g} MWh, round-trip "
+        f"efficiency {100 * ctx.asset.round_trip_efficiency:g}%; each day starts and ends at "
+        f"{100 * ctx.asset.initial_soc_share:g}% state of charge, so days are independent.",
+        f"- **Replay:** a decision clock every {bt.replay.step_minutes} minutes from the "
+        "contracts' opening to the last gate closure. A decision at t sees only trades before "
+        "t; a truncation-invariance test (deleting every trade after t changes nothing before "
+        "t) enforces it.",
+        f"- **Mark:** VWAP of the last {bt.mark.vwap_window_minutes} minutes, else the last "
+        f"trade; contracts whose last trade is older than {bt.mark.max_mark_age_minutes} "
+        "minutes are not traded.",
+        f"- **Costs:** half-spread from the Roll estimator over {bt.costs.roll_window_minutes} "
+        "minutes, with a fallback by minutes-to-gate-closure bucket from earlier days; impact "
+        "κσ√(q/V); fee per side.",
+        "- **Fill models:** M0 naive (all at the window VWAP, no size limit); M1 taker (mark ± "
+        f"half-spread + impact, at most {100 * bt.fills.participation_cap:g}% of window "
+        "volume); M2 passive (a limit at mark ∓ half-spread fills only against trades printing "
+        f"through it); M3 hybrid (M2 until {bt.fills.hybrid_switch_minutes} minutes before gate "
+        "closure, then M1).",
+        "- **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts "
+        "(rolling intrinsic) and sends orders only if the plan beats holding by more than "
+        f"{bt.strategy.hysteresis_eur:g} € after estimated costs.",
+        "- **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at "
+        "their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and "
+        "M2/M3; B5 perfect foresight at ID3_gct with no costs.",
+        f"- **Settlement:** residual imbalance at a proxy (day-ahead or ID1_gct, whichever "
+        f"hurts, ± {bt.settlement.imbalance_premium_eur_mwh:g} €/MWh), as no ESIOS token was "
+        "available.",
+        "- **Accounting:** cash recomputed from the fills must equal the running total, and "
+        "the physical schedule must equal the net position plus imbalance, every day.",
+        "",
+        "## Participant flow",
+        "",
+        "- **Archetypes** from OMIE's register of offering units (technology of each unit), "
+        "mapped in `config/flow.yaml`; the blank side of a cross-border trade is its own group.",
+        f"- **Markouts:** side x (VWAP of the contract in t + h ± "
+        f"{fl.markouts.half_window_minutes:g} min - price) for h in "
+        f"{', '.join(str(x) for x in fl.markouts.horizons_minutes)} minutes; ID1_gct when "
+        "t + h is after gate closure. Volume-weighted, by archetype and minutes-to-gate-closure "
+        "bucket.",
+        f"- **Disclosure rule:** a group or cell is published only with at least "
+        f"{fl.disclosure.min_agents} agents and no agent above "
+        f"{100 * fl.disclosure.max_top_agent_share:g}% of its volume.",
+        "",
+        "## Portability",
+        "",
+        "Market rules live in `config/markets/*.yaml` (gate closure by scope and date, products, "
+        "halts, imbalance). The German spec, the EPEX adapter and the quarter-hour position "
+        "ledger are described in [porting_to_germany.md](porting_to_germany.md).",
+    ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# Limitations -----------------------------------------------------------------------------------
+
+
+def limitations(ctx: PageContext) -> str:
+    r = _R(ctx.results)
+    h = ctx.flow.markouts.headline_horizon_minutes
+    solar = ctx.flow.solar_archetype
+    end = r.m("market.volume_per_day").window.end
+    tokens = ", ".join(f"`{t}`" for t in OPTIONAL_TOKENS)
+    lines = [
+        "# Limitations",
+        "",
+        "Stated bluntly, so nobody has to find them.",
+        "",
+        "1. **No order book.** OMIE publishes trades, not orders. Spreads are estimated from "
+        "trade-to-trade price changes, and every fill model (M0-M3) is an assumption about how "
+        "an order would have met the tape. Nothing here can say who was the aggressor. Taker "
+        "fills filled "
+        f"{r.fmt('backtest.b3.fill_rate', 'share')[0]} of ordered energy (95% CI "
+        f"{r.fmt('backtest.b3.fill_rate', 'share')[1]}).",
+        "2. **Ex-post auction legs.** B0 and B1 trade the day-ahead and intraday auctions as "
+        "price takers at the realised clearing prices. No bid could do exactly that.",
+        "3. **The unit of `Cantidad`.** Settled as MW: OMIE's published totals match the summed "
+        f"quantities with a pooled ratio of {r.fmt('qa.cantidad_unit_pooled_ratio', 'ratio')[0]} "
+        f"over {r.m('qa.cantidad_unit_pooled_ratio').n:,} "
+        f"{r.m('qa.cantidad_unit_pooled_ratio').n_counts}. Single quarter-hours differ by a few "
+        "tenths of a MW for undocumented reasons.",
+        "4. **The cross-border interpretation.** A trade side with agent, unit and zone all "
+        "blank is read as a foreign counterparty via SIDC. It is consistent with the data but "
+        "not validated (ENTSO-E flows need a token). It touches "
+        f"{r.fmt('market.cross_border_share_volume', 'share')[0]} of volume, so every "
+        "cross-border figure is labelled a hypothesis.",
+        "5. **Publication lag.** OMIE publishes trade files with a lag (SPEC, section 0); the "
+        f"newest complete delivery day in this run is {end}. Nothing here is live.",
+        "6. **Fill-model and cost assumptions.** Participation cap, impact coefficient, "
+        "hysteresis and the hybrid switch are parameters, not estimates (`config/backtest/`). "
+        "OMIE's exchange fee was not found in a primary source; the fee is a placeholder. "
+        "Imbalance is settled at a proxy, not at ESIOS prices.",
+        "7. **B5 is not a bound.** Perfect foresight at ID3_gct ignores that trades print "
+        "around ID3_gct; B3 captures "
+        f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of it (95% CI "
+        f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[1]}).",
+        f"8. **Markouts are defined only where the contract trades near t + h.** At +{h} min, "
+        f"{r.fmt(f'flow.{solar}.markout_defined_share_h{h}', 'share')[0]} of solar volume has "
+        "a reference price; the rest is not known to behave the same.",
+        "9. **The unit register is a snapshot.** OMIE lists today's units; units retired "
+        "earlier count as unregistered. A unit's technology does not say how its owner trades.",
+        "10. **OMIE data terms.** Free use with the source cited and the content respected; "
+        "no redistribution licence. Only aggregated, derived statistics are published "
+        "(QA report, section 13).",
+        f"11. **Optional inputs not used.** {tokens} were not set: the DE-LU day-ahead "
+        "comparison and the forecast-revision regression that would explain ID3_gct - DA are "
+        "not built.",
+        "12. **Germany is not tested on real data.** The EPEX adapter runs on a synthetic "
+        "fixture; EPEX trade files are sold by subscription "
+        "([porting_to_germany.md](porting_to_germany.md)).",
+        "13. **Static charts.** Static PNG export needs a working Chromium browser; charts "
+        "without one are published as interactive HTML.",
+    ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# Porting to Germany ----------------------------------------------------------------------------
+
+EPEX_MAPPING = (
+    ("TradeId", "trade_id", "`EPEX:<TradeId>`; the two legs of a trade share it"),
+    ("Side", "buy_area / sell_area", "BUY and SELL legs are paired into one trade"),
+    ("Product", "contract_label_raw", "Hour, Half Hour, Quarter Hour, XBID, Intraday"),
+    ("DeliveryStart, DeliveryEnd", "delivery_start_utc, delivery_end_utc", "UTC in the file"),
+    ("ExecutionTime", "trade_ts_utc", "UTC with milliseconds; never ambiguous"),
+    ("DeliveryArea", "buy_area, sell_area", "control area DE1-DE4; sets the scope"),
+    ("TradePhase", "(check)", "CONT, SDAT (same control area) or AUCT"),
+    ("UserDefinedBlock", "product length", "a block may span several products"),
+    ("SelfTrade", "is_self_trade", "null if it cannot be determined"),
+    ("Price, Currency", "price_eur_mwh", "EUR only"),
+    ("Volume, VolumeUnit", "energy_mwh, qty_mw", "MWh; MW = MWh / product hours"),
+    ("RemoteTradeId, OrderId", "(not used)", "shared-order-book and order references"),
+)
+
+
+def porting(ctx: PageContext) -> str:
+    de, es = ctx.de, ctx.es
+    day = _R(ctx.results).m("market.volume_per_day").window.end
+    intra = de.gate_closure_rule(day, Scope.INTRAZONAL).offset_minutes
+    within = de.gate_closure_rule(day, Scope.CONTROL_AREA).offset_minutes
+
+    def products(spec: MarketSpec) -> str:
+        single = ", ".join(f"{m} min" for m in spec.product_minutes(day))
+        blocks = " + blocks" if spec.block_leg_minutes(day) else ""
+        return single + blocks
+
+    def halts(spec: MarketSpec) -> str:
+        parts = []
+        for halt in spec.auction_halts:
+            if not halt.applies_to(day):
+                continue
+            if halt.halts_continuous:
+                what = "all trading"
+            elif halt.halted_scopes:
+                what = ", ".join(SCOPE_LABELS[s] for s in halt.halted_scopes) + " only"
+            else:
+                what = "nothing halted"
+            parts.append(f"{halt.name} {halt.start_local:%H:%M}-{halt.end_local:%H:%M} ({what})")
+        return "; ".join(parts) or "none"
+
+    def opening(spec: MarketSpec) -> str:
+        o = spec.contract_opening
+        return f"D{o.day_offset} {o.local_time:%H:%M}" if o else "not configured (no source)"
+
+    comparison = table(
+        ["Rule", es.name, de.name],
+        [
+            ["Venue", es.venue, de.venue],
+            ["Market time", es.timezone, de.timezone],
+            ["Products", products(es), products(de)],
+            *(
+                [
+                    f"Gate closure, {SCOPE_LABELS[s]}",
+                    _rule_minutes(es, s, day),
+                    _rule_minutes(de, s, day),
+                ]
+                for s in (Scope.CROSS_ZONAL, Scope.INTRAZONAL, Scope.CONTROL_AREA)
+            ),
+            ["IDA halts", halts(es), halts(de)],
+            ["Contract opening", opening(es), opening(de)],
+            [
+                "Imbalance",
+                f"{es.imbalance.settlement_period_minutes} min, {es.imbalance.price_source}",
+                f"{de.imbalance.settlement_period_minutes} min, {de.imbalance.price_source}",
+            ],
+        ],
+    )
+    lines = [
+        "# Porting to Germany",
+        "",
+        "The engine is market-agnostic: market rules live in `config/markets/*.yaml`, venue "
+        "files map onto one canonical schema through an adapter, and the replay, ledger, "
+        "strategy and statistics read only the canonical schema and the MarketSpec. This note "
+        "says what changes for DE-LU and what is still missing.",
+        "",
+        f"## Market rules on {day} (`config/markets/{de.zone.lower()}.yaml`)",
+        "",
+        comparison,
+        "",
+        f"Sources, all read on {GERMAN_SOURCES_READ_ON} and cited in "
+        "[reports/qa.md](../reports/qa.md), "
+        "section 16:",
+        "",
+        f"- Gate closures within Germany and the trade file: EPEX SPOT, *sFTP server file "
+        f"specifications* (March 2026 release), section 2.4.3, Continuous_Trades file, column "
+        f"TradePhase: continuous until {intra} minutes before delivery, then trading within "
+        f"one control area until {within} minutes before (<{EPEX_SPEC_URL}>).",
+        f"- Cross-zonal gate closure: ACER Decision 11/2025 of 19 December 2025 moves it to 30 "
+        "minutes from 1 January 2026 under Article 8(1) of Regulation (EU) 2019/943 as amended "
+        "by Regulation (EU) 2024/1747, border by border and subject to derogations "
+        f"(<{ACER_GCT_URL}>). The spec keeps the SPEC's parameter until a border's switch is "
+        "confirmed.",
+        "- IDA halts: NEMO Committee, IDA information package, p. 4 "
+        f"(<{NEMO_IDA_PACKAGE_URL}>). With "
+        "several NEMOs in Germany, intrazonal continuous trading goes on; cross-border "
+        "allocation stops around each auction.",
+        f"- Imbalance: reBAP, a symmetrical quarter-hourly price (<{REBAP_URL}>).",
+        f"- Bidding-zone code: ENTSO-E Transparency Platform (<{EIC_URL}>).",
+        "",
+        "## The EPEX adapter (`src/gateclosure/adapters/epex.py`)",
+        "",
+        table(["EPEX column", "Canonical column", "Note"], [list(row) for row in EPEX_MAPPING]),
+        "",
+        "What differs from OMIE, and how the adapter handles it:",
+        "",
+        "- **Legs, not trades.** The file holds one row per leg. Legs with the same TradeId "
+        "are paired; a leg alone has its counterparty in another market area or with another "
+        "NEMO, which the file cannot distinguish: `is_cross_border` is null, and the "
+        "intrazonal deadline, the later of the two possible ones, is used.",
+        f"- **Scope from control areas.** Both legs in one control area: the {within}-minute "
+        f"rule; in two German control areas: the {intra}-minute rule.",
+        "- **MWh, not MW.** EPEX states that all volumes are MWh, so power is volume divided "
+        "by the product's hours. OMIE's `Cantidad` is MW.",
+        "- **UTC timestamps.** No fold disambiguation is needed, so the spec needs no contract "
+        "opening time; none was found in a primary source.",
+        "- **No agent or unit codes.** EPEX publishes neither, so the participant-flow phase "
+        "cannot run on German data; markouts by archetype stay Iberian.",
+        "- **A partial view.** With several NEMOs, an EPEX file covers EPEX members' trades "
+        "only, not the whole zone's continuous market.",
+        "- **Flag codes.** The specification names `SelfTrade` and `UserDefinedBlock` but not "
+        "their codes; Y/N are assumed, anything else is treated as unknown.",
+        "",
+        "## The quarter-hour ledger (`src/gateclosure/replay/ledger.py`)",
+        "",
+        "German products overlap: an hour, its two half-hours and its four quarter-hours trade "
+        "side by side, plus blocks. The ledger books every fill as quarter-hour legs (an hour "
+        "is four legs, a half-hour two, a block as many as it spans) at the fill's power, and "
+        "reads positions as of t from fills before t only. Gate closure comes from the "
+        "MarketSpec by scope: once an hour has closed, its quarter-hours can still be traded "
+        f"until their own gate closures, and within one control area until {within} minutes before "
+        "delivery. `tests/test_germany.py` checks this on a synthetic fixture with "
+        "overlapping products, a block, a lone leg and a DST day.",
+        "",
+        "## What is needed to run Germany for real",
+        "",
+        "1. Licensed EPEX Continuous_Trades files under `data/raw/` (never committed; there is "
+        "no polite downloader for paid data).",
+        "2. A store build that reads them with `read_continuous_trades` and "
+        '`EpexTradesAdapter(load_market_spec("DE_LU"))`.',
+        "3. Day-ahead prices for DE-LU (ENTSO-E, with `ENTSOE_TOKEN`) and reBAP for "
+        "settlement instead of the Iberian proxy.",
+        "4. A decision on the cross-zonal gate closure per border once the derogations are known.",
+    ]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+# Writing ---------------------------------------------------------------------------------------
+
+
+def render_all(ctx: PageContext) -> dict[str, str]:
+    """Page path (relative to the repository root) -> markdown."""
+    return {
+        "README.md": readme(ctx),
+        "docs/desk_memo.md": desk_memo(ctx),
+        "docs/methodology.md": methodology(ctx),
+        "docs/limitations.md": limitations(ctx),
+        "docs/porting_to_germany.md": porting(ctx),
+    }
+
+
+def write_pages(ctx: PageContext, root: Path) -> list[Path]:
+    written = []
+    for rel, text in render_all(ctx).items():
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
+        written.append(path)
+    return written
+
+
+def render_hero_pngs(ctx: PageContext, *, width: int, height: int, scale: float) -> list[Path]:
+    """Static images of the hero charts that exist only as HTML (needs a Chromium browser)."""
+    out = []
+    figures = ctx.reports_dir / "figures"
+    for hero in HEROES:
+        page = figures / f"{hero.name}.html"
+        if page.exists():
+            fig = charts.figure_from_html(page)
+            out.append(
+                charts.save_png(
+                    fig, figures / f"{hero.name}.png", width=width, height=height, scale=scale
+                )
+            )
+    return out

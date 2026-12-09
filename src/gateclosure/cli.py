@@ -1,14 +1,14 @@
 """Command-line entry point: `gateclosure <command>`.
 
-Each command is one stage of the pipeline in docs/SPEC.md section 4. A stage that belongs
-to a later phase exits with EXIT_NOT_IMPLEMENTED, so `make` targets fail loudly instead of
+Each command is one stage of the pipeline in docs/SPEC.md section 4. A stage that cannot
+run on the data it finds exits non-zero, so `make` targets fail loudly instead of
 pretending to succeed.
 """
 
 import datetime as dt
 import os
 from pathlib import Path
-from typing import Annotated, NoReturn
+from typing import Annotated
 
 import typer
 
@@ -33,6 +33,7 @@ from gateclosure.ingest.omie_download import (
 )
 from gateclosure.ingest.sources import load_source
 from gateclosure.qa.report import run_qa
+from gateclosure.report import pages
 from gateclosure.report.replay import write_replay
 from gateclosure.report.results import (
     FIRST_PHASE,
@@ -53,7 +54,6 @@ from gateclosure.strategy.config import load_asset_config, load_backtest_config
 from gateclosure.strategy.run import most_divergent_day, replay_day, run_backtest
 from gateclosure.strategy.runner import select_benchmarks
 
-EXIT_NOT_IMPLEMENTED = 3
 DEFAULT_RESULTS_PATH = Path("reports/results.json")
 QA_METRIC_PREFIXES = ("market.", "qa.")
 ANALYTICS_PREFIX = "analytics."
@@ -91,14 +91,6 @@ def _root(
     ] = False,
 ) -> None:
     """Gate Closure Lab: tick-replay research on continuous intraday power markets."""
-
-
-def _not_implemented(command: str, phase: int) -> NoReturn:
-    typer.echo(
-        f"'{command}' is not implemented yet: it is built in Phase {phase} (docs/SPEC.md, sec. 4).",
-        err=True,
-    )
-    raise typer.Exit(code=EXIT_NOT_IMPLEMENTED)
 
 
 @app.command()
@@ -394,9 +386,39 @@ def flow(
 
 
 @app.command()
-def report() -> None:
-    """Render charts and inject results.json figures into the README and docs."""
-    _not_implemented("report", 5)
+def report(
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+    reports_dir: Annotated[
+        Path, typer.Option(help="Directory with results.json and figures.", file_okay=False)
+    ] = Path("reports"),
+    root: Annotated[
+        Path,
+        typer.Option(help="Repository root that receives README.md and docs/.", file_okay=False),
+    ] = Path(),
+    images: Annotated[
+        bool,
+        typer.Option(
+            "--images/--no-images", help="Render hero charts to PNG (needs a Chromium browser)."
+        ),
+    ] = False,
+) -> None:
+    """Write README.md and docs/*.md from reports/results.json and config."""
+    ctx = pages.load_context(config_dir, reports_dir)
+    if images:
+        charts_cfg = ctx.backtest.report.charts
+        rendered = pages.render_hero_pngs(
+            ctx, width=charts_cfg.width_px, height=charts_cfg.height_px, scale=charts_cfg.scale
+        )
+        typer.echo(f"rendered {len(rendered)} hero charts to PNG")
+        ctx = pages.load_context(config_dir, reports_dir)
+    try:
+        written = pages.write_pages(ctx, root)
+    except pages.MissingMetricError as error:
+        typer.echo(
+            f"report: results.json lacks {error}; run the phase that produces it first.", err=True
+        )
+        raise typer.Exit(code=1) from error
+    typer.echo("wrote " + ", ".join(str(p) for p in written))
 
 
 @app.command("record-phase")

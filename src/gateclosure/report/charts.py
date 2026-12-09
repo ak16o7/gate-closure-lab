@@ -6,6 +6,7 @@ deficiency across all pairs) and one diverging pair for signed quantities; text 
 series colour. Charts are built from aggregate tables only.
 """
 
+import json
 import textwrap
 from collections.abc import Sequence
 from pathlib import Path
@@ -112,6 +113,25 @@ def save_html(fig: go.Figure, path: Path, *, title: str, subtitle: str, div_id: 
     # One trailing newline, as the end-of-file hook expects of committed reports.
     path.write_bytes((html.rstrip() + "\n").encode("utf-8"))
     return path
+
+
+def figure_from_html(path: Path) -> go.Figure:
+    """The figure of a page written by save_html, read back from its Plotly.newPlot call, so a
+    static image can be rendered later without rerunning the analysis."""
+    text = path.read_text(encoding="utf-8")
+    start = text.find("Plotly.newPlot(")
+    if start < 0:
+        raise ValueError(f"{path.name}: no Plotly.newPlot call")
+    decoder = json.JSONDecoder()
+    pos = start + len("Plotly.newPlot(")
+    parts: list[object] = []
+    for _ in range(3):  # div id, data, layout
+        while text[pos] in " \t\r\n,":
+            pos += 1
+        value, pos = decoder.raw_decode(text, pos)
+        parts.append(value)
+    _, data, layout = parts
+    return go.Figure(data=data, layout=layout)
 
 
 def _clip(values: Sequence[float | None], cap: float) -> list[float | None]:
