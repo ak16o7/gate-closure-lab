@@ -1,5 +1,2069 @@
 {
   "metrics": {
+    "analytics.auctions.ida2.convergence_hit_rate": {
+      "ci": {
+        "high": 0.8288665521191295,
+        "level": 0.95,
+        "low": 0.6988465592531246,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 165,
+      "n_counts": "delivery days",
+      "note": "Jump predicted from (IDA price - VWAP before), known when trading resumes; 478 contracts out of sample, walk-forward by month.",
+      "unit": "share of signs right",
+      "value": 0.7688984881209503,
+      "window": {
+        "end": "2026-09-07",
+        "start": "2025-05-14"
+      }
+    },
+    "analytics.auctions.ida2.convergence_oos_r2": {
+      "ci": {
+        "high": 0.7825560347315716,
+        "level": 0.95,
+        "low": 0.598318096420996,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 165,
+      "n_counts": "delivery days",
+      "note": "Jump predicted from (IDA price - VWAP before), known when trading resumes; 478 contracts out of sample, walk-forward by month.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.6890561763535825,
+      "window": {
+        "end": "2026-09-07",
+        "start": "2025-05-14"
+      }
+    },
+    "analytics.auctions.ida2.convergence_slope": {
+      "ci": {
+        "high": 0.8764445512632723,
+        "level": 0.95,
+        "low": 0.6797169104211984,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Descriptive OLS slope of the jump on (IDA price - VWAP before). VWAP in the 10 min after the halt minus VWAP in the 10 min before; 492 contracts traded in both windows.",
+      "unit": "EUR/MWh per EUR/MWh",
+      "value": 0.8047756837615492,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.energy_after_mwh": {
+      "ci": {
+        "high": 475.39913768797,
+        "level": 0.95,
+        "low": 400.9025105733083,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "First 20 min after the halt. Covered contracts of one halt; 532 halts with a published clearing price.",
+      "unit": "MWh per halt",
+      "value": 436.49210526315795,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.energy_before_mwh": {
+      "ci": {
+        "high": 10.4249412593985,
+        "level": 0.95,
+        "low": 6.636177161654135,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Last 20 min before the halt. Covered contracts of one halt; 532 halts with a published clearing price.",
+      "unit": "MWh per halt",
+      "value": 8.326174812030075,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.energy_before_to_placebo_ratio": {
+      "ci": {
+        "high": 0.14743116934296352,
+        "level": 0.95,
+        "low": 0.08027164610116275,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Volume in the last 20 min before the halt over volume in the same window 60 min earlier.",
+      "unit": "ratio",
+      "value": 0.10915597733107194,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.jump_std_ratio_to_placebo": {
+      "ci": {
+        "high": 5.045984226219751,
+        "level": 0.95,
+        "low": 2.9781011099499177,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "VWAP in the 10 min after the halt minus VWAP in the 10 min before; 492 contracts traded in both windows.",
+      "unit": "ratio",
+      "value": 4.031962741101604,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.mean_abs_gap_after_eur_mwh": {
+      "ci": {
+        "high": 9.824170349731801,
+        "level": 0.95,
+        "low": 7.5557600010872905,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "|IDA price - VWAP after the halt|. VWAP in the 10 min after the halt minus VWAP in the 10 min before; 492 contracts traded in both windows.",
+      "unit": "EUR/MWh",
+      "value": 8.5761774304226,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.mean_abs_gap_before_eur_mwh": {
+      "ci": {
+        "high": 22.234011417449594,
+        "level": 0.95,
+        "low": 14.264402097169953,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "|IDA price - VWAP before the halt|. VWAP in the 10 min after the halt minus VWAP in the 10 min before; 492 contracts traded in both windows.",
+      "unit": "EUR/MWh",
+      "value": 17.881280445610315,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.placebo_energy_before_mwh": {
+      "ci": {
+        "high": 93.94505874060151,
+        "level": 0.95,
+        "low": 62.366099624060155,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Same window 60 min earlier. Covered contracts of one halt; 532 halts with a published clearing price.",
+      "unit": "MWh per halt",
+      "value": 76.27777255639099,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.placebo_xb_share_before": {
+      "ci": {
+        "high": 0.6550183513298525,
+        "level": 0.95,
+        "low": 0.47874840779237565,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Same window 60 min earlier.",
+      "unit": "share of volume",
+      "value": 0.5662519075081122,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.std_jump_eur_mwh": {
+      "ci": {
+        "high": 27.808182526327247,
+        "level": 0.95,
+        "low": 17.49803127350937,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "VWAP in the 10 min after the halt minus VWAP in the 10 min before; 492 contracts traded in both windows.",
+      "unit": "EUR/MWh",
+      "value": 23.171808451440693,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.std_placebo_jump_eur_mwh": {
+      "ci": {
+        "high": 6.373544116045199,
+        "level": 0.95,
+        "low": 5.106351546761454,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Same windows 60 min earlier, no halt between; 2,160 contracts.",
+      "unit": "EUR/MWh",
+      "value": 5.747029409579748,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.xb_share_after": {
+      "ci": {
+        "high": 0.454867941215534,
+        "level": 0.95,
+        "low": 0.386929452272113,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "First 20 min after the halt.",
+      "unit": "share of volume",
+      "value": 0.42129569818847973,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida2.xb_share_before": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 532,
+      "n_counts": "delivery days",
+      "note": "Cross-border share in the last 20 min before the halt (hypothesis reading).",
+      "unit": "share of volume",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.convergence_hit_rate": {
+      "ci": {
+        "high": 0.8573121041694155,
+        "level": 0.95,
+        "low": 0.7801848086747993,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 224,
+      "n_counts": "delivery days",
+      "note": "Jump predicted from (IDA price - VWAP before), known when trading resumes; 783 contracts out of sample, walk-forward by month.",
+      "unit": "share of signs right",
+      "value": 0.8205128205128205,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-02"
+      }
+    },
+    "analytics.auctions.ida3.convergence_oos_r2": {
+      "ci": {
+        "high": 0.8639972257261082,
+        "level": 0.95,
+        "low": 0.682290110939872,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 224,
+      "n_counts": "delivery days",
+      "note": "Jump predicted from (IDA price - VWAP before), known when trading resumes; 783 contracts out of sample, walk-forward by month.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.8280985549066096,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-02"
+      }
+    },
+    "analytics.auctions.ida3.convergence_slope": {
+      "ci": {
+        "high": 0.9395699053283155,
+        "level": 0.95,
+        "low": 0.7529170334444562,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Descriptive OLS slope of the jump on (IDA price - VWAP before). VWAP in the 10 min after the halt minus VWAP in the 10 min before; 813 contracts traded in both windows.",
+      "unit": "EUR/MWh per EUR/MWh",
+      "value": 0.891766630327476,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.energy_after_mwh": {
+      "ci": {
+        "high": 465.38528747672257,
+        "level": 0.95,
+        "low": 403.7186859869646,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "First 20 min after the halt. Covered contracts of one halt; 537 halts with a published clearing price.",
+      "unit": "MWh per halt",
+      "value": 432.96256983240227,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.energy_before_mwh": {
+      "ci": {
+        "high": 10.444106145251395,
+        "level": 0.95,
+        "low": 6.743031890130353,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Last 20 min before the halt. Covered contracts of one halt; 537 halts with a published clearing price.",
+      "unit": "MWh per halt",
+      "value": 8.527560521415271,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.energy_before_to_placebo_ratio": {
+      "ci": {
+        "high": 0.09644858645904131,
+        "level": 0.95,
+        "low": 0.05826838465459022,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Volume in the last 20 min before the halt over volume in the same window 60 min earlier.",
+      "unit": "ratio",
+      "value": 0.07650773986566498,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.jump_std_ratio_to_placebo": {
+      "ci": {
+        "high": 5.990377752121945,
+        "level": 0.95,
+        "low": 2.1665410801492615,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "VWAP in the 10 min after the halt minus VWAP in the 10 min before; 813 contracts traded in both windows.",
+      "unit": "ratio",
+      "value": 3.9056185033576822,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.mean_abs_gap_after_eur_mwh": {
+      "ci": {
+        "high": 7.561079404252857,
+        "level": 0.95,
+        "low": 5.804453406931562,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "|IDA price - VWAP after the halt|. VWAP in the 10 min after the halt minus VWAP in the 10 min before; 813 contracts traded in both windows.",
+      "unit": "EUR/MWh",
+      "value": 6.635439904786707,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.mean_abs_gap_before_eur_mwh": {
+      "ci": {
+        "high": 20.614111743580214,
+        "level": 0.95,
+        "low": 11.40906400107689,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "|IDA price - VWAP before the halt|. VWAP in the 10 min after the halt minus VWAP in the 10 min before; 813 contracts traded in both windows.",
+      "unit": "EUR/MWh",
+      "value": 15.270313183146854,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.placebo_energy_before_mwh": {
+      "ci": {
+        "high": 126.5554038640596,
+        "level": 0.95,
+        "low": 98.02808193668531,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Same window 60 min earlier. Covered contracts of one halt; 537 halts with a published clearing price.",
+      "unit": "MWh per halt",
+      "value": 111.4601024208566,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.placebo_xb_share_before": {
+      "ci": {
+        "high": 0.733634724365242,
+        "level": 0.95,
+        "low": 0.6330932883429016,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Same window 60 min earlier.",
+      "unit": "share of volume",
+      "value": 0.6835303193642205,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.std_jump_eur_mwh": {
+      "ci": {
+        "high": 39.40652345457705,
+        "level": 0.95,
+        "low": 15.135963672092043,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "VWAP in the 10 min after the halt minus VWAP in the 10 min before; 813 contracts traded in both windows.",
+      "unit": "EUR/MWh",
+      "value": 26.350017148335976,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.std_placebo_jump_eur_mwh": {
+      "ci": {
+        "high": 7.717017276458511,
+        "level": 0.95,
+        "low": 5.888324586541134,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Same windows 60 min earlier, no halt between; 2,960 contracts.",
+      "unit": "EUR/MWh",
+      "value": 6.746695081888494,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.xb_share_after": {
+      "ci": {
+        "high": 0.5928349252595224,
+        "level": 0.95,
+        "low": 0.5230520240338971,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "First 20 min after the halt.",
+      "unit": "share of volume",
+      "value": 0.5581763339410729,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.auctions.ida3.xb_share_before": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 537,
+      "n_counts": "delivery days",
+      "note": "Cross-border share in the last 20 min before the halt (hypothesis reading).",
+      "unit": "share of volume",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_0_15min": {
+      "ci": {
+        "high": 744.6706321593904,
+        "level": 0.95,
+        "low": 708.8129742980115,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 0-15 min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 726.3874503926837,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_120_240min": {
+      "ci": {
+        "high": 1004.014701473354,
+        "level": 0.95,
+        "low": 925.9996741163366,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 120-240 min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 964.0866971933458,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_15_30min": {
+      "ci": {
+        "high": 880.8923115783855,
+        "level": 0.95,
+        "low": 819.5415444228237,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 15-30 min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 848.9484510660325,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_240_480min": {
+      "ci": {
+        "high": 1171.817201741851,
+        "level": 0.95,
+        "low": 1067.1298428493817,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 240-480 min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 1117.8693646119004,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_30_60min": {
+      "ci": {
+        "high": 866.4919818403329,
+        "level": 0.95,
+        "low": 816.3199554456411,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 30-60 min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 840.186768477109,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_480_plusmin": {
+      "ci": {
+        "high": 1472.2532307973063,
+        "level": 0.95,
+        "low": 1346.9385788432248,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 480+ min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 1410.0790441507286,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.concentration.hhi_60_120min": {
+      "ci": {
+        "high": 871.5566502456177,
+        "level": 0.95,
+        "low": 806.9297286649705,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Mean over days of the daily HHI of agent volume traded 60-120 min before GC; Iberian legs only, no agent named.",
+      "unit": "HHI (0-10,000)",
+      "value": 837.1767602869029,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.median_abs_id3_gct_minus_da_coupled": {
+      "ci": {
+        "high": 9.227181549578551,
+        "level": 0.95,
+        "low": 8.02915499685115,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "|ID3_gct - DA|, 15-minute day-ahead regime; 14,457 contracts.",
+      "unit": "EUR/MWh",
+      "value": 8.603548802472314,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.coupling.median_abs_id3_gct_minus_da_isolated": {
+      "ci": {
+        "high": 8.054749999999999,
+        "level": 0.95,
+        "low": 6.542717005226075,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "|ID3_gct - DA|, 15-minute day-ahead regime; 12,004 contracts.",
+      "unit": "EUR/MWh",
+      "value": 7.316035052070106,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.coupling.median_abs_id3_gct_minus_da_mixed": {
+      "ci": {
+        "high": 9.857928802873523,
+        "level": 0.95,
+        "low": 8.406318666302269,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "|ID3_gct - DA|, 15-minute day-ahead regime; 6,435 contracts.",
+      "unit": "EUR/MWh",
+      "value": 9.163058671268345,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.coupling.net_import_evening_mwh_per_hour": {
+      "ci": {
+        "high": -86.20191761363637,
+        "level": 0.95,
+        "low": -130.88246753246753,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Imports minus exports per local delivery hour 20-23 (inclusive), averaged over the hours; hypothesis reading of blank sides.",
+      "unit": "MWh per delivery hour",
+      "value": -107.94974489795916,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.net_import_midday_mwh_per_hour": {
+      "ci": {
+        "high": 79.6825877396413,
+        "level": 0.95,
+        "low": 20.27545763760049,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Imports minus exports per local delivery hour 11-16 (inclusive), averaged over the hours; hypothesis reading of blank sides.",
+      "unit": "MWh per delivery hour",
+      "value": 50.547773654916504,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.net_import_night_mwh_per_hour": {
+      "ci": {
+        "high": -1.715651504108138,
+        "level": 0.95,
+        "low": -22.140493307712696,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Imports minus exports per local delivery hour 00-06 (inclusive), averaged over the hours; hypothesis reading of blank sides.",
+      "unit": "MWh per delivery hour",
+      "value": -11.85344553405778,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.share_contracts_coupled": {
+      "ci": {
+        "high": 0.45976219527356904,
+        "level": 0.95,
+        "low": 0.420273965983765,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Cross-border share 0.5 or more. Per contract, share of its volume with one blank side (hypothesis: a foreign counterparty; not validated against ENTSO-E); 51,740 traded contracts.",
+      "unit": "share of contracts",
+      "value": 0.43962118283726326,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.share_contracts_isolated": {
+      "ci": {
+        "high": 0.3750103900126463,
+        "level": 0.95,
+        "low": 0.33191104839956703,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Cross-border share below 0.05. Per contract, share of its volume with one blank side (hypothesis: a foreign counterparty; not validated against ENTSO-E); 51,740 traded contracts.",
+      "unit": "share of contracts",
+      "value": 0.3534789331271743,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.share_contracts_mixed": {
+      "ci": {
+        "high": 0.21625489703076298,
+        "level": 0.95,
+        "low": 0.19708458380277297,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Cross-border share from 0.05 to below 0.5. Per contract, share of its volume with one blank side (hypothesis: a foreign counterparty; not validated against ENTSO-E); 51,740 traded contracts.",
+      "unit": "share of contracts",
+      "value": 0.20689988403556242,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.std_5min_change_coupled": {
+      "ci": {
+        "high": 14.486644939173456,
+        "level": 0.95,
+        "low": 6.171688983717133,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Std of 5-minute VWAP changes in the last 180 min before GC; 407,462 changes.",
+      "unit": "EUR/MWh",
+      "value": 9.856517165185583,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.std_5min_change_isolated": {
+      "ci": {
+        "high": 9.626271624683044,
+        "level": 0.95,
+        "low": 8.313077317330054,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Std of 5-minute VWAP changes in the last 180 min before GC; 165,132 changes.",
+      "unit": "EUR/MWh",
+      "value": 8.873860046852672,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.coupling.std_5min_change_mixed": {
+      "ci": {
+        "high": 8.834442307700881,
+        "level": 0.95,
+        "low": 8.123230784518661,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Std of 5-minute VWAP changes in the last 180 min before GC; 126,716 changes.",
+      "unit": "EUR/MWh",
+      "value": 8.467341039704223,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.efficiency.hit_rate_mean_only_tau_120min": {
+      "ci": {
+        "high": 0.5199279451439915,
+        "level": 0.95,
+        "low": 0.49748871000308087,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Benchmark: training-mean forecast (constant drift). Decision at GC - 120 min; 34,606 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5085534300410334,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_mean_only_tau_15min": {
+      "ci": {
+        "high": 0.5497345995970199,
+        "level": 0.95,
+        "low": 0.5296800256248857,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Benchmark: training-mean forecast (constant drift). Decision at GC - 15 min; 46,812 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.539692373424482,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_mean_only_tau_180min": {
+      "ci": {
+        "high": 0.503206137835957,
+        "level": 0.95,
+        "low": 0.47823076941456905,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Benchmark: training-mean forecast (constant drift). Decision at GC - 180 min; 31,924 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.4905087081819321,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_mean_only_tau_30min": {
+      "ci": {
+        "high": 0.5290888708027023,
+        "level": 0.95,
+        "low": 0.5085943091621712,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Benchmark: training-mean forecast (constant drift). Decision at GC - 30 min; 45,953 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5188022284122563,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_mean_only_tau_360min": {
+      "ci": {
+        "high": 0.5075978738047477,
+        "level": 0.95,
+        "low": 0.4764050257341176,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Benchmark: training-mean forecast (constant drift). Decision at GC - 360 min; 18,404 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.4923386220386872,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_mean_only_tau_60min": {
+      "ci": {
+        "high": 0.5049467216703629,
+        "level": 0.95,
+        "low": 0.48498553792656823,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Benchmark: training-mean forecast (constant drift). Decision at GC - 60 min; 38,447 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.49478502874086405,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_tau_120min": {
+      "ci": {
+        "high": 0.5507815989134952,
+        "level": 0.95,
+        "low": 0.5341433719041178,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 120 min; 34,606 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5423336993584927,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_tau_15min": {
+      "ci": {
+        "high": 0.5450206160414836,
+        "level": 0.95,
+        "low": 0.5289510177677845,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 15 min; 46,812 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.537321085238197,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_tau_180min": {
+      "ci": {
+        "high": 0.5496134085034464,
+        "level": 0.95,
+        "low": 0.5325632585837902,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 180 min; 31,924 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5410036336298709,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_tau_30min": {
+      "ci": {
+        "high": 0.5488489555520611,
+        "level": 0.95,
+        "low": 0.5347032958646922,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 30 min; 45,953 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5418697771587744,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_tau_360min": {
+      "ci": {
+        "high": 0.5554540165253775,
+        "level": 0.95,
+        "low": 0.5347756300172305,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 360 min; 18,404 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5453705716148664,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.hit_rate_tau_60min": {
+      "ci": {
+        "high": 0.5447440445853708,
+        "level": 0.95,
+        "low": 0.5296501078897734,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 60 min; 38,447 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "share of signs right",
+      "value": 0.5369729757848467,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.mae_skill_tau_120min": {
+      "ci": {
+        "high": 0.008065666147286253,
+        "level": 0.95,
+        "low": -0.0037088573378613763,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 120 min; 34,606 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "1 - MAE/MAE(zero)",
+      "value": 0.0021508608274163343,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.mae_skill_tau_15min": {
+      "ci": {
+        "high": -0.01170672609088324,
+        "level": 0.95,
+        "low": -0.02369974507174901,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 15 min; 46,812 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "1 - MAE/MAE(zero)",
+      "value": -0.017835902442931317,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.mae_skill_tau_180min": {
+      "ci": {
+        "high": 0.005602031944037967,
+        "level": 0.95,
+        "low": -0.006627907569349361,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 180 min; 31,924 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "1 - MAE/MAE(zero)",
+      "value": -0.00031593460226719827,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.mae_skill_tau_30min": {
+      "ci": {
+        "high": -0.005229922059053314,
+        "level": 0.95,
+        "low": -0.016225109719125465,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 30 min; 45,953 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "1 - MAE/MAE(zero)",
+      "value": -0.010732670093377195,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.mae_skill_tau_360min": {
+      "ci": {
+        "high": 0.012569100186955307,
+        "level": 0.95,
+        "low": -0.0056910473398766705,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 360 min; 18,404 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "1 - MAE/MAE(zero)",
+      "value": 0.0034834702590879063,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.mae_skill_tau_60min": {
+      "ci": {
+        "high": 0.0036482633969367067,
+        "level": 0.95,
+        "low": -0.008426353207138429,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 60 min; 38,447 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "1 - MAE/MAE(zero)",
+      "value": -0.0025418299231867447,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.oos_r2_tau_120min": {
+      "ci": {
+        "high": 0.02367398245152006,
+        "level": 0.95,
+        "low": -0.0008012118390469761,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 120 min; 34,606 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.011085365044998463,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.oos_r2_tau_15min": {
+      "ci": {
+        "high": 0.02674265066357501,
+        "level": 0.95,
+        "low": -0.0010236153013428483,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 15 min; 46,812 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.013664203148865517,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.oos_r2_tau_180min": {
+      "ci": {
+        "high": 0.021402076029915704,
+        "level": 0.95,
+        "low": -0.0023747692245991085,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 180 min; 31,924 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.009694135521005731,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.oos_r2_tau_30min": {
+      "ci": {
+        "high": 0.021883583171465465,
+        "level": 0.95,
+        "low": -0.0009474805713162157,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 30 min; 45,953 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.01067306543419666,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.oos_r2_tau_360min": {
+      "ci": {
+        "high": 0.0625478575385675,
+        "level": 0.95,
+        "low": -0.013544118035573814,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 360 min; 18,404 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.023591735068368314,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.efficiency.oos_r2_tau_60min": {
+      "ci": {
+        "high": 0.03197031887506299,
+        "level": 0.95,
+        "low": -0.025177945220609302,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 496,
+      "n_counts": "delivery days",
+      "note": "Decision at GC - 60 min; 38,447 contracts out of sample, walk-forward by month after 2 training months.",
+      "unit": "R^2 vs zero forecast",
+      "value": 0.007127101028357674,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-05-01"
+      }
+    },
+    "analytics.indices.coverage_id1_del": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Contracts with at least one trade in the id1_del window; 51,740 contracts.",
+      "unit": "share of contracts",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.coverage_id1_gct": {
+      "ci": {
+        "high": 0.9969071367818758,
+        "level": 0.95,
+        "low": 0.9914552095254018,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Contracts with at least one trade in the id1_gct window; 51,740 contracts.",
+      "unit": "share of contracts",
+      "value": 0.9944723618090452,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.coverage_id3_del": {
+      "ci": {
+        "high": 0.9984922320955196,
+        "level": 0.95,
+        "low": 0.9939482258558544,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Contracts with at least one trade in the id3_del window; 51,740 contracts.",
+      "unit": "share of contracts",
+      "value": 0.9965017394665636,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.coverage_id3_gct": {
+      "ci": {
+        "high": 0.99930624620853,
+        "level": 0.95,
+        "low": 0.9957479624036372,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Contracts with at least one trade in the id3_gct window; 51,740 contracts.",
+      "unit": "share of contracts",
+      "value": 0.997835330498647,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.coverage_idfull": {
+      "ci": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Contracts with at least one trade in the idfull window; 51,740 contracts.",
+      "unit": "share of contracts",
+      "value": 1.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.mean_id3_gct_minus_da": {
+      "ci": {
+        "high": -0.8171571448239745,
+        "level": 0.95,
+        "low": -2.8803465535985957,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "EUR/MWh",
+      "value": -1.8249817441825313,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.mean_id3_gct_minus_da_hourly_da": {
+      "ci": {
+        "high": -1.8590645901180474,
+        "level": 0.95,
+        "low": -4.697471239319769,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "EUR/MWh",
+      "value": -3.2720814768715987,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.median_abs_id3_gct_minus_da": {
+      "ci": {
+        "high": 8.731655040654557,
+        "level": 0.95,
+        "low": 7.761357510672834,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "EUR/MWh",
+      "value": 8.230309847198642,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.median_abs_id3_gct_minus_da_hourly_da": {
+      "ci": {
+        "high": 10.494516810758885,
+        "level": 0.95,
+        "low": 9.339783180026288,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "EUR/MWh",
+      "value": 9.960787530762921,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.p01_id3_gct_minus_da": {
+      "ci": {
+        "high": -52.89626368886543,
+        "level": 0.95,
+        "low": -62.63086628686327,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "EUR/MWh",
+      "value": -57.73516370250607,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.p01_id3_gct_minus_da_hourly_da": {
+      "ci": {
+        "high": -63.562803362516256,
+        "level": 0.95,
+        "low": -78.75767306833407,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "EUR/MWh",
+      "value": -71.07972715461239,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.p05_id3_gct_minus_da": {
+      "ci": {
+        "high": -31.220165777439025,
+        "level": 0.95,
+        "low": -36.326848515605185,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "EUR/MWh",
+      "value": -33.49829325975561,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.p05_id3_gct_minus_da_hourly_da": {
+      "ci": {
+        "high": -36.737656269050504,
+        "level": 0.95,
+        "low": -43.99264144144144,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "EUR/MWh",
+      "value": -39.92430901287554,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.p95_id3_gct_minus_da": {
+      "ci": {
+        "high": 29.670427808497795,
+        "level": 0.95,
+        "low": 25.034631900060866,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "EUR/MWh",
+      "value": 27.410685920577617,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.p95_id3_gct_minus_da_hourly_da": {
+      "ci": {
+        "high": 32.97147530982321,
+        "level": 0.95,
+        "low": 28.56602525172618,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "EUR/MWh",
+      "value": 30.895446428571432,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.p99_id3_gct_minus_da": {
+      "ci": {
+        "high": 55.67574385385289,
+        "level": 0.95,
+        "low": 44.99038021496755,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "EUR/MWh",
+      "value": 49.72680906335691,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.p99_id3_gct_minus_da_hourly_da": {
+      "ci": {
+        "high": 56.84790466026325,
+        "level": 0.95,
+        "low": 49.832893356643325,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "EUR/MWh",
+      "value": 52.8657911392405,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.share_abs_id3_gct_minus_da_above_20": {
+      "ci": {
+        "high": 0.23045181489011088,
+        "level": 0.95,
+        "low": 0.19703994913508302,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 343,
+      "n_counts": "delivery days",
+      "note": "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price. 32,896 contracts.",
+      "unit": "share of contracts",
+      "value": 0.21391658560311283,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "analytics.indices.share_abs_id3_gct_minus_da_above_20_hourly_da": {
+      "ci": {
+        "high": 0.2838286548264957,
+        "level": 0.95,
+        "low": 0.24870522227017694,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 194,
+      "n_counts": "delivery days",
+      "note": "Hourly day-ahead regime: each quarter-hour against its hour's day-ahead price. 18,540 contracts.",
+      "unit": "share of contracts",
+      "value": 0.2657497303128371,
+      "window": {
+        "end": "2025-09-30",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.share_volume_in_id1_del_window": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Volume traded inside the id1_del window over all timed volume of ES contracts.",
+      "unit": "share of volume",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.share_volume_in_id1_gct_window": {
+      "ci": {
+        "high": 0.3431009050739131,
+        "level": 0.95,
+        "low": 0.33208945234745957,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Volume traded inside the id1_gct window over all timed volume of ES contracts.",
+      "unit": "share of volume",
+      "value": 0.33761788797025916,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.share_volume_in_id3_del_window": {
+      "ci": {
+        "high": 0.42454653076439514,
+        "level": 0.95,
+        "low": 0.4121623292552238,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Volume traded inside the id3_del window over all timed volume of ES contracts.",
+      "unit": "share of volume",
+      "value": 0.41838962795406837,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.share_volume_in_id3_gct_window": {
+      "ci": {
+        "high": 0.5450585712256477,
+        "level": 0.95,
+        "low": 0.5311090483372447,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Volume traded inside the id3_gct window over all timed volume of ES contracts.",
+      "unit": "share of volume",
+      "value": 0.5379437531680673,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.indices.share_volume_in_idfull_window": {
+      "ci": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Volume traded inside the idfull window over all timed volume of ES contracts.",
+      "unit": "share of volume",
+      "value": 1.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.mean_abs_5min_change_0_30min_before_gct": {
+      "ci": {
+        "high": 5.447180285212542,
+        "level": 0.95,
+        "low": 5.111617286542026,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Change of the 5-minute VWAP of a contract between adjacent traded buckets, trades with an ES leg; mean absolute value over all changes in the window.",
+      "unit": "EUR/MWh",
+      "value": 5.274110472788066,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.mean_abs_5min_change_240_360min_before_gct": {
+      "ci": {
+        "high": 3.0649283116834307,
+        "level": 0.95,
+        "low": 2.871078905341389,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Change of the 5-minute VWAP of a contract between adjacent traded buckets, trades with an ES leg; mean absolute value over all changes in the window.",
+      "unit": "EUR/MWh",
+      "value": 2.965028729061314,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.share_trades_last_60min_before_gct": {
+      "ci": {
+        "high": 0.3522130663271442,
+        "level": 0.95,
+        "low": 0.3432996834757147,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded.",
+      "unit": "share of trades",
+      "value": 0.3477144702737351,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.share_volume_last_120min_before_delivery": {
+      "ci": {
+        "high": 0.2528982541183448,
+        "level": 0.95,
+        "low": 0.24467195778130585,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded.",
+      "unit": "share of volume",
+      "value": 0.24877877884863286,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.share_volume_last_15min_before_gct": {
+      "ci": {
+        "high": 0.14400932784725393,
+        "level": 0.95,
+        "low": 0.13794428655110197,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded.",
+      "unit": "share of volume",
+      "value": 0.14087146436668016,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.share_volume_last_30min_before_gct": {
+      "ci": {
+        "high": 0.2222950747118134,
+        "level": 0.95,
+        "low": 0.2143340984721986,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded.",
+      "unit": "share of volume",
+      "value": 0.21839815918956523,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.share_volume_last_60min_before_delivery": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded. Window [start - 60 min, start), the EPEX-style last hour.",
+      "unit": "share of volume",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.share_volume_last_60min_before_gct": {
+      "ci": {
+        "high": 0.34687477719714016,
+        "level": 0.95,
+        "low": 0.33634204400069945,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded.",
+      "unit": "share of volume",
+      "value": 0.3416895565782894,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.std_5min_change_0_30min_before_gct": {
+      "ci": {
+        "high": 19.885184315306002,
+        "level": 0.95,
+        "low": 9.294803740637587,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Change of the 5-minute VWAP of a contract between adjacent traded buckets, trades with an ES leg; std over all changes in the window.",
+      "unit": "EUR/MWh",
+      "value": 13.842351318123129,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.std_5min_change_240_360min_before_gct": {
+      "ci": {
+        "high": 6.766408711338473,
+        "level": 0.95,
+        "low": 5.783663316467954,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Change of the 5-minute VWAP of a contract between adjacent traded buckets, trades with an ES leg; std over all changes in the window.",
+      "unit": "EUR/MWh",
+      "value": 6.210552941399499,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.std_5min_change_late_to_early_ratio": {
+      "ci": {
+        "high": 3.31427529121136,
+        "level": 0.95,
+        "low": 1.4448888499208383,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Std in [0, 30) min over std in [240, 360) min before GC.",
+      "unit": "ratio",
+      "value": 2.228843622900325,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "analytics.term.trades_in_window": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "All timed trades, each counted once; ambiguous DST stamps excluded.",
+      "unit": "trades",
+      "value": 28170559.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
     "market.active_agents_in_window": {
       "ci": null,
       "n": 539,
@@ -342,8 +2406,8 @@
       "updated_on": "2026-12-09"
     },
     "2": {
-      "note": "",
-      "status": "pending",
+      "note": "Microstructure analytics A-F in reports/analytics.md: 8 charts with trading implications, day-block bootstrap intervals, walk-forward scoring and a truncation-invariance test for no look-ahead.",
+      "status": "complete",
       "updated_on": "2026-12-09"
     },
     "3": {

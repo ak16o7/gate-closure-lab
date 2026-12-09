@@ -2,7 +2,7 @@
 
 A tick-replay research engine that measures how much value a flexible asset can extract from the Iberian continuous intraday market (SIDC, operated locally by OMIE) after realistic execution, and what trade-level microstructure tells a desk about where that value comes from.
 
-> **Status: Phase 1, data layer.** OMIE trades and prices are downloaded, parsed into a canonical Parquet store and checked in [reports/qa.md](reports/qa.md). The headline scorecard, charts and assumptions table are generated from `reports/results.json` and the configs in later phases; this README carries no figures until then.
+> **Status: Phase 2, microstructure analytics.** OMIE trades and prices are downloaded, parsed into a canonical Parquet store and checked in [reports/qa.md](reports/qa.md). The microstructure analytics (term structure, gate-closure indices, efficiency, auction halts, coupling and concentration) are in [reports/analytics.md](reports/analytics.md), with every figure read from `reports/results.json`. The headline scorecard and assumptions table come with the backtest phases; this README carries no figures until then.
 
 The thesis: continuous intraday is not a forecasting problem. It is a sequential decision problem with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The engine is market-agnostic: German EPEX data plugs in through an adapter.
 

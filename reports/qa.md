@@ -220,6 +220,9 @@ When the auction file for that slot holds no result, continuous trading was not 
 
 Configured: IDA1 15:00-15:20 halts=False; IDA2 22:00-22:20 halts=True; IDA3 10:00-10:20 halts=True.
 
+
+Primary source for the halt timing: NEMO Committee, *Information Package About Intraday Auction - IDA*, p. 4 (<https://www.nemo-committee.eu/assets/files/IDAs-information%20package-final-c0ca4ca554dd80597fdb286076f79017.pdf>). From 20 minutes before each IDA gate closure, SIDC halts cross-border allocation in continuous trading for 40 minutes; final results are published, and cross-border continuous trading reopens, no later than 20 minutes after gate closure. OMIE's files show no trade at all in the 20 minutes after gate closure, the halt window configured above; the 20 minutes before it stay open to domestic trades only (reports/analytics.md, section D).
+
 ## 8. Day-ahead prices (marginalpdbc)
 
 | period_minutes | periods | days |
