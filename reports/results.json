@@ -1,0 +1,36 @@
+{
+  "metrics": {},
+  "phases": {
+    "0": {
+      "note": "Scaffold: uv, ruff, mypy --strict, pytest + hypothesis, pre-commit, Makefile, typer CLI, CI. make check green locally and on a clean clone.",
+      "status": "complete",
+      "updated_on": "2026-12-09"
+    },
+    "1": {
+      "note": "",
+      "status": "pending",
+      "updated_on": "2026-12-09"
+    },
+    "2": {
+      "note": "",
+      "status": "pending",
+      "updated_on": "2026-12-09"
+    },
+    "3": {
+      "note": "",
+      "status": "pending",
+      "updated_on": "2026-12-09"
+    },
+    "4": {
+      "note": "",
+      "status": "pending",
+      "updated_on": "2026-12-09"
+    },
+    "5": {
+      "note": "",
+      "status": "pending",
+      "updated_on": "2026-12-09"
+    }
+  },
+  "schema_version": 1
+}
