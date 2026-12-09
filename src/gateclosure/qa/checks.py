@@ -269,8 +269,17 @@ def day_ahead_checks(
         on="zone", index=["delivery_date", "delivery_start_utc"], values="price_eur_mwh"
     )
     split = wide.filter((pl.col("ES") - pl.col("PT")).abs() > 0.005)
+    later: list[str] = []
+    if "source_file" in day_ahead.columns:
+        later = sorted(
+            day_ahead.filter(~pl.col("source_file").str.ends_with(".1"))
+            .get_column("source_file")
+            .unique()
+            .to_list()
+        )
     return {
         "missing_days": sorted(set(days) - present),
+        "later_versions": later,
         "period_count_mismatches": bad,
         "periods_per_day": by_count,
         "split_periods": split.height,

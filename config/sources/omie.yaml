@@ -1,4 +1,9 @@
 # OMIE public file server (SPEC 2.1, 2.4, 2.5). Every file shares one download pattern.
+#
+# Daily files carry a version suffix (.1, .2, ...). OMIE publishes some days only under a
+# later version: marginalpdbc_20251030 exists as .3 and marginalpdbc_20251127 as .2, while
+# .1 answers 404 (checked 2026-12-09). When .1 is missing the downloader tries .2 up to
+# max_version; the build reads the highest version present for each file.
 name: omie
 download_url: https://www.omie.es/en/file-download
 user_agent: gate-closure-lab/0.1 (research; at most one request per second)
@@ -16,21 +21,25 @@ datasets:
     parents: precios_pibcic
     granularity: day
     filename: precios_pibcic_{yyyymmdd}.1
+    max_version: 5
   marginalpdbc:
     parents: marginalpdbc
     granularity: day
     filename: marginalpdbc_{yyyymmdd}.1
+    max_version: 5
   marginalpibc:
     parents: marginalpibc
     granularity: day_session
     sessions: [1, 2, 3]
     filename: marginalpibc_{yyyymmdd}{session:02d}.1
+    max_version: 5
   # Totals traded in the continuous market per round, country and period, in MW (5.3.2.6).
   # Used to confirm the unit of `Cantidad`; fetched for a sample of days only.
   pibcic_tot:
     parents: pibcic_tot
     granularity: day
     filename: pibcic_tot_{yyyymmdd}.1
+    max_version: 5
 
 # Unit of `Cantidad` in trades files. The trades section of OMIE's file model (v1.37,
 # 5.3.2.7) gives no unit; the orders file of the same market (5.3.3.1) defines its quantity

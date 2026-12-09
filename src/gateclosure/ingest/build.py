@@ -13,6 +13,7 @@ from gateclosure.adapters.base import TradesAdapter
 from gateclosure.ingest.omie_download import session_days_in_zip
 from gateclosure.ingest.omie_prices import parse_cont_prices, parse_marginal, parse_pibcic_tot
 from gateclosure.ingest.omie_trades import parse_trades, read_zip_member
+from gateclosure.ingest.sources import latest_versions
 from gateclosure.schema import PRICE_SERIES, conform
 from gateclosure.spec import MarketSpec
 from gateclosure.store import (
@@ -118,7 +119,7 @@ def build_day_ahead(
     raw_dir: Path, specs: Mapping[str, MarketSpec], *, start: dt.date
 ) -> pl.DataFrame:
     wide = []
-    for path in sorted((raw_dir / "marginalpdbc").glob("marginalpdbc_*.1")):
+    for path in latest_versions((raw_dir / "marginalpdbc").glob("marginalpdbc_*")):
         parsed = parse_marginal(path.read_bytes(), kind="MARGINALPDBC", name=path.name)
         wide.append(parsed.frame.with_columns(pl.lit(path.name).alias("source_file")))
     frame = pl.concat(wide).filter(pl.col("delivery_date") >= start)
@@ -131,7 +132,7 @@ def build_intraday_auctions(
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
     """(prices, files): prices per auction and period; one row per file incl. empty ones."""
     wide, files = [], []
-    for path in sorted((raw_dir / "marginalpibc").glob("marginalpibc_*.1")):
+    for path in latest_versions((raw_dir / "marginalpibc").glob("marginalpibc_*")):
         match = _PIBC_NAME.match(path.name)
         if not match:
             raise ValueError(f"unexpected intraday auction file name {path.name}")
@@ -164,7 +165,7 @@ def build_continuous_prices(
     """OMIE's published per-period max/min/VWAP of the continuous market (validation anchor)."""
     spec = next(iter(specs.values()))
     frames = []
-    for path in sorted((raw_dir / "precios_pibcic").glob("precios_pibcic_*.1")):
+    for path in latest_versions((raw_dir / "precios_pibcic").glob("precios_pibcic_*")):
         parsed = parse_cont_prices(path.read_bytes(), name=path.name)
         if parsed.delivery_date < start:
             continue
@@ -186,7 +187,7 @@ def build_continuous_totals(
     """OMIE's per-round, per-country totals traded in the continuous market (MW), if fetched."""
     spec = next(iter(specs.values()))
     frames = []
-    for path in sorted((raw_dir / "pibcic_tot").glob("pibcic_tot_*.1")):
+    for path in latest_versions((raw_dir / "pibcic_tot").glob("pibcic_tot_*")):
         parsed = parse_pibcic_tot(path.read_bytes(), name=path.name)
         if parsed.delivery_date < start:
             continue

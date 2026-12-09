@@ -1,4 +1,4 @@
 regime,contracts,median_abs_spread_value,median_abs_spread_low,median_abs_spread_high,std_change_value,std_change_low,std_change_high
-isolated,18289,7.3160,6.5427,8.0547,8.8739,8.3131,9.6263
-mixed,10705,9.1631,8.4063,9.8579,8.4673,8.1232,8.8344
-coupled,22746,8.6035,8.0292,9.2272,9.8565,6.1717,14.4866
+isolated,18289,7.3074,6.5540,8.0259,8.8739,8.3131,9.6263
+mixed,10705,9.1678,8.4325,9.8536,8.4673,8.1232,8.8344
+coupled,22746,8.5966,7.9955,9.2056,9.8565,6.1717,14.4866

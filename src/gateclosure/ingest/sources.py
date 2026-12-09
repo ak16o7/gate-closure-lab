@@ -1,7 +1,8 @@
 """File catalogue of a public data source: which files exist for a window, and their URLs."""
 
 import datetime as dt
-from collections.abc import Iterator
+import re
+from collections.abc import Iterable, Iterator
 from enum import StrEnum
 from pathlib import Path
 from typing import Literal
@@ -24,6 +25,8 @@ class DatasetSpec(BaseModel):
     granularity: Granularity
     filename: str
     sessions: tuple[int, ...] = ()
+    # Highest version suffix to try when version 1 of a file is missing (1: no fallback).
+    max_version: int = Field(default=1, ge=1)
 
 
 class SourceSpec(BaseModel):
@@ -74,6 +77,36 @@ def month_end(month: dt.date) -> dt.date:
 def _days(start: dt.date, end: dt.date) -> Iterator[dt.date]:
     for offset in range((end - start).days + 1):
         yield start + dt.timedelta(days=offset)
+
+
+_VERSIONED = re.compile(r"^(?P<stem>.+)\.(?P<version>\d+)$")
+
+
+def with_version(request: FileRequest, version: int) -> FileRequest:
+    """The same file under another version suffix (OMIE republishes some files as .2, .3)."""
+    match = _VERSIONED.match(request.filename)
+    if match is None:
+        raise ValueError(f"{request.filename} has no version suffix")
+    filename = f"{match.group('stem')}.{version}"
+    return request.model_copy(
+        update={
+            "filename": filename,
+            "url": request.url.replace(f"filename={request.filename}", f"filename={filename}"),
+        }
+    )
+
+
+def latest_versions(paths: Iterable[Path]) -> list[Path]:
+    """For each file stem, the path with the highest version suffix, sorted by name."""
+    best: dict[str, tuple[int, Path]] = {}
+    for path in paths:
+        match = _VERSIONED.match(path.name)
+        if match is None:
+            continue
+        stem, version = match.group("stem"), int(match.group("version"))
+        if stem not in best or version > best[stem][0]:
+            best[stem] = (version, path)
+    return [best[stem][1] for stem in sorted(best)]
 
 
 def plan_requests(

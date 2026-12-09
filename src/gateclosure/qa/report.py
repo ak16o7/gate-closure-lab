@@ -562,7 +562,9 @@ def _render(**ctx: Any) -> str:
     add(
         "\nPeriod-count mismatches against 92/96/100 (or 23/24/25 before "
         f"{da['first_quarter_hour_day']}): {len(da['period_count_mismatches'])}. "
-        f"Periods where ES and PT differ: {da['split_periods']} on {da['split_days']} days.\n"
+        f"Periods where ES and PT differ: {da['split_periods']} on {da['split_days']} days. "
+        "Files read from a later OMIE version because version 1 answers 404: "
+        f"{', '.join(da['later_versions']) or 'none'} (config/sources/omie.yaml).\n"
     )
     add(
         "**PT/ES column order.** Primary source: OMIE's file model (v1.37, 30/09/2025, "

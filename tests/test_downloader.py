@@ -18,7 +18,12 @@ from gateclosure.ingest.downloader import (
     load_manifest,
 )
 from gateclosure.ingest.omie_download import download_window
-from gateclosure.ingest.sources import SourceSpec, load_source, plan_requests
+from gateclosure.ingest.sources import (
+    SourceSpec,
+    latest_versions,
+    load_source,
+    plan_requests,
+)
 from omie_synthetic import HTML_404
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
@@ -229,3 +234,69 @@ def test_sample_dataset_fetches_only_the_validation_days(
     )
     fetched = [c.split("filename=")[1] for c in calls]
     assert fetched == ["pibcic_tot_20250320.1", "pibcic_tot_20260902.1"]
+
+
+def _filenames(calls: list[str]) -> list[str]:
+    return [c.split("filename=")[1] for c in calls]
+
+
+def test_a_missing_first_version_falls_back_to_later_versions(
+    source: SourceSpec, tmp_path: Path
+) -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.url.params["filename"] == "marginalpdbc_20260902.3":
+            return httpx.Response(200, content=b"MARGINAL;\r\n*\r\n")
+        return httpx.Response(404, content=HTML_404)
+
+    downloader, _, calls = make(source, tmp_path, handler)
+    window = {
+        "start": dt.date(2026, 9, 2),
+        "today": dt.date(2026, 9, 5),
+        "end": dt.date(2026, 9, 2),
+        "datasets": ["marginalpdbc"],
+    }
+    summary = download_window(downloader, source, **window)  # type: ignore[arg-type]
+    assert _filenames(calls) == [f"marginalpdbc_20260902.{v}" for v in (1, 2, 3)]
+    assert summary.outcomes == {"marginalpdbc/marginalpdbc_20260902.3": Outcome.DOWNLOADED}
+    assert (tmp_path / "marginalpdbc" / "marginalpdbc_20260902.3").exists()
+
+    calls.clear()
+    again = download_window(downloader, source, **window)  # type: ignore[arg-type]
+    assert calls == []
+    assert again.outcomes == {"marginalpdbc/marginalpdbc_20260902.3": Outcome.CACHED}
+
+
+def test_a_file_missing_in_every_version_is_missing(source: SourceSpec, tmp_path: Path) -> None:
+    downloader, _, calls = make(source, tmp_path, lambda _: httpx.Response(404, content=HTML_404))
+    summary = download_window(
+        downloader,
+        source,
+        start=dt.date(2026, 9, 2),
+        today=dt.date(2026, 9, 5),
+        end=dt.date(2026, 9, 2),
+        datasets=["marginalpdbc"],
+    )
+    max_version = source.datasets["marginalpdbc"].max_version
+    assert len(calls) == max_version
+    assert summary.outcomes == {"marginalpdbc/marginalpdbc_20260902.1": Outcome.MISSING}
+
+
+def test_a_server_failure_stops_the_version_search(source: SourceSpec, tmp_path: Path) -> None:
+    downloader, _, calls = make(source, tmp_path, lambda _: httpx.Response(503))
+    summary = download_window(
+        downloader,
+        source,
+        start=dt.date(2026, 9, 2),
+        today=dt.date(2026, 9, 5),
+        end=dt.date(2026, 9, 2),
+        datasets=["marginalpdbc"],
+    )
+    assert set(_filenames(calls)) == {"marginalpdbc_20260902.1"}
+    assert summary.outcomes == {"marginalpdbc/marginalpdbc_20260902.1": Outcome.FAILED}
+
+
+def test_the_build_reads_the_highest_version_of_each_file() -> None:
+    names = ["marginalpdbc_20251030.3", "marginalpdbc_20251030.1", "marginalpdbc_20251031.1"]
+    names += ["marginalpdbc_20251030.10", "readme.txt"]
+    picked = latest_versions(Path(n) for n in names)
+    assert [p.name for p in picked] == ["marginalpdbc_20251030.10", "marginalpdbc_20251031.1"]

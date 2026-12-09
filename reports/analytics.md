@@ -64,19 +64,19 @@ Produced by `gateclosure analytics` on 2026-12-09. Every number below is read fr
 
 ![ID3_gct settles a median 8.2 €/MWh away from the day-ahead price; 21.4% of quarter-hours are more than 20 €/MWh away](figures/spread_to_day_ahead.png)
 
-*2025-10-01 to 2026-09-10 · N = 343 delivery days · 15-minute day-ahead regime; months before it shown in grey*
+*2025-10-01 to 2026-09-10 · N = 345 delivery days · 15-minute day-ahead regime; months before it shown in grey*
 
-**Trading implication.** Day-ahead positions carried into the continuous market are re-priced routinely and with fat tails (1st and 99th percentiles -57.7 €/MWh and 49.7 €/MWh), and the continuous market has cleared below day-ahead on average (-1.8 €/MWh).
+**Trading implication.** Day-ahead positions carried into the continuous market are re-priced routinely and with fat tails (1st and 99th percentiles -57.9 €/MWh and 49.7 €/MWh), and the continuous market has cleared below day-ahead on average (-1.9 €/MWh).
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
-| Median abs(ID3_gct - DA), EUR/MWh | 8.23 | 7.76 to 8.73 | 343 delivery days | 2025-10-01 to 2026-09-10 |
-| Mean ID3_gct - DA, EUR/MWh | -1.82 | -2.88 to -0.82 | 343 delivery days | 2025-10-01 to 2026-09-10 |
-| Share with abs(ID3_gct - DA) > 20 EUR/MWh | 21.4% | 19.7% to 23.0% | 343 delivery days | 2025-10-01 to 2026-09-10 |
-| 1st percentile, EUR/MWh | -57.74 | -62.63 to -52.90 | 343 delivery days | 2025-10-01 to 2026-09-10 |
-| 5th percentile, EUR/MWh | -33.50 | -36.33 to -31.22 | 343 delivery days | 2025-10-01 to 2026-09-10 |
-| 95th percentile, EUR/MWh | 27.41 | 25.03 to 29.67 | 343 delivery days | 2025-10-01 to 2026-09-10 |
-| 99th percentile, EUR/MWh | 49.73 | 44.99 to 55.68 | 343 delivery days | 2025-10-01 to 2026-09-10 |
+| Median abs(ID3_gct - DA), EUR/MWh | 8.22 | 7.75 to 8.70 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Mean ID3_gct - DA, EUR/MWh | -1.89 | -2.90 to -0.86 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Share with abs(ID3_gct - DA) > 20 EUR/MWh | 21.4% | 19.9% to 23.0% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 1st percentile, EUR/MWh | -57.92 | -62.63 to -53.09 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 5th percentile, EUR/MWh | -33.63 | -36.14 to -31.41 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 95th percentile, EUR/MWh | 27.37 | 25.06 to 29.45 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 99th percentile, EUR/MWh | 49.65 | 44.92 to 55.70 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Median abs spread, hourly day-ahead regime, EUR/MWh | 9.96 | 9.34 to 10.49 | 194 delivery days | 2025-03-19 to 2025-09-30 |
 | Share > 20 EUR/MWh, hourly day-ahead regime | 26.6% | 24.9% to 28.4% | 194 delivery days | 2025-03-19 to 2025-09-30 |
 
@@ -89,36 +89,36 @@ Produced by `gateclosure analytics` on 2026-12-09. Every number below is read fr
 
 ![Price history barely predicts the late price: out-of-sample R² is at most 2.4% at any decision time](figures/efficiency.png)
 
-*2025-05-01 to 2026-09-10 · N = 496 delivery days · walk-forward by month, out of sample only*
+*2025-05-01 to 2026-09-10 · N = 498 delivery days · walk-forward by month, out of sample only*
 
 **Trading implication.** The edge is not in the price path: the model calls the direction of the late move right 53.7% to 54.5% of the time (better than a constant-drift forecast at 360 min, 180 min, 120 min, 60 min, 30 min before gate closure) but does not reduce the forecast error, so desk effort belongs in fundamentals, flow information and execution rather than in charting the continuous price.
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
-| Out-of-sample R², GC - 360 min | 2.4% | -1.4% to 6.3% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate, GC - 360 min | 54.5% | 53.5% to 55.5% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate of the constant-drift benchmark, GC - 360 min | 49.2% | 47.6% to 50.8% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| 1 - MAE / MAE(zero), GC - 360 min | 0.3% | -0.6% to 1.3% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Out-of-sample R², GC - 180 min | 1.0% | -0.2% to 2.1% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate, GC - 180 min | 54.1% | 53.3% to 55.0% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate of the constant-drift benchmark, GC - 180 min | 49.1% | 47.8% to 50.3% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| 1 - MAE / MAE(zero), GC - 180 min | -0.0% | -0.7% to 0.6% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Out-of-sample R², GC - 120 min | 1.1% | -0.1% to 2.4% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate, GC - 120 min | 54.2% | 53.4% to 55.1% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate of the constant-drift benchmark, GC - 120 min | 50.9% | 49.7% to 52.0% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| 1 - MAE / MAE(zero), GC - 120 min | 0.2% | -0.4% to 0.8% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Out-of-sample R², GC - 60 min | 0.7% | -2.5% to 3.2% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate, GC - 60 min | 53.7% | 53.0% to 54.5% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate of the constant-drift benchmark, GC - 60 min | 49.5% | 48.5% to 50.5% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| 1 - MAE / MAE(zero), GC - 60 min | -0.3% | -0.8% to 0.4% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Out-of-sample R², GC - 30 min | 1.1% | -0.1% to 2.2% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate, GC - 30 min | 54.2% | 53.5% to 54.9% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate of the constant-drift benchmark, GC - 30 min | 51.9% | 50.9% to 52.9% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| 1 - MAE / MAE(zero), GC - 30 min | -1.1% | -1.6% to -0.5% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Out-of-sample R², GC - 15 min | 1.4% | -0.1% to 2.7% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate, GC - 15 min | 53.7% | 52.9% to 54.5% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| Hit rate of the constant-drift benchmark, GC - 15 min | 54.0% | 53.0% to 55.0% | 496 delivery days | 2025-05-01 to 2026-09-10 |
-| 1 - MAE / MAE(zero), GC - 15 min | -1.8% | -2.4% to -1.2% | 496 delivery days | 2025-05-01 to 2026-09-10 |
+| Out-of-sample R², GC - 360 min | 2.4% | -1.5% to 6.4% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate, GC - 360 min | 54.5% | 53.4% to 55.6% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate of the constant-drift benchmark, GC - 360 min | 49.3% | 47.7% to 50.9% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| 1 - MAE / MAE(zero), GC - 360 min | 0.3% | -0.6% to 1.2% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Out-of-sample R², GC - 180 min | 1.0% | -0.2% to 2.1% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate, GC - 180 min | 54.1% | 53.2% to 54.9% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate of the constant-drift benchmark, GC - 180 min | 49.1% | 47.8% to 50.4% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| 1 - MAE / MAE(zero), GC - 180 min | -0.0% | -0.7% to 0.6% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Out-of-sample R², GC - 120 min | 1.1% | -0.0% to 2.4% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate, GC - 120 min | 54.2% | 53.5% to 55.0% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate of the constant-drift benchmark, GC - 120 min | 50.9% | 49.8% to 52.0% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| 1 - MAE / MAE(zero), GC - 120 min | 0.2% | -0.3% to 0.8% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Out-of-sample R², GC - 60 min | 0.7% | -2.5% to 3.3% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate, GC - 60 min | 53.7% | 52.9% to 54.5% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate of the constant-drift benchmark, GC - 60 min | 50.2% | 49.2% to 51.1% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| 1 - MAE / MAE(zero), GC - 60 min | -0.3% | -0.9% to 0.4% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Out-of-sample R², GC - 30 min | 1.1% | -0.1% to 2.2% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate, GC - 30 min | 54.2% | 53.5% to 54.9% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate of the constant-drift benchmark, GC - 30 min | 51.9% | 50.9% to 52.9% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| 1 - MAE / MAE(zero), GC - 30 min | -1.1% | -1.6% to -0.5% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Out-of-sample R², GC - 15 min | 1.3% | -0.1% to 2.7% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate, GC - 15 min | 53.7% | 52.9% to 54.5% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| Hit rate of the constant-drift benchmark, GC - 15 min | 53.9% | 52.9% to 54.9% | 498 delivery days | 2025-05-01 to 2026-09-10 |
+| 1 - MAE / MAE(zero), GC - 15 min | -1.8% | -2.4% to -1.2% | 498 delivery days | 2025-05-01 to 2026-09-10 |
 
 - Decision time t = GC - tau. Features use only trades before t: VWAP over the last 15 min (VWAP_tau; contracts without such trades drop out), its drift against the 45 min before, the day-ahead price minus VWAP_tau, log volume traded so far, the delivery hour and whether a scheduled auction halt lies between t and gate closure.
 - Target: ID1_gct - VWAP_tau. When tau is under an hour, part of the ID1 window is already known at t, so the target uses only the part at or after t; a zero forecast is then the martingale benchmark at every tau.
@@ -204,11 +204,11 @@ Produced by `gateclosure analytics` on 2026-12-09. Every number below is read fr
 | Net import, night hours 00-06, MWh per delivery hour | -11.85 | -22.14 to -1.72 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Net import, midday hours 11-16, MWh per delivery hour | 50.55 | 20.28 to 79.68 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Net import, evening hours 20-23, MWh per delivery hour | -107.95 | -130.88 to -86.20 | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Isolated: median abs(ID3_gct - DA), EUR/MWh | 7.32 | 6.54 to 8.05 | 343 delivery days | 2025-10-01 to 2026-09-10 |
+| Isolated: median abs(ID3_gct - DA), EUR/MWh | 7.31 | 6.55 to 8.03 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Isolated: std of 5-min VWAP change in the last 3 h, EUR/MWh | 8.87 | 8.31 to 9.63 | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Mixed: median abs(ID3_gct - DA), EUR/MWh | 9.16 | 8.41 to 9.86 | 343 delivery days | 2025-10-01 to 2026-09-10 |
+| Mixed: median abs(ID3_gct - DA), EUR/MWh | 9.17 | 8.43 to 9.85 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Mixed: std of 5-min VWAP change in the last 3 h, EUR/MWh | 8.47 | 8.12 to 8.83 | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Coupled: median abs(ID3_gct - DA), EUR/MWh | 8.60 | 8.03 to 9.23 | 343 delivery days | 2025-10-01 to 2026-09-10 |
+| Coupled: median abs(ID3_gct - DA), EUR/MWh | 8.60 | 8.00 to 9.21 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Coupled: std of 5-min VWAP change in the last 3 h, EUR/MWh | 9.86 | 6.17 to 14.49 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
 - A trade with one blank side is read as cross-border: OMIE does not name the foreign counterparty. Direction is seen from Iberia: a blank buyer is an export, a blank seller an import. Without an ENTSO-E token this stays a hypothesis (section D gives indirect support).

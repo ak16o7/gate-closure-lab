@@ -13,7 +13,13 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from gateclosure.ingest.downloader import Outcome, PoliteDownloader
-from gateclosure.ingest.sources import FileRequest, SourceSpec, month_end, plan_requests
+from gateclosure.ingest.sources import (
+    FileRequest,
+    SourceSpec,
+    month_end,
+    plan_requests,
+    with_version,
+)
 
 TRADES = "trades"
 DAILY_DATASETS = ("precios_pibcic", "marginalpdbc", "marginalpibc")
@@ -55,12 +61,35 @@ def _fetch_all(
     requests: Iterable[tuple[FileRequest, bool]],
     summary: DownloadSummary,
     log: Callable[[str], None],
+    max_version: int = 1,
 ) -> None:
     for request, force in requests:
-        outcome = downloader.fetch(request, force=force)
+        request, outcome = _fetch_versions(downloader, request, force, max_version)
         summary.outcomes[request.relpath] = outcome
         if outcome is not Outcome.CACHED:
             log(f"{outcome.value:<10} {request.relpath}")
+
+
+def _fetch_versions(
+    downloader: PoliteDownloader, request: FileRequest, force: bool, max_version: int
+) -> tuple[FileRequest, Outcome]:
+    """Fetch version 1, or the first later version that exists when version 1 is missing.
+
+    A cached copy of any version counts as cached. A failure (network or server error)
+    stops the search, so an outage is never mistaken for a missing file.
+    """
+    if max_version == 1:
+        return request, downloader.fetch(request, force=force)
+    versions = [with_version(request, v) for v in range(1, max_version + 1)]
+    if not force:
+        for candidate in versions:
+            if downloader.is_cached(candidate):
+                return candidate, Outcome.CACHED
+    for candidate in versions:
+        outcome = downloader.fetch(candidate, force=force)
+        if outcome is not Outcome.MISSING:
+            return candidate, outcome
+    return request, Outcome.MISSING
 
 
 def download_trades(
@@ -121,7 +150,7 @@ def download_window(
     elif last is not None:
         for dataset in daily:
             plan = [(r, False) for r in plan_requests(source, dataset, start, last)]
-            _fetch_all(downloader, plan, summary, log)
+            _fetch_all(downloader, plan, summary, log, source.datasets[dataset].max_version)
     # Sample datasets cover fixed validation days, so they need no trades window.
     for dataset in SAMPLE_DATASETS:
         if dataset in wanted:
@@ -130,5 +159,5 @@ def download_window(
                 for d in sorted(sample_days)
                 for r in plan_requests(source, dataset, d, d)
             ]
-            _fetch_all(downloader, plan, summary, log)
+            _fetch_all(downloader, plan, summary, log, source.datasets[dataset].max_version)
     return summary
