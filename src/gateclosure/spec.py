@@ -59,6 +59,9 @@ class GateClosureRule(_Versioned):
 
 class ProductRule(_Versioned):
     minutes: int = Field(gt=0)
+    # A block rule: consecutive products of `minutes` traded as one contract (EPEX
+    # user-defined blocks). A block closes with its first leg.
+    block: bool = False
 
 
 class AuctionHalt(_Versioned):
@@ -66,8 +69,23 @@ class AuctionHalt(_Versioned):
     start_local: dt.time
     end_local: dt.time
     halts_continuous: bool
+    # Scopes halted when continuous trading as a whole goes on (several NEMOs in a
+    # zone: intrazonal trading continues while cross-zonal allocation stops).
+    halted_scopes: tuple[Scope, ...] = ()
     # Held on day X for delivery day X + delivery_day_offset.
     delivery_day_offset: int = Field(ge=0)
+
+    @model_validator(mode="after")
+    def _scopes_only_for_partial_halts(self) -> Self:
+        if self.halts_continuous and self.halted_scopes:
+            raise ValueError(
+                f"{self.name}: halted_scopes is for halts that leave continuous "
+                "trading running; a full halt stops every scope"
+            )
+        return self
+
+    def halts(self, scope: Scope) -> bool:
+        return self.halts_continuous or scope in self.halted_scopes
 
 
 class ContractOpening(_Frozen):
@@ -91,10 +109,15 @@ class MarketSpec(_Frozen):
     venue: str
     timezone: str
     eic: str
+    # Delivery areas inside the zone as the venue's files name them (German TSO control
+    # areas); empty when the zone is one area.
+    control_areas: tuple[str, ...] = ()
     products: tuple[ProductRule, ...] = Field(min_length=1)
     price_resolution: dict[str, tuple[ProductRule, ...]] = Field(default_factory=dict)
     gate_closure: tuple[GateClosureRule, ...] = Field(min_length=1)
-    contract_opening: ContractOpening
+    # Needed only where trade timestamps are local without a fold marker (OMIE): the
+    # opening bounds the DST disambiguation (SPEC 3.3). Left out when not sourced.
+    contract_opening: ContractOpening | None = None
     auction_halts: tuple[AuctionHalt, ...] = ()
     imbalance: Imbalance
     regimes: tuple[Regime, ...] = ()
@@ -128,8 +151,18 @@ class MarketSpec(_Frozen):
                 return rule
         raise LookupError(f"{self.zone}: no gate-closure rule for {scope} on {day}")
 
+    def opening(self) -> ContractOpening:
+        if self.contract_opening is None:
+            raise LookupError(f"{self.zone}: no contract_opening configured")
+        return self.contract_opening
+
     def product_minutes(self, day: dt.date) -> tuple[int, ...]:
-        return tuple(p.minutes for p in self.products if p.applies_to(day))
+        """Durations of the single (non-block) products tradable on `day`."""
+        return tuple(p.minutes for p in self.products if p.applies_to(day) and not p.block)
+
+    def block_leg_minutes(self, day: dt.date) -> tuple[int, ...]:
+        """Leg durations of the block products tradable on `day` (empty: no blocks)."""
+        return tuple(p.minutes for p in self.products if p.applies_to(day) and p.block)
 
     def resolution_minutes(self, series: str, day: dt.date) -> int:
         """Period length of a published price series (day_ahead, intraday_auction, ...)."""

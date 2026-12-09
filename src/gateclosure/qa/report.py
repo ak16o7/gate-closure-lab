@@ -18,6 +18,14 @@ from gateclosure.analytics.market_facts import (
 )
 from gateclosure.qa import checks
 from gateclosure.qa.unit import UnitEvidence, unit_evidence
+from gateclosure.report.citations import (
+    ACER_GCT_URL,
+    EIC_URL,
+    EPEX_SPEC_URL,
+    GERMAN_SOURCES_READ_ON,
+    NEMO_IDA_PACKAGE_URL,
+    REBAP_URL,
+)
 from gateclosure.report.markdown import date_list, fmt, frame_table, pct, table
 from gateclosure.report.results import Metric, Window
 from gateclosure.spec import MarketSpec
@@ -34,10 +42,6 @@ from gateclosure.store import (
     scan_trades,
 )
 
-NEMO_IDA_PACKAGE_URL = (
-    "https://www.nemo-committee.eu/assets/files/"
-    "IDAs-information%20package-final-c0ca4ca554dd80597fdb286076f79017.pdf"
-)
 FEE_SEARCH_RESULTS = (
     "https://cnmc.es/sites/default/files/editor_contenidos/Energia/Consulta%20Publica/"
     "1_RAP_DE_008_24_Resolucion_Estimacion_Costes_CACM_OMIE_2025.pdf",
@@ -529,7 +533,7 @@ def _render(**ctx: Any) -> str:
                 ["Median first trade on D-1 (local)", op["median_local_time_on_eve"]],
                 [
                     "Configured opening",
-                    f"D{es.contract_opening.day_offset} {es.contract_opening.local_time}",
+                    f"D{es.opening().day_offset} {es.opening().local_time}",
                 ],
             ],
         )
@@ -689,6 +693,34 @@ def _render(**ctx: Any) -> str:
         "- **Disclosure:** groups and cells with fewer than the configured number of agents, "
         "or with one agent above the configured share, are merged or left empty "
         "(`disclosure` in `config/flow.yaml`).\n"
+    )
+
+    add("## 16. Sources for the German market spec and the EPEX adapter\n")
+    add(
+        f"Read on {GERMAN_SOURCES_READ_ON} for `config/markets/de_lu.yaml` and "
+        "`src/gateclosure/adapters/epex.py` (SPEC Phase 5). No German trade data was "
+        "used; the adapter runs on a synthetic fixture.\n\n"
+        f"- **EPEX trade file and German gate closures.** EPEX SPOT, *sFTP server file "
+        f"specifications*, March 2026 release, section 2.4.3, Continuous_Trades file "
+        f"(<{EPEX_SPEC_URL}>). One row per trade leg; all timestamps UTC; all volumes MWh; "
+        "DeliveryArea DE1-DE4 are the four German TSO control areas. Column TradePhase: "
+        "continuous trading across Germany until 30 minutes before delivery, then only "
+        "within one control area until 5 minutes before (phase SDAT). The codes of the "
+        "SelfTrade and UserDefinedBlock flags are not given; Y/N are assumed.\n"
+        f"- **Cross-zonal gate closure.** ACER Decision 11/2025 of 19 December 2025 "
+        f"(<{ACER_GCT_URL}>): 30 minutes from 1 January 2026 under Article 8(1) of "
+        "Regulation (EU) 2019/943 as amended by Regulation (EU) 2024/1747, subject to "
+        "derogations per border (Articles 8(1a), 8(1b)). The spec keeps 60 minutes as "
+        "the SPEC's parameter; the status of each German border was not found.\n"
+        f"- **IDA halts.** NEMO Committee IDA information package, p. 4 "
+        f"(<{NEMO_IDA_PACKAGE_URL}>), as in section 7: cross-border allocation stops for "
+        "40 minutes around each IDA gate closure. With several NEMOs, intrazonal "
+        "continuous trading goes on (SPEC Phase 5).\n"
+        f'- **Imbalance price.** reBAP, "a symmetrical quarter-hourly price" '
+        f"(<{REBAP_URL}>).\n"
+        f"- **Bidding-zone EIC.** DE-LU, ENTSO-E Transparency Platform (<{EIC_URL}>).\n"
+        "- **Not found:** when German next-day contracts open. It is left out of the "
+        "spec, which needs it only to resolve local timestamps; EPEX's are UTC.\n"
     )
     # One trailing newline, as the end-of-file hook expects of committed reports.
     return "\n".join(out).rstrip() + "\n"

@@ -168,7 +168,7 @@ def day_input(
         )
         ida_prices[str(auction)] = _floats(prices, "price_eur_mwh")
     halts = halt_events(spec, (h.name for h in spec.auction_halts if h.halts_continuous), [day])
-    opening = spec.contract_opening
+    opening = spec.opening()
     open_utc = local_wall_time_to_utc(
         day + dt.timedelta(days=opening.day_offset), opening.local_time, spec.tz
     )

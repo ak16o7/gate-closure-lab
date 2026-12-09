@@ -1,0 +1,95 @@
+# MarketSpec: German-Luxembourg bidding zone, continuous intraday via SIDC. EPEX SPOT is one of
+# several NEMOs in the zone. Sources for every rule: reports/qa.md, section 16, and
+# docs/porting_to_germany.md. No German trade data is in this repository; the EPEX adapter runs
+# on a synthetic fixture only.
+zone: DE_LU
+name: Germany-Luxembourg
+venue: EPEX
+timezone: Europe/Berlin
+# ENTSO-E Transparency Platform area codes: bidding zone DE-LU.
+eic: 10Y1001A1001A82H
+# Delivery areas as EPEX's Continuous_Trades file names them (DeliveryArea): the four German
+# TSO control areas, DE1-DE4.
+control_areas: [DE1, DE2, DE3, DE4]
+
+# Single 60-, 30- and 15-minute products, plus user-defined blocks (EPEX file: Product Hour,
+# Half Hour, Quarter Hour; UserDefinedBlock). The file does not define how a block is composed;
+# the ledger books any block as quarter-hour legs. Rules start at the pan-European IDA go-live
+# (2024-06-13); earlier German product history is not modelled.
+products:
+  - minutes: 60
+    effective_from: 2024-06-13
+  - minutes: 30
+    effective_from: 2024-06-13
+  - minutes: 15
+    effective_from: 2024-06-13
+  - minutes: 15
+    block: true
+    effective_from: 2024-06-13
+
+# Each product closes on its own (per_product). EPEX file specification, TradePhase: continuous
+# trading across Germany runs until 30 min before delivery; from 30 to 5 min before delivery
+# only trades within one control area match (phase SDAT).
+# Cross-zonal: 60 min, kept as a parameter (SPEC Phase 5). ACER Decision 11/2025 moves the
+# intraday cross-zonal gate closure to 30 min from 2026-01-01 (Regulation (EU) 2019/943,
+# Article 8(1), as amended by Regulation (EU) 2024/1747), border by border, subject to
+# derogations. To apply it, end this rule and add a 30-minute rule with its effective date.
+gate_closure:
+  - name: cross-zonal
+    kind: per_product
+    offset_minutes: 60
+    scopes: [cross_zonal]
+    effective_from: 2024-06-13
+  - name: intrazonal (across control areas)
+    kind: per_product
+    offset_minutes: 30
+    scopes: [intrazonal]
+    effective_from: 2024-06-13
+  - name: within one control area
+    kind: per_product
+    offset_minutes: 5
+    scopes: [control_area]
+    effective_from: 2024-06-13
+
+# No primary source found for the time next-day contracts open. It is needed only to
+# disambiguate local timestamps; EPEX timestamps are UTC, so it is left out.
+# contract_opening:
+
+# Pan-European IDAs (gate closures 15:00 and 22:00 on D-1, 10:00 on D). With several NEMOs,
+# intrazonal continuous trading goes on during each auction (SPEC Phase 5). NEMO Committee IDA
+# information package, p. 4: cross-border allocation in continuous trading stops from 20 min
+# before each IDA gate closure for 40 min.
+auction_halts:
+  - name: IDA1
+    start_local: "14:40"
+    end_local: "15:20"
+    halts_continuous: false
+    halted_scopes: [cross_zonal]
+    delivery_day_offset: 1
+    effective_from: 2024-06-13
+  - name: IDA2
+    start_local: "21:40"
+    end_local: "22:20"
+    halts_continuous: false
+    halted_scopes: [cross_zonal]
+    delivery_day_offset: 1
+    effective_from: 2024-06-13
+  - name: IDA3
+    start_local: "09:40"
+    end_local: "10:20"
+    halts_continuous: false
+    halted_scopes: [cross_zonal]
+    delivery_day_offset: 0
+    effective_from: 2024-06-13
+
+# netztransparenz.de: reBAP, the uniform cross-control-area imbalance price, "a symmetrical
+# quarter-hourly price".
+imbalance:
+  settlement_period_minutes: 15
+  price_source: reBAP, uniform German imbalance price (netztransparenz.de)
+
+regimes:
+  - start: 2024-06-13
+    label: Pan-European intraday auctions IDA1-3
+  - start: 2026-01-01
+    label: EU intraday cross-zonal gate closure of 30 min, border by border (ACER Decision 11/2025)

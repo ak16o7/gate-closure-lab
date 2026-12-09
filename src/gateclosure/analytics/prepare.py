@@ -12,7 +12,7 @@ from collections.abc import Iterable, Sequence
 
 import polars as pl
 
-from gateclosure.adapters.omie import spec_gate_closure_expr
+from gateclosure.gates import spec_gate_closure_expr
 from gateclosure.spec import MarketSpec, Scope
 from gateclosure.timeutil import TS_DTYPE, local_wall_time_to_utc
 

@@ -18,9 +18,10 @@ from zoneinfo import ZoneInfo
 
 import polars as pl
 
+from gateclosure.gates import gate_closure_expr, spec_gate_closure_expr
 from gateclosure.schema import CANONICAL_TRADES, conform
-from gateclosure.spec import GateClosureKind, GateClosureRule, MarketSpec, Scope
-from gateclosure.timeutil import local_date_expr, midnight_utc_expr
+from gateclosure.spec import MarketSpec, Scope
+from gateclosure.timeutil import local_date_expr
 
 LABEL_PATTERN = r"^(\d{8}) (\d{2}:\d{2})([AB]?)-(\d{8}) (\d{2}:\d{2})([AB]?)$"
 _LABEL_PARTS = ("start_day", "start_hm", "start_fold", "end_day", "end_hm", "end_fold")
@@ -47,31 +48,7 @@ def _label_to_utc(day: str, hm: str, fold: str, tz: str) -> pl.Expr:
     ).dt.convert_time_zone("UTC")
 
 
-def gate_closure_expr(rule: GateClosureRule, tz: str) -> pl.Expr:
-    """Gate closure for products of `rule`, from delivery_start_utc and delivery_date."""
-    offset = pl.duration(minutes=rule.offset_minutes)
-    if rule.kind == GateClosureKind.PER_PRODUCT:
-        return pl.col("delivery_start_utc") - offset
-    midnight = midnight_utc_expr(pl.col("delivery_date"), ZoneInfo(tz))
-    minutes_into_day = (pl.col("delivery_start_utc") - midnight).dt.total_minutes()
-    hour_start = midnight + pl.duration(minutes=(minutes_into_day // 60) * 60)
-    return hour_start - offset
-
-
-def spec_gate_closure_expr(spec: MarketSpec) -> pl.Expr:
-    """Gate closure under `spec` for each row's delivery_date and scope (null if no rule)."""
-    expr: pl.Expr = pl.lit(None, dtype=pl.Datetime("us", "UTC"))
-    for rule in reversed(spec.gate_closure):
-        in_force = pl.col("delivery_date") >= rule.effective_from
-        if rule.effective_to is not None:
-            in_force &= pl.col("delivery_date") <= rule.effective_to
-        in_scope = pl.col("scope").is_in([s.value for s in rule.scopes])
-        expr = (
-            pl.when(in_force & in_scope)
-            .then(gate_closure_expr(rule, spec.timezone))
-            .otherwise(expr)
-        )
-    return expr
+__all__ = ["OmieTradesAdapter", "gate_closure_expr", "spec_gate_closure_expr"]
 
 
 class OmieTradesAdapter:
@@ -84,11 +61,11 @@ class OmieTradesAdapter:
             raise ValueError("no market specs for OMIE")
         first = next(iter(specs.values()))
         for spec in specs.values():
-            if spec.timezone != first.timezone or spec.contract_opening != first.contract_opening:
+            if spec.timezone != first.timezone or spec.opening() != first.opening():
                 raise ValueError("OMIE zones must share market time and the contract opening rule")
         self._specs = dict(specs)
         self._tz = first.timezone
-        self._opening = first.contract_opening
+        self._opening = first.opening()
         self._eic_to_zone = {spec.eic: spec.zone for spec in specs.values()}
         self._quantity_unit = quantity_unit
 
