@@ -109,7 +109,8 @@ def save_html(fig: go.Figure, path: Path, *, title: str, subtitle: str, div_id: 
     )
     path.parent.mkdir(parents=True, exist_ok=True)
     html = page.to_html(include_plotlyjs="cdn", full_html=True, div_id=div_id)
-    path.write_bytes(html.encode("utf-8"))
+    # One trailing newline, as the end-of-file hook expects of committed reports.
+    path.write_bytes((html.rstrip() + "\n").encode("utf-8"))
     return path
 
 

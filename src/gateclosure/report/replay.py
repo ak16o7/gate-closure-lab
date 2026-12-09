@@ -228,5 +228,6 @@ def write_replay(
     fig = replay_figure(replay, tz, divergence_eur_mwh)
     path.parent.mkdir(parents=True, exist_ok=True)
     html = fig.to_html(include_plotlyjs="cdn", full_html=True, div_id="replay")
-    path.write_bytes(html.encode("utf-8"))
+    # One trailing newline, as the end-of-file hook expects of committed reports.
+    path.write_bytes((html.rstrip() + "\n").encode("utf-8"))
     return path
