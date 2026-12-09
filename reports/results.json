@@ -4236,6 +4236,3044 @@
         "start": "2025-10-01"
       }
     },
+    "flow.archetypes_published": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Archetypes published after disclosure control.",
+      "unit": "count",
+      "value": 8.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": 0.9698871287900179,
+        "level": 0.95,
+        "low": 0.7597415448425708,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": 0.8615743881092913,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.buy_share": {
+      "ci": {
+        "high": 0.531524298466272,
+        "level": 0.95,
+        "low": 0.502518410685362,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.5169367127782382,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.cross_border_share": {
+      "ci": {
+        "high": 1.0,
+        "level": 0.95,
+        "low": 1.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 1.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.legs_per_day": {
+      "ci": {
+        "high": 27682.981447124304,
+        "level": 0.95,
+        "low": 25357.562847866422,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 26515.69202226345,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.6956851401205031,
+        "level": 0.95,
+        "low": 0.6828923438495528,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6893220405371275,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.6870736878866265,
+        "level": 0.95,
+        "low": 0.6744649569241076,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6808803992129615,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.7366908766840476,
+        "level": 0.95,
+        "low": 0.7248132995508093,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.730873125548717,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.markout_h15_eur_mwh": {
+      "ci": {
+        "high": 0.9162848093624889,
+        "level": 0.95,
+        "low": 0.7617236289947121,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": 0.839799505614648,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.markout_h30_eur_mwh": {
+      "ci": {
+        "high": 0.838246613043756,
+        "level": 0.95,
+        "low": 0.6319105201459577,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": 0.7332505234977141,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.markout_h5_eur_mwh": {
+      "ci": {
+        "high": 0.9245262563501542,
+        "level": 0.95,
+        "low": 0.7966892925412418,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": 0.8613315098840714,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.mean_leg_mwh": {
+      "ci": {
+        "high": 0.34301296877207804,
+        "level": 0.95,
+        "low": 0.33640840325093446,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.33976271130939506,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": -38.152011827458345,
+        "level": 0.95,
+        "low": -361.13069805194806,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": -203.8422077922078,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.own_last_hour_share": {
+      "ci": {
+        "high": 0.3611807366661424,
+        "level": 0.95,
+        "low": 0.34820569396506895,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.3546743198300187,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.self_trade_share": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": 0.9290882052866755,
+        "level": 0.95,
+        "low": 0.712488455220904,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": 0.8163943412466648,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.2595082615988599,
+        "level": 0.95,
+        "low": 0.2425925932452785,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.2511507134949739,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.share_of_volume": {
+      "ci": {
+        "high": 0.25134065261904703,
+        "level": 0.95,
+        "low": 0.2356454396381034,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.24355194530725063,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.foreign.solar_hours_share": {
+      "ci": {
+        "high": 0.40391309764500344,
+        "level": 0.95,
+        "low": 0.3712488211562531,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Foreign counterparties via SIDC (hypothesis): share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.38781206943902835,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.18899535647000468,
+        "level": 0.95,
+        "low": -0.7007023881199718,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": -0.44227796628082733,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.buy_share": {
+      "ci": {
+        "high": 0.48236851887083315,
+        "level": 0.95,
+        "low": 0.4430998663518309,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.4618792097029362,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.cross_border_share": {
+      "ci": {
+        "high": 0.2992184569069558,
+        "level": 0.95,
+        "low": 0.2641883915343809,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.28119380639154784,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.legs_per_day": {
+      "ci": {
+        "high": 6155.910296846011,
+        "level": 0.95,
+        "low": 5674.391697588127,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 5915.25974025974,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.5171467670266054,
+        "level": 0.95,
+        "low": 0.4972118806683551,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5071926926890733,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.5183690297333283,
+        "level": 0.95,
+        "low": 0.4966668137272182,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5075001196898774,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.5642729116626697,
+        "level": 0.95,
+        "low": 0.5448664421274549,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5547342804446966,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.32933367400873187,
+        "level": 0.95,
+        "low": -0.7390127528526648,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.5317300854706397,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.markout_h30_eur_mwh": {
+      "ci": {
+        "high": -0.5600108770689977,
+        "level": 0.95,
+        "low": -0.9826969399979631,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.7739025521169814,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.markout_h5_eur_mwh": {
+      "ci": {
+        "high": -0.23363993073782557,
+        "level": 0.95,
+        "low": -0.6128157637450629,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.42970765353878454,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.mean_leg_mwh": {
+      "ci": {
+        "high": 0.5826709954547026,
+        "level": 0.95,
+        "low": 0.5601729898392802,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.5714272933280014,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": 104.15686920222635,
+        "level": 0.95,
+        "low": -26.68326762523189,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": 36.41187384044527,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.own_last_hour_share": {
+      "ci": {
+        "high": 0.23381290842060887,
+        "level": 0.95,
+        "low": 0.21532151626022872,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.22449914365992116,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.self_trade_share": {
+      "ci": {
+        "high": 0.17419821851028042,
+        "level": 0.95,
+        "low": 0.14364626144519252,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.15904684931678517,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.2507121248121062,
+        "level": 0.95,
+        "low": -0.9276447173793637,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -0.6117359083851632,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.06249460628715952,
+        "level": 0.95,
+        "low": 0.05689812180328084,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.059645197368098216,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.share_of_volume": {
+      "ci": {
+        "high": 0.09517329338808342,
+        "level": 0.95,
+        "low": 0.08776327261573455,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.09137927798978962,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.solar_hours_share": {
+      "ci": {
+        "high": 0.25703163118021666,
+        "level": 0.95,
+        "low": 0.23001086416103397,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.24357104811022617,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.turnover": {
+      "ci": {
+        "high": 1.0942950866952053,
+        "level": 0.95,
+        "low": 1.075868779104391,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.0849744944222084,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.hydro_storage.two_sided_share": {
+      "ci": {
+        "high": 0.09961046176969426,
+        "level": 0.95,
+        "low": 0.08941397778325012,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Hydro and storage units: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.0944490209745897,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -1.0616077604020844,
+        "level": 0.95,
+        "low": -2.2438972885832484,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": -1.6085540366883782,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.buy_share": {
+      "ci": {
+        "high": 0.5905605619258799,
+        "level": 0.95,
+        "low": 0.5364630921681678,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.5641330784467703,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.cross_border_share": {
+      "ci": {
+        "high": 0.25517438184852587,
+        "level": 0.95,
+        "low": 0.21426334665635663,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.23504227971263433,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.legs_per_day": {
+      "ci": {
+        "high": 1094.4865027829314,
+        "level": 0.95,
+        "low": 925.1536178107607,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 1003.682745825603,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.6213227740707669,
+        "level": 0.95,
+        "low": 0.5791234419327341,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6010703957826081,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.6411440226312984,
+        "level": 0.95,
+        "low": 0.5957706037774303,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6198204556801986,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.6440125970810432,
+        "level": 0.95,
+        "low": 0.6080694552461712,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6280095603131624,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.markout_h15_eur_mwh": {
+      "ci": {
+        "high": -1.0184650789324619,
+        "level": 0.95,
+        "low": -1.7944752895798162,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.3807690021714074,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.markout_h30_eur_mwh": {
+      "ci": {
+        "high": -1.1805835520153474,
+        "level": 0.95,
+        "low": -1.9518545485334724,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.5475962052823764,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.markout_h5_eur_mwh": {
+      "ci": {
+        "high": -1.1452714748325128,
+        "level": 0.95,
+        "low": -1.912155191159586,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.4966811405894096,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.mean_leg_mwh": {
+      "ci": {
+        "high": 0.26529399386482294,
+        "level": 0.95,
+        "low": 0.22589815844642264,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.24592100520347152,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": 6.076139842300555,
+        "level": 0.95,
+        "low": -6.345553107606675,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": -0.3937847866419298,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.own_last_hour_share": {
+      "ci": {
+        "high": 0.4056788952566861,
+        "level": 0.95,
+        "low": 0.35543668298336434,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.38028515199330726,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.self_trade_share": {
+      "ci": {
+        "high": 0.10869089679563049,
+        "level": 0.95,
+        "low": 0.08382383508915936,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.09543116145575264,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.7268179723026922,
+        "level": 0.95,
+        "low": -1.4549718306553232,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -1.0822945055831237,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.008178536179276908,
+        "level": 0.95,
+        "low": 0.006669337869279254,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.007377809625045935,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.share_of_volume": {
+      "ci": {
+        "high": 0.007223183563557617,
+        "level": 0.95,
+        "low": 0.006215878758902435,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.006672752345921444,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.solar_hours_share": {
+      "ci": {
+        "high": 0.3267176810921703,
+        "level": 0.95,
+        "low": 0.28778968814609895,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.3074036428634111,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.turnover": {
+      "ci": {
+        "high": 1.1129205729519813,
+        "level": 0.95,
+        "low": 1.0765495446849986,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.092873157018256,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.other.two_sided_share": {
+      "ci": {
+        "high": 0.05600404901238855,
+        "level": 0.95,
+        "low": 0.0486899296640979,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Other registered units: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.05227513352694494,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.register.registered_share": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Share of identified leg volume (legs with an Iberian agent) whose unit is in OMIE's register snapshot.",
+      "unit": "share",
+      "value": 0.9640444048070038,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.register.unmapped_share": {
+      "ci": null,
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Share of identified leg volume whose register technology is in no configured archetype list (counted as the fallback archetype).",
+      "unit": "share",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.7801768156730581,
+        "level": 0.95,
+        "low": -1.090034487588071,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": -0.928273359308373,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.buy_share": {
+      "ci": {
+        "high": 0.5529887016009325,
+        "level": 0.95,
+        "low": 0.5259068397448554,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.5395433911147592,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.cross_border_share": {
+      "ci": {
+        "high": 0.4291978341580378,
+        "level": 0.95,
+        "low": 0.3854560469236046,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.40754288802442323,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.legs_per_day": {
+      "ci": {
+        "high": 11722.12379406308,
+        "level": 0.95,
+        "low": 10540.764656771798,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 11137.42857142857,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.7179618611509717,
+        "level": 0.95,
+        "low": 0.7006688523823703,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.7098324504361077,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.7151038210181961,
+        "level": 0.95,
+        "low": 0.6975848131609009,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.7066072850808968,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.7342837363962998,
+        "level": 0.95,
+        "low": 0.7175985740842069,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.7263644191813537,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.7899314138428798,
+        "level": 0.95,
+        "low": -1.014024801152863,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.8997060652426129,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.markout_h30_eur_mwh": {
+      "ci": {
+        "high": -0.6659744279358122,
+        "level": 0.95,
+        "low": -0.8987113303739952,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.7789521891725943,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.markout_h5_eur_mwh": {
+      "ci": {
+        "high": -0.7801326665565883,
+        "level": 0.95,
+        "low": -0.9935552639853201,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.8809085970001238,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.mean_leg_mwh": {
+      "ci": {
+        "high": 0.3955752096209786,
+        "level": 0.95,
+        "low": 0.3849029464995096,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.3903859089526466,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": 241.7795848794063,
+        "level": 0.95,
+        "low": 66.5073133116883,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": 155.78905380333953,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.own_last_hour_share": {
+      "ci": {
+        "high": 0.47417787375499953,
+        "level": 0.95,
+        "low": 0.45379340486249564,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.46396386113085236,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.self_trade_share": {
+      "ci": {
+        "high": 0.1259269544570401,
+        "level": 0.95,
+        "low": 0.10483503176360487,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.11527975746858357,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.7127244098191382,
+        "level": 0.95,
+        "low": -1.0291533355371598,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -0.8647487421852406,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.16448232533620788,
+        "level": 0.95,
+        "low": 0.15238478847070994,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.15855838406567327,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.share_of_volume": {
+      "ci": {
+        "high": 0.12225399630681806,
+        "level": 0.95,
+        "low": 0.11283475963304151,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.11754170554384483,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.solar_hours_share": {
+      "ci": {
+        "high": 0.6272223320910292,
+        "level": 0.95,
+        "low": 0.6058062008915811,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.616464239302023,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.turnover": {
+      "ci": {
+        "high": 1.1390584423332921,
+        "level": 0.95,
+        "low": 1.1232385601424546,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.130909687891741,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.solar.two_sided_share": {
+      "ci": {
+        "high": 0.1435303999836475,
+        "level": 0.95,
+        "low": 0.133644175299277,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Solar units: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.1384774960634328,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -1.429242557573552,
+        "level": 0.95,
+        "low": -2.3057692789232074,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": -1.8173258061070883,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.buy_share": {
+      "ci": {
+        "high": 0.35370394294334456,
+        "level": 0.95,
+        "low": 0.3170743508928637,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.33592873926456657,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.cross_border_share": {
+      "ci": {
+        "high": 0.33322315060305,
+        "level": 0.95,
+        "low": 0.29796338658455074,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.3158488754326395,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.legs_per_day": {
+      "ci": {
+        "high": 6549.934090909091,
+        "level": 0.95,
+        "low": 5952.107884972171,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 6249.226345083488,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.5756523886163175,
+        "level": 0.95,
+        "low": 0.5521295384960277,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5641672453984803,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.5810448306605145,
+        "level": 0.95,
+        "low": 0.5556209551777225,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5683482851171798,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.6122814463879515,
+        "level": 0.95,
+        "low": 0.589919676863994,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6013284948702337,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.894991066941614,
+        "level": 0.95,
+        "low": -1.4450238444427035,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.177545750634398,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.markout_h30_eur_mwh": {
+      "ci": {
+        "high": -1.03555076470185,
+        "level": 0.95,
+        "low": -1.6025911004013151,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.3145727900526814,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.markout_h5_eur_mwh": {
+      "ci": {
+        "high": -0.5570467855130092,
+        "level": 0.95,
+        "low": -1.0660195583734762,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.8125284702963058,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.mean_leg_mwh": {
+      "ci": {
+        "high": 0.5874218410690667,
+        "level": 0.95,
+        "low": 0.5660080068481577,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.5766631891799298,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": 42.062888450834784,
+        "level": 0.95,
+        "low": -51.02840445269017,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": -4.154359925788504,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.own_last_hour_share": {
+      "ci": {
+        "high": 0.2753321630952859,
+        "level": 0.95,
+        "low": 0.25182919001325593,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.26306036111681064,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.self_trade_share": {
+      "ci": {
+        "high": 0.08516740991157186,
+        "level": 0.95,
+        "low": 0.06342447462092392,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.07384750461188401,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.4823948658665939,
+        "level": 0.95,
+        "low": -1.1828160234288014,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -0.8400666774108484,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.07852625930079259,
+        "level": 0.95,
+        "low": 0.07064029654691385,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.07451262928645093,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.share_of_volume": {
+      "ci": {
+        "high": 0.10183348706383705,
+        "level": 0.95,
+        "low": 0.09303094443543794,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.09742297947614771,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.solar_hours_share": {
+      "ci": {
+        "high": 0.15535373673218583,
+        "level": 0.95,
+        "low": 0.13231540909654282,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.1435708204667988,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.turnover": {
+      "ci": {
+        "high": 1.082304551599012,
+        "level": 0.95,
+        "low": 1.0580886969493284,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.0693134150304153,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.thermal.two_sided_share": {
+      "ci": {
+        "high": 0.12628728154520802,
+        "level": 0.95,
+        "low": 0.1134100885576895,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Thermal units: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.11975166394653376,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": 1.2768270453493271,
+        "level": 0.95,
+        "low": 0.9088264072349445,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": 1.0923180348767316,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.buy_share": {
+      "ci": {
+        "high": 0.5309207832600226,
+        "level": 0.95,
+        "low": 0.5128133154947782,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.5218730721800541,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.cross_border_share": {
+      "ci": {
+        "high": 0.3076937371803303,
+        "level": 0.95,
+        "low": 0.28205454268472885,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.29475551813849904,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.legs_per_day": {
+      "ci": {
+        "high": 26273.254174397032,
+        "level": 0.95,
+        "low": 24931.019851576995,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 25597.14285714286,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.5758077078936855,
+        "level": 0.95,
+        "low": 0.5623735031218661,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5693132261724807,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.5744886932844641,
+        "level": 0.95,
+        "low": 0.5617552034373532,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.5681572103698417,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.6172214335031136,
+        "level": 0.95,
+        "low": 0.604004863522933,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6109408747011262,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.markout_h15_eur_mwh": {
+      "ci": {
+        "high": 0.5752191692668935,
+        "level": 0.95,
+        "low": 0.3506826147864729,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": 0.4642870099596469,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.markout_h30_eur_mwh": {
+      "ci": {
+        "high": 0.7396942893828277,
+        "level": 0.95,
+        "low": 0.5191775168560707,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": 0.6299294449298741,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.markout_h5_eur_mwh": {
+      "ci": {
+        "high": 0.3286991298316711,
+        "level": 0.95,
+        "low": 0.1355338311197669,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": 0.23227610131403867,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.mean_leg_mwh": {
+      "ci": {
+        "high": 0.4363996687427916,
+        "level": 0.95,
+        "low": 0.4245229789158153,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.4304475456734358,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": 257.9356992115028,
+        "level": 0.95,
+        "low": 54.87335459183673,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": 156.71576994434142,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.own_last_hour_share": {
+      "ci": {
+        "high": 0.3239403150705453,
+        "level": 0.95,
+        "low": 0.3113653823344572,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.3176625091478014,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.self_trade_share": {
+      "ci": {
+        "high": 0.010386713598661505,
+        "level": 0.95,
+        "low": 0.004825672781770907,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.006934690160258414,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.017566872519121507,
+        "level": 0.95,
+        "low": -0.32464290684540237,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -0.17283656278727683,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.28109715979051864,
+        "level": 0.95,
+        "low": 0.2692937206851316,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.27510829295712386,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.share_of_volume": {
+      "ci": {
+        "high": 0.3034507935573297,
+        "level": 0.95,
+        "low": 0.29250266221246457,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.2978685498747988,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.solar_hours_share": {
+      "ci": {
+        "high": 0.29035526324902383,
+        "level": 0.95,
+        "low": 0.27641896542605476,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.2833750252959361,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.turnover": {
+      "ci": {
+        "high": 1.6235728320933676,
+        "level": 0.95,
+        "low": 1.58567614294636,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.6047665284504105,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.trading.two_sided_share": {
+      "ci": {
+        "high": 0.28309962398081334,
+        "level": 0.95,
+        "low": 0.27390066542736285,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Retail and trading units: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.27849151092667995,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -1.270409626941584,
+        "level": 0.95,
+        "low": -1.870289058892925,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": -1.5613134223208514,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.buy_share": {
+      "ci": {
+        "high": 0.5307308301460588,
+        "level": 0.95,
+        "low": 0.4894754774274877,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.5104579581632533,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.cross_border_share": {
+      "ci": {
+        "high": 0.3436686012336399,
+        "level": 0.95,
+        "low": 0.3074726057660948,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.3251640959839055,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.legs_per_day": {
+      "ci": {
+        "high": 4082.3481447124304,
+        "level": 0.95,
+        "low": 3820.322634508349,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 3946.8404452690165,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.6401028248543283,
+        "level": 0.95,
+        "low": 0.6129630649768998,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6269407747506239,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.6402735087172458,
+        "level": 0.95,
+        "low": 0.6118752149835437,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6262292951683861,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.6284789420011189,
+        "level": 0.95,
+        "low": 0.6037560534313254,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6163881998583775,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.markout_h15_eur_mwh": {
+      "ci": {
+        "high": -1.0863103100349967,
+        "level": 0.95,
+        "low": -1.628857895769989,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.3471877076389098,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.markout_h30_eur_mwh": {
+      "ci": {
+        "high": -1.0401235289624433,
+        "level": 0.95,
+        "low": -1.5262978616837632,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.277643587151604,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.markout_h5_eur_mwh": {
+      "ci": {
+        "high": -1.0049650304921889,
+        "level": 0.95,
+        "low": -1.443162195001753,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -1.214433691515643,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.mean_leg_mwh": {
+      "ci": {
+        "high": 0.26533987076677257,
+        "level": 0.95,
+        "low": 0.2509706642471493,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.25828112432997535,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": 14.072433905380318,
+        "level": 0.95,
+        "low": -20.776924860853413,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": -2.9875231910946214,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.own_last_hour_share": {
+      "ci": {
+        "high": 0.36216173250931377,
+        "level": 0.95,
+        "low": 0.33690859537752627,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.34939671654698023,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.self_trade_share": {
+      "ci": {
+        "high": 0.06949918780454536,
+        "level": 0.95,
+        "low": 0.06132923856704191,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.06533089550354278,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.7122633448981874,
+        "level": 0.95,
+        "low": -1.530432515496225,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -1.1101103891794393,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.029258627180545237,
+        "level": 0.95,
+        "low": 0.026651562555046377,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.02799542401460064,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.share_of_volume": {
+      "ci": {
+        "high": 0.02896149420842862,
+        "level": 0.95,
+        "low": 0.026256218712359603,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.027558473721493573,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.solar_hours_share": {
+      "ci": {
+        "high": 0.3213287363717632,
+        "level": 0.95,
+        "low": 0.2956484599427133,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.3083740514382858,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.turnover": {
+      "ci": {
+        "high": 1.2032596469891852,
+        "level": 0.95,
+        "low": 1.171418803450381,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.1866054186881743,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.unregistered.two_sided_share": {
+      "ci": {
+        "high": 0.21908460035606864,
+        "level": 0.95,
+        "low": 0.2074577639240273,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Units not in OMIE's register: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.21325511957543364,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.buy_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.33545863582231217,
+        "level": 0.95,
+        "low": -0.6689355630118169,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: volume-weighted 15-min markout of its buy legs.",
+      "unit": "EUR/MWh",
+      "value": -0.5019610383900535,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.buy_share": {
+      "ci": {
+        "high": 0.5443797196654732,
+        "level": 0.95,
+        "low": 0.513636081450447,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: bought volume / traded volume.",
+      "unit": "share",
+      "value": 0.5293493043363205,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.cross_border_share": {
+      "ci": {
+        "high": 0.3646559664994371,
+        "level": 0.95,
+        "low": 0.3284036034331985,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of volume traded with a foreign counterparty (hypothesis).",
+      "unit": "share",
+      "value": 0.3462130136922545,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.legs_per_day": {
+      "ci": {
+        "high": 13220.524025974026,
+        "level": 0.95,
+        "low": 12353.402829313545,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: trade legs per delivery day.",
+      "unit": "legs/day",
+      "value": 12793.640074211502,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.markout_defined_share_h15": {
+      "ci": {
+        "high": 0.6304788335431631,
+        "level": 0.95,
+        "low": 0.6126618373254323,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of volume with a defined 15-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6221047201625303,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.markout_defined_share_h30": {
+      "ci": {
+        "high": 0.6394188404827446,
+        "level": 0.95,
+        "low": 0.6213272645159305,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of volume with a defined 30-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6303852395180781,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.markout_defined_share_h5": {
+      "ci": {
+        "high": 0.6701619928789454,
+        "level": 0.95,
+        "low": 0.6543541205148233,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of volume with a defined 5-min markout (a trade in the reference window, or ID1_gct after gate closure).",
+      "unit": "share",
+      "value": 0.6625189794753681,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.27284478716214083,
+        "level": 0.95,
+        "low": -0.4485777948707543,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: volume-weighted markout 15 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.3606827770504873,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.markout_h30_eur_mwh": {
+      "ci": {
+        "high": -0.24108159370509585,
+        "level": 0.95,
+        "low": -0.46333312889371203,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: volume-weighted markout 30 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.35458616962709694,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.markout_h5_eur_mwh": {
+      "ci": {
+        "high": -0.22777267185741115,
+        "level": 0.95,
+        "low": -0.3855504206355271,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: volume-weighted markout 5 min after the trade, both sides (positive: the price moved in the leg's favour).",
+      "unit": "EUR/MWh",
+      "value": -0.30822446901902434,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.mean_leg_mwh": {
+      "ci": {
+        "high": 0.3475597497052071,
+        "level": 0.95,
+        "low": 0.3343615071238783,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: mean energy per trade leg.",
+      "unit": "MWh",
+      "value": 0.34118571495693306,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.net_mwh_per_day_solar_hours": {
+      "ci": {
+        "high": -69.0280716604824,
+        "level": 0.95,
+        "low": -207.70321892393326,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: net bought energy (buy - sell) per day for delivery in local hours 11-16.",
+      "unit": "MWh/day",
+      "value": -137.5388218923933,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.own_last_hour_share": {
+      "ci": {
+        "high": 0.4344778521973573,
+        "level": 0.95,
+        "low": 0.4153979528242033,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of its own volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.42452585792669123,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.self_trade_share": {
+      "ci": {
+        "high": 0.14302038070284048,
+        "level": 0.95,
+        "low": 0.12852009913766158,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of its volume in trades with the same agent on both sides.",
+      "unit": "share",
+      "value": 0.1355742814692539,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.sell_markout_h15_eur_mwh": {
+      "ci": {
+        "high": -0.05913736666314235,
+        "level": 0.95,
+        "low": -0.35348948790144064,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: volume-weighted 15-min markout of its sell legs.",
+      "unit": "EUR/MWh",
+      "value": -0.20944978491333244,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.share_of_last_hour_volume": {
+      "ci": {
+        "high": 0.1505875805562593,
+        "level": 0.95,
+        "low": 0.1409106798310893,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of leg volume traded in the last 60 min before gate closure.",
+      "unit": "share",
+      "value": 0.14565154918803333,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.share_of_volume": {
+      "ci": {
+        "high": 0.12271329474013482,
+        "level": 0.95,
+        "low": 0.11354500368932899,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of all traded leg volume (each trade counts its buy and its sell leg).",
+      "unit": "share",
+      "value": 0.11800431574075333,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.solar_hours_share": {
+      "ci": {
+        "high": 0.2770538770331746,
+        "level": 0.95,
+        "low": 0.25420814975888584,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of volume for delivery in local hours 11-16.",
+      "unit": "share",
+      "value": 0.2654427463242946,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.turnover": {
+      "ci": {
+        "high": 1.183642766558926,
+        "level": 0.95,
+        "low": 1.1658921803722218,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: traded volume / |net position|, summed over unit-contract pairs.",
+      "unit": "ratio",
+      "value": 1.174649264251199,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
+    "flow.wind.two_sided_share": {
+      "ci": {
+        "high": 0.19292768950480832,
+        "level": 0.95,
+        "low": 0.18500334252359446,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 539,
+      "n_counts": "delivery days",
+      "note": "Wind units: share of unit-contract pairs traded in both directions.",
+      "unit": "share",
+      "value": 0.18899851684525673,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-03-19"
+      }
+    },
     "market.active_agents_in_window": {
       "ci": null,
       "n": 539,
@@ -4588,8 +7626,8 @@
       "updated_on": "2026-12-09"
     },
     "4": {
-      "note": "",
-      "status": "pending",
+      "note": "Participant flow over 539 delivery days: archetypes from OMIE's unit register (no clustering), markouts at +5/+15/+30 min with day-block bootstrap intervals, last-hour liquidity, net by delivery hour, solar net path, disclosure rule enforced. Charts published as HTML.",
+      "status": "complete",
       "updated_on": "2026-12-09"
     },
     "5": {

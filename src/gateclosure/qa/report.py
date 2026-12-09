@@ -667,6 +667,29 @@ def _render(**ctx: Any) -> str:
         "reports/backtest.md, section *Spread estimates and the fallback*, gives the numbers and "
         "the statistic used instead.\n"
     )
+
+    add("## 15. Unit register for participant archetypes\n")
+    add(
+        "SPEC Phase 4 asks for official unit master data first. OMIE publishes it on "
+        "<https://www.omie.es/en/list-agents> (read 2026-12-09), section *List of units*, as "
+        "<https://www.omie.es/sites/default/files/dados/listados/LISTA_UNIDADES.XLS>, with the "
+        "agents in LISTA_AGENTES.XLS beside it. The polite downloader stores each fetch as a "
+        "dated copy under `data/raw/` (datasets `lista_unidades` and `lista_agentes` in "
+        "`config/sources/omie.yaml`).\n\n"
+        "- **Fields used:** unit code (to join the trades' unit columns), unit type, zone and "
+        "technology. Owner names and descriptions are never read into the pipeline.\n"
+        "- **Snapshot, not history.** The page does not say how often the list is updated or "
+        "whether it keeps units that have left, and the file carries only its issue date. "
+        "Units retired before the snapshot therefore count as unregistered; "
+        "reports/flow.md gives the volume coverage by month (metric "
+        "`flow.register.registered_share`).\n"
+        "- **Mapping:** each technology value maps to exactly one archetype in "
+        "`config/flow.yaml`; values in no list fall into the fallback and are counted "
+        "(`flow.register.unmapped_share`). Behavioural clustering was not needed.\n"
+        "- **Disclosure:** groups and cells with fewer than the configured number of agents, "
+        "or with one agent above the configured share, are merged or left empty "
+        "(`disclosure` in `config/flow.yaml`).\n"
+    )
     # One trailing newline, as the end-of-file hook expects of committed reports.
     return "\n".join(out).rstrip() + "\n"
 
