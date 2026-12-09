@@ -109,6 +109,11 @@ def build_analytics_store(
                         "sell_area": None if blank_seller else "ES",
                         "buy_agent": None if blank_buyer else str(buyer),
                         "sell_agent": None if blank_seller else str(seller),
+                        # Two units per agent, alternating; no random draw, so the trade
+                        # stream of earlier fixtures is unchanged.
+                        "buy_unit": None if blank_buyer else f"{buyer}U{len(trades) % 2}",
+                        "sell_unit": None if blank_seller else f"{seller}U{(len(trades) + 1) % 2}",
+                        "is_self_trade": not cross_border and buyer == seller,
                         "is_cross_border": cross_border,
                         "xb_direction": "export"
                         if blank_buyer
