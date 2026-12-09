@@ -13,7 +13,6 @@ runner = CliRunner()
 
 PIPELINE_COMMANDS = ("download", "build", "qa", "analytics", "backtest", "flow", "report")
 UNBUILT_STAGES = {
-    "backtest": 3,
     "flow": 4,
     "report": 5,
 }
@@ -39,9 +38,9 @@ def test_unbuilt_stages_exit_non_zero_and_name_their_phase(command: str, phase: 
     assert f"Phase {phase}" in result.output
 
 
-def test_backtest_accepts_the_make_flags() -> None:
-    result = runner.invoke(app, ["backtest", "--bench", "all", "--sensitivities"])
-    assert result.exit_code == EXIT_NOT_IMPLEMENTED
+def test_backtest_rejects_an_unknown_benchmark_before_touching_data() -> None:
+    result = runner.invoke(app, ["backtest", "--bench", "B9", "--sensitivities"])
+    assert result.exit_code == 2
 
 
 def test_record_phase_writes_results_json(tmp_path: Path) -> None:
