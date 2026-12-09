@@ -625,7 +625,8 @@ def _render(**ctx: Any) -> str:
         "derived "
         "statistics with OMIE cited as the source, and never redistributes raw files.\n"
     )
-    return "\n".join(out) + "\n"
+    # One trailing newline, as the end-of-file hook expects of committed reports.
+    return "\n".join(out).rstrip() + "\n"
 
 
 def _unit_section(units: UnitEvidence | None) -> str:

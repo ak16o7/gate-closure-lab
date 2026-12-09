@@ -157,6 +157,8 @@ def test_market_facts_are_day_block_bootstrapped_with_n_and_window(qa_result: Qa
 def test_report_shows_integrity_reconciliation_and_unit_evidence(qa_result: QaResult) -> None:
     md = qa_result.markdown
     assert "| **Trades after gate closure (must be 0)** | 0 |" in md
+    assert md.endswith("\n")
+    assert not md.endswith("\n\n")
     assert "`Cantidad` is MW, confirmed" in md
     for code in ("AGA", "AGB", "AGC", "AGAU01"):
         assert code not in md, "agent or unit codes leaked into the report"
