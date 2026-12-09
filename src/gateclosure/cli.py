@@ -18,11 +18,16 @@ from gateclosure.analytics.config import load_analytics_config
 from gateclosure.analytics.report import write_report
 from gateclosure.analytics.run import run_analytics
 from gateclosure.config import DEFAULT_CONFIG_DIR, load_data_config
+from gateclosure.flow import report as flow_report
+from gateclosure.flow.config import load_flow_config
+from gateclosure.flow.disclosure import DisclosureError
+from gateclosure.flow.run import run_flow
 from gateclosure.ingest.build import build_prices, build_trades
 from gateclosure.ingest.downloader import Outcome, PoliteDownloader
 from gateclosure.ingest.omie_download import (
     DAILY_DATASETS,
     SAMPLE_DATASETS,
+    SNAPSHOT_DATASETS,
     TRADES,
     download_window,
 )
@@ -54,6 +59,7 @@ QA_METRIC_PREFIXES = ("market.", "qa.")
 ANALYTICS_PREFIX = "analytics."
 ANALYTICS_TABLES_DIR = "analytics"
 BACKTEST_PREFIX = "backtest."
+FLOW_PREFIX = "flow."
 REPLAY_METRIC = "backtest.replay.mean_abs_id3_minus_da_eur_mwh"
 
 ConfigDirOption = Annotated[
@@ -117,7 +123,7 @@ def download(
             start=data_cfg.store_start,
             today=dt.datetime.now(dt.UTC).date(),
             end=end.date() if end else None,
-            datasets=datasets or (TRADES, *DAILY_DATASETS, *SAMPLE_DATASETS),
+            datasets=datasets or (TRADES, *DAILY_DATASETS, *SAMPLE_DATASETS, *SNAPSHOT_DATASETS),
             sample_days=data_cfg.validation_days,
             log=typer.echo,
         )
@@ -332,9 +338,59 @@ def backtest(
 
 
 @app.command()
-def flow() -> None:
-    """Build participant archetypes, markouts and liquidity-provision outputs."""
-    _not_implemented("flow", 4)
+def flow(
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+    reports_dir: Annotated[Path, typer.Option(help="Output directory.", file_okay=False)] = Path(
+        "reports"
+    ),
+    images: Annotated[
+        bool, typer.Option("--images/--no-images", help="Render the PNG charts (needs a browser).")
+    ] = True,
+    workers: Annotated[int, typer.Option(help="Worker processes; 0 uses one per CPU.", min=0)] = 0,
+) -> None:
+    """Build participant archetypes, markouts and liquidity provision; write reports/flow.md."""
+    data_cfg = load_data_config(config_dir)
+    cfg = load_flow_config(config_dir)
+    spec = load_market_spec(cfg.reference_zone, config_dir)
+    try:
+        run = run_flow(
+            data_cfg.store_dir,
+            data_cfg.raw_dir,
+            data_cfg.store_start,
+            spec,
+            cfg,
+            load_analytics_config(config_dir).indices,
+            load_bootstrap_config(config_dir),
+            workers=workers or (os.cpu_count() or 1),
+            log=typer.echo,
+        )
+    except FileNotFoundError as error:
+        typer.echo(f"flow: {error}", err=True)
+        raise typer.Exit(code=1) from error
+    except (UndefinedStatisticError, ValueError, DisclosureError) as error:
+        typer.echo(f"flow: cannot publish. {error}", err=True)
+        raise typer.Exit(code=1) from error
+    results_path = reports_dir / "results.json"
+    previous = load_results(results_path)
+    # Replace every flow metric so a renamed or dropped statistic cannot linger.
+    kept = {k: m for k, m in previous.metrics.items() if not k.startswith(FLOW_PREFIX)}
+    results = Results(phases=dict(previous.phases), metrics=kept)
+    for key, metric in sorted(run.summary.metrics.items()):
+        results = with_metric(results, key, metric)
+    save_results(results, results_path)
+    figures = flow_report.write_report(
+        run.summary,
+        cfg,
+        run.register,
+        reports_dir,
+        generated_on=dt.datetime.now(dt.UTC).date(),
+        render_images=images,
+    )
+    typer.echo(
+        f"wrote {reports_dir / 'flow.md'} ({len(figures)} charts), "
+        f"{len(run.summary.tables)} tables, {len(run.summary.metrics)} metrics, "
+        f"{len(run.days)} days, {len(run.summary.archetypes)} archetypes"
+    )
 
 
 @app.command()

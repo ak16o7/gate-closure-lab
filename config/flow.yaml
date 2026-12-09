@@ -1,0 +1,116 @@
+# Phase 4 participant flow (SPEC 4, Phase 4). Window: complete delivery days from
+# config/data.yaml store_start, the microstructure window of SPEC 2.6.
+
+# Trades with at least one leg in this zone, the set behind OMIE's published zone prices
+# and every Phase 2 and 3 statistic.
+reference_zone: ES
+exclude_days: []
+
+# Trades with the same agent on both sides move energy between that agent's own units.
+# They are not market flow: they are left out of markouts and flows, and their share of
+# each archetype's volume is reported instead.
+exclude_self_trades: true
+
+# Archetypes come from OMIE's register of offering units (LISTA_UNIDADES, downloaded by
+# `make data` into data/raw/lista_unidades/; the newest copy is used). Each unit is
+# classified by its TECNOLOGIA value. A unit absent from the register is `unregistered`;
+# the blank side of a cross-border trade is `foreign`. A technology missing from every
+# list below goes to `other`, and the report counts how much volume that is.
+register_dataset: lista_unidades
+archetypes:
+  - id: solar
+    label: Solar units
+    technologies:
+      - RE Mercado Solar Fotovoltáica
+      - RE Mercado Solar Térmica
+  - id: wind
+    label: Wind units
+    technologies:
+      - RE Mercado Eólica
+  - id: hydro_storage
+    label: Hydro and storage units
+    technologies:
+      - Hidráulica Generación
+      - RE Mercado Hidráulica
+      - Hidráulica de Bombeo Puro
+      - Consumo de bombeo
+      - Consumo Bombeo Mixto
+      - Consumo Bombeo Puro
+      - Almacenamiento Compra
+      - Almacenamiento Venta
+      - Híbrida Renov.-Almacenamiento
+  - id: thermal
+    label: Thermal units
+    technologies:
+      - Ciclo Combinado
+      - Nuclear
+      - Hulla Antracita
+      - Carbón de Importación
+      - Gas
+      - RE Mercado Térmica Renovable
+      - RE Mercado Térmica no Renovab.
+      - Híbrida Renov.-Térmica
+  - id: trading
+    label: Retail and trading units
+    technologies:
+      - Comercializador
+      - Compras Comercialización
+      - Compra Comercializador Balance
+      - Comercializador ultimo recurso
+      - Rep. de comercializadores
+      - Porfolio Produccion Compra
+      - Porfolio Produccion Venta
+      - Porfolio Comerc. Compra
+      - Porfolio Comerc. Venta
+  - id: other
+    label: Other registered units
+    technologies:
+      - Compras Consumo Directo
+      - Compras Cons. Directo Balance
+      - Compras Consumos Auxiliares
+      - Consumidor directo
+      - Consumo de productores
+      - Rep. Consumos Auxiliares
+      - Rep. de consumidores directos
+      - RE Tarifa CUR (uof)
+      - RE Mercado Geotérmica
+      - Híbrida Renovable
+unregistered_label: Units not in OMIE's register
+foreign_label: Foreign counterparties via SIDC (hypothesis)
+# The archetype whose markouts and net position the headline and the README report.
+solar_archetype: solar
+
+# Disclosure control. An archetype, or a cell of a table or chart (archetype x bucket,
+# archetype x delivery hour), is published only if at least `min_agents` agents trade in
+# it and no single agent holds more than `max_top_agent_share` of its volume over the
+# window. An archetype that fails is merged into `fallback`; a cell that fails is left
+# empty. The foreign group carries no agent identity and is exempt.
+disclosure:
+  min_agents: 5
+  max_top_agent_share: 0.5
+  fallback: other
+
+markouts:
+  horizons_minutes: [5, 15, 30]
+  headline_horizon_minutes: 15
+  # Reference price: VWAP of the contract's trades in [t + h - 2.5 min, t + h + 2.5 min].
+  # If t + h is after gate closure, ID1_gct (config/analytics.yaml indices) instead. A window
+  # with no trade leaves the markout undefined; the report gives the defined share.
+  half_window_minutes: 2.5
+  # Minutes to gate closure at the trade, buckets [lo, hi); the last bucket is open-ended.
+  bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]
+
+liquidity:
+  last_hour_minutes: 60
+  # Local delivery hours (inclusive) counted as solar hours in the behaviour profile.
+  solar_hours: [11, 16]
+  # Net position path over the trading day: bins of absolute time since local midnight of
+  # the delivery day, from `path_start_hours` (the day before) to `path_end_hours`.
+  path_bin_minutes: 15
+  path_start_hours: -9
+  path_end_hours: 24
+
+charts:
+  width_px: 1100
+  height_px: 620
+  scale: 2
