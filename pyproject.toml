@@ -1,0 +1,74 @@
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gate-closure-lab"
+version = "0.1.0"
+description = "Tick-replay research engine for continuous intraday power markets: OMIE/SIDC first, EPEX through an adapter."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Kaan Akdere" }]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=1.1",
+    "highspy>=1.8",
+    "httpx>=0.28",
+    "kaleido>=1.0",
+    "numpy>=2.1",
+    "plotly>=6.0",
+    "polars>=1.20",
+    "pyarrow>=18",
+    "pydantic>=2.9",
+    "pyyaml>=6.0",
+    "typer>=0.15",
+]
+
+[project.scripts]
+gateclosure = "gateclosure.cli:main"
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.120",
+    "mypy>=1.14",
+    "pre-commit>=4.0",
+    "pytest>=8.3",
+    "ruff>=0.9",
+    "types-pyyaml>=6.0",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/gateclosure"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "scripts"]
+
+[tool.ruff.lint]
+# DTZ enforces timezone-aware datetimes (all time handling is UTC internally).
+select = ["E", "W", "F", "I", "B", "UP", "N", "SIM", "C4", "PT", "PTH", "DTZ", "T20", "RUF"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["gateclosure"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+warn_unreachable = true
+plugins = ["pydantic.mypy"]
+
+[tool.pydantic-mypy]
+init_forbid_extra = true
+init_typed = true
+warn_required_dynamic_aliases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers", "--strict-config"]
+xfail_strict = true
+filterwarnings = ["error"]
+markers = [
+    "golden: regression tests on real OMIE samples under data/; skipped when the files are absent, which is always the case in CI",
+]

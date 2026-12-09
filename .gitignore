@@ -1,0 +1,27 @@
+# Raw market data, the Parquet store and agent-level intermediates never leave this machine.
+data/
+reports/private/
+
+# Secrets (ENTSOE_TOKEN, ESIOS_TOKEN)
+.env
+.env.*
+
+# Python and tooling
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

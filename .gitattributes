@@ -1,0 +1,8 @@
+* text=auto eol=lf
+
+# Fixtures reproduce raw OMIE bytes (CRLF, latin-1): never convert them.
+tests/fixtures/** -text
+
+*.zip binary
+*.parquet binary
+*.png binary
