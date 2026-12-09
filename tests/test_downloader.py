@@ -210,3 +210,22 @@ def test_daily_files_run_to_the_day_after_the_latest_session(
     )
     daily = sorted(c.split("filename=")[1] for c in calls if "marginalpdbc" in c)
     assert daily == ["marginalpdbc_20260902.1", "marginalpdbc_20260903.1"]
+
+
+def test_sample_dataset_fetches_only_the_validation_days(
+    source: SourceSpec, tmp_path: Path
+) -> None:
+    downloader, _, calls = make(
+        source, tmp_path, lambda _: httpx.Response(200, content=b"OMIE;totals\r\n")
+    )
+    days = [dt.date(2026, 9, 2), dt.date(2025, 3, 20)]
+    download_window(
+        downloader,
+        source,
+        start=dt.date(2025, 3, 19),
+        today=dt.date(2026, 12, 9),
+        datasets=["pibcic_tot"],
+        sample_days=days,
+    )
+    fetched = [c.split("filename=")[1] for c in calls]
+    assert fetched == ["pibcic_tot_20250320.1", "pibcic_tot_20260902.1"]

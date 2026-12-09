@@ -1,0 +1,5 @@
+# Confidence intervals (SPEC 6): block bootstrap that resamples whole delivery days.
+bootstrap:
+  n_resamples: 2000
+  level: 0.95
+  seed: 20261209

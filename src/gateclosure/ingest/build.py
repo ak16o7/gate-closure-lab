@@ -145,6 +145,9 @@ def build_intraday_auctions(
                 "auction": f"IDA{session}",
                 "empty": parsed.empty,
                 "rows": parsed.frame.height,
+                "rows_off_file_date": parsed.frame.filter(
+                    pl.col("delivery_date") != file_date
+                ).height,
             }
         )
         if not parsed.empty:

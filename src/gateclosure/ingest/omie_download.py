@@ -115,13 +115,14 @@ def download_window(
     last = end or (
         summary.latest_session + dt.timedelta(days=1) if summary.latest_session else None
     )
-    if last is None:
+    daily = [d for d in DAILY_DATASETS if d in wanted]
+    if daily and last is None:
         log("no trades session found and no --end given; skipping daily files")
-        return summary
-    for dataset in DAILY_DATASETS:
-        if dataset in wanted:
+    elif last is not None:
+        for dataset in daily:
             plan = [(r, False) for r in plan_requests(source, dataset, start, last)]
             _fetch_all(downloader, plan, summary, log)
+    # Sample datasets cover fixed validation days, so they need no trades window.
     for dataset in SAMPLE_DATASETS:
         if dataset in wanted:
             plan = [

@@ -66,6 +66,8 @@ class AuctionHalt(_Versioned):
     start_local: dt.time
     end_local: dt.time
     halts_continuous: bool
+    # Held on day X for delivery day X + delivery_day_offset.
+    delivery_day_offset: int = Field(ge=0)
 
 
 class ContractOpening(_Frozen):

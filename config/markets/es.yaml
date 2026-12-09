@@ -57,23 +57,28 @@ contract_opening:
 
 # Pan-European intraday auctions (since 2024-06-13). OMIE is the only NEMO in Iberia, so the
 # continuous market halts for the products an auction covers. QA detects halts empirically:
-# 10:00-10:20 (IDA3) and 22:00-22:20 (IDA2). IDA1 (15:00 D-1) covers D+1 products, which open
-# only after it, so today's contracts keep trading: no continuous halt at IDA1.
+# 10:00-10:20 (IDA3) and 22:00-22:20 (IDA2). IDA1 (15:00 on day X) auctions day X+1, whose
+# contracts open only after it, while day X keeps trading: no continuous halt at IDA1.
+# delivery_day_offset: the auction is held on day X for delivery X + offset; OMIE names
+# the marginalpibc file after the delivery day.
 auction_halts:
   - name: IDA1
     start_local: "15:00"
     end_local: "15:20"
     halts_continuous: false
+    delivery_day_offset: 1
     effective_from: 2024-06-13
   - name: IDA2
     start_local: "22:00"
     end_local: "22:20"
     halts_continuous: true
+    delivery_day_offset: 1
     effective_from: 2024-06-13
   - name: IDA3
     start_local: "10:00"
     end_local: "10:20"
     halts_continuous: true
+    delivery_day_offset: 0
     effective_from: 2024-06-13
 
 imbalance:

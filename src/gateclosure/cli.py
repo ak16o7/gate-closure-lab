@@ -12,17 +12,38 @@ from typing import Annotated, NoReturn
 import typer
 
 from gateclosure import __version__
+from gateclosure.adapters.omie import OmieTradesAdapter
+from gateclosure.config import DEFAULT_CONFIG_DIR, load_data_config
+from gateclosure.ingest.build import build_prices, build_trades
+from gateclosure.ingest.downloader import Outcome, PoliteDownloader
+from gateclosure.ingest.omie_download import (
+    DAILY_DATASETS,
+    SAMPLE_DATASETS,
+    TRADES,
+    download_window,
+)
+from gateclosure.ingest.sources import load_source
+from gateclosure.qa.report import run_qa
 from gateclosure.report.results import (
     FIRST_PHASE,
     LAST_PHASE,
     PhaseState,
+    Results,
     load_results,
     save_results,
+    with_metric,
     with_phase,
 )
+from gateclosure.spec import load_venue_specs
+from gateclosure.stats.bootstrap import load_bootstrap_config
 
 EXIT_NOT_IMPLEMENTED = 3
 DEFAULT_RESULTS_PATH = Path("reports/results.json")
+QA_METRIC_PREFIXES = ("market.", "qa.")
+
+ConfigDirOption = Annotated[
+    Path, typer.Option(help="Configuration directory.", file_okay=False, exists=True)
+]
 
 app = typer.Typer(
     name="gateclosure",
@@ -60,21 +81,84 @@ def _not_implemented(command: str, phase: int) -> NoReturn:
 
 
 @app.command()
-def download() -> None:
+def download(
+    datasets: Annotated[
+        list[str] | None,
+        typer.Option("--dataset", help="Limit to these datasets (repeatable)."),
+    ] = None,
+    end: Annotated[
+        dt.datetime | None,
+        typer.Option(formats=["%Y-%m-%d"], help="Last delivery date of daily files."),
+    ] = None,
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+) -> None:
     """Fetch OMIE files into data/raw/ through the polite, cached downloader."""
-    _not_implemented("download", 1)
+    data_cfg = load_data_config(config_dir)
+    source = load_source("omie", config_dir)
+    with PoliteDownloader(source, data_cfg.raw_dir) as downloader:
+        summary = download_window(
+            downloader,
+            source,
+            start=data_cfg.store_start,
+            today=dt.datetime.now(dt.UTC).date(),
+            end=end.date() if end else None,
+            datasets=datasets or (TRADES, *DAILY_DATASETS, *SAMPLE_DATASETS),
+            sample_days=data_cfg.validation_days,
+            log=typer.echo,
+        )
+    counts = ", ".join(f"{o.value}={summary.count(o)}" for o in Outcome)
+    typer.echo(f"latest trades session: {summary.latest_session}; {counts}")
+    if summary.count(Outcome.FAILED):
+        raise typer.Exit(code=1)
 
 
 @app.command()
-def build() -> None:
+def build(config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR) -> None:
     """Parse raw files into the canonical Parquet store, partitioned by delivery date."""
-    _not_implemented("build", 1)
+    data_cfg = load_data_config(config_dir)
+    source = load_source("omie", config_dir)
+    specs = load_venue_specs("OMIE", config_dir)
+    adapter = OmieTradesAdapter(specs, quantity_unit=source.trades_quantity_unit)
+    summary = build_trades(
+        data_cfg.raw_dir, data_cfg.store_dir, adapter, start=data_cfg.store_start, log=typer.echo
+    )
+    typer.echo(f"sessions built: {summary.sessions_built}, unchanged: {summary.sessions_skipped}")
+    tables = build_prices(data_cfg.raw_dir, data_cfg.store_dir, specs, start=data_cfg.store_start)
+    for name, rows in tables.items():
+        typer.echo(f"{name}: {rows} rows")
 
 
 @app.command()
-def qa() -> None:
-    """Run the data-quality checks and write reports/qa.md."""
-    _not_implemented("qa", 1)
+def qa(
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+    reports_dir: Annotated[Path, typer.Option(help="Output directory.", file_okay=False)] = Path(
+        "reports"
+    ),
+) -> None:
+    """Run the data-quality checks, write reports/qa.md and the market facts to results.json."""
+    data_cfg = load_data_config(config_dir)
+    today = dt.datetime.now(dt.UTC).date()
+    result = run_qa(
+        data_cfg.store_dir,
+        load_venue_specs("OMIE", config_dir),
+        start=data_cfg.store_start,
+        bootstrap_config=load_bootstrap_config(config_dir),
+        generated_on=today,
+    )
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    (reports_dir / "qa.md").write_bytes(result.markdown.encode("utf-8"))
+    daily_csv = reports_dir / "qa_daily.csv"
+    with daily_csv.open("wb") as handle:
+        result.daily.write_csv(handle, float_precision=4)
+    results_path = reports_dir / "results.json"
+    previous = load_results(results_path)
+    # Replace every QA metric so a renamed or dropped statistic cannot linger.
+    kept = {k: m for k, m in previous.metrics.items() if not k.startswith(QA_METRIC_PREFIXES)}
+    results = Results(phases=dict(previous.phases), metrics=kept)
+    for key, metric in sorted(result.metrics.items()):
+        results = with_metric(results, key, metric)
+    save_results(results, results_path)
+    typer.echo(f"wrote {reports_dir / 'qa.md'}, {daily_csv}, {len(result.metrics)} metrics")
 
 
 @app.command()

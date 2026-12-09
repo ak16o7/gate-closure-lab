@@ -2,7 +2,7 @@
 
 A tick-replay research engine that measures how much value a flexible asset can extract from the Iberian continuous intraday market (SIDC, operated locally by OMIE) after realistic execution, and what trade-level microstructure tells a desk about where that value comes from.
 
-> **Status: Phase 0, scaffold.** No data has been processed yet. The headline scorecard, charts and assumptions table are generated from `reports/results.json` and the configs in later phases; this README carries no figures until then.
+> **Status: Phase 1, data layer.** OMIE trades and prices are downloaded, parsed into a canonical Parquet store and checked in [reports/qa.md](reports/qa.md). The headline scorecard, charts and assumptions table are generated from `reports/results.json` and the configs in later phases; this README carries no figures until then.
 
 The thesis: continuous intraday is not a forecasting problem. It is a sequential decision problem with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The engine is market-agnostic: German EPEX data plugs in through an adapter.
 
@@ -26,6 +26,20 @@ The thesis: continuous intraday is not a forecasting problem. It is a sequential
 
 Stages that belong to a later phase exit with a non-zero code and say which phase builds them.
 
+## Data
+
+All inputs are public OMIE files, fetched by `make data` through one polite downloader: rate-limited, retried with backoff, cached under `data/raw/` and logged with a SHA-256 manifest (settings in `config/sources/omie.yaml`). Only the newest monthly trades archive and incomplete ones are fetched again.
+
+| Dataset | OMIE file | Used for |
+|---|---|---|
+| Continuous trades | `trades_YYYYMM.zip` | every trade with contract, sides, price, quantity (MW) and match time |
+| Continuous price statistics | `precios_pibcic_YYYYMMDD.1` | validation anchor: OMIE's own per-period VWAP, max and min |
+| Continuous totals | `pibcic_tot_YYYYMMDD.1` | confirms the unit of `Cantidad` (validation days only) |
+| Day-ahead prices | `marginalpdbc_YYYYMMDD.1` | ES and PT day-ahead prices |
+| Intraday auction prices | `marginalpibc_YYYYMMDDSS.1` | IDA1-3 prices |
+
+`make data` builds `data/store/`, with trades partitioned by delivery date, and writes [reports/qa.md](reports/qa.md) and `reports/qa_daily.csv`. Every trade gets UTC delivery times, its gate closure from `config/markets/*.yaml`, and flags for cross-border (a hypothesis, see the QA report), ES-PT and same-agent trades. Golden tests reproduce OMIE's published VWAP, maximum and minimum per quarter-hour from the trades on the validation days in `config/data.yaml`; they run whenever the raw files are present and are skipped otherwise.
+
 ## Layout
 
 ```
@@ -48,6 +62,8 @@ reports/           generated aggregate outputs: qa.md, results.json
 
 The full specification is in [docs/SPEC.md](docs/SPEC.md).
 
-## License
+## License and data terms
 
-[MIT](LICENSE). OMIE's terms of use for derived data are reviewed in Phase 1 and summarised here before any derived data is published.
+Code: [MIT](LICENSE).
+
+Data: source OMIE (www.omie.es). OMIE's [legal notice](https://www.omie.es/en/legal-warning) allows free use of the public information on its website provided its original content is fully respected, requires citing the source when the information is used in its original format, and disclaims liability for any use, manipulation or alteration. It grants no redistribution licence. This repository therefore never commits or redistributes raw OMIE files (they stay under the gitignored `data/`) and publishes only aggregated statistics derived from them, citing OMIE as the source. No firm, agent code or unit code appears in any output.

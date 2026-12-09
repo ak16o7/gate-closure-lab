@@ -11,10 +11,8 @@ from gateclosure.cli import EXIT_NOT_IMPLEMENTED, app
 
 runner = CliRunner()
 
-PIPELINE_COMMANDS = {
-    "download": 1,
-    "build": 1,
-    "qa": 1,
+PIPELINE_COMMANDS = ("download", "build", "qa", "analytics", "backtest", "flow", "report")
+UNBUILT_STAGES = {
     "analytics": 2,
     "backtest": 3,
     "flow": 4,
@@ -35,7 +33,7 @@ def test_version() -> None:
     assert __version__ in result.output
 
 
-@pytest.mark.parametrize(("command", "phase"), PIPELINE_COMMANDS.items())
+@pytest.mark.parametrize(("command", "phase"), UNBUILT_STAGES.items())
 def test_unbuilt_stages_exit_non_zero_and_name_their_phase(command: str, phase: int) -> None:
     result = runner.invoke(app, [command])
     assert result.exit_code == EXIT_NOT_IMPLEMENTED
