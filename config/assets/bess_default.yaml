@@ -13,11 +13,23 @@ terminal_soc_share: 0.50
 # A full cycle draws energy_mwh out of the cells: sum(discharge x dt / sqrt(eta)) <= cycles x E.
 max_cycles_per_day: 2.0
 degradation_eur_per_mwh_discharged: 4.0
-# Exchange and clearing fee per MWh traded, charged on each side the asset trades (buy or sell)
-# in every market. OMIE's per-MWh tariff was not found in a primary source (searched OMIE and
-# CNMC publications, 2026-12-09), so this is SPEC's placeholder value and is flagged as such.
-fee_eur_mwh_per_side: 0.10
-fee_is_placeholder: true
+# OMIE charges no fee per MWh traded. Its regulated remuneration, the costs of SDAC and SIDC
+# included, is financed by a fixed monthly payment per MW of available power from producers
+# and by a price per MWh of final programme from retailers and direct consumers. For the
+# available power, batteries count as pumped storage, whose availability coefficient is 73%.
+# Source: Orden TED/1487/2024 (2025) and Orden TED/1524/2025 (2026), eighth provision
+# (reports/qa.md, section 14). The battery is charged as a producer.
+operator_fee_availability_share: 0.73
+operator_fees:
+  - effective_from: 2025-01-01
+    eur_per_mw_month: 13.31
+    source: Orden TED/1487/2024, eighth provision (BOE-A-2024-27289)
+  - effective_from: 2026-01-01
+    eur_per_mw_month: 14.36
+    source: Orden TED/1524/2025, eighth provision (BOE-A-2025-26705)
+# Any further fee per MWh traded, on each side the asset trades in every market. OMIE charges
+# none; the sensitivities in config/backtest/ price one in (a representative's or clearing fee).
+fee_eur_mwh_per_side: 0.0
 # Smallest order the strategy sends; quantities are rounded down to this step (OMIE trades in
 # multiples of 0.1 MW).
 min_order_mw: 0.1

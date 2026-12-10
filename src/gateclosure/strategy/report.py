@@ -89,9 +89,11 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
     def values(items: Sequence[float]) -> str:
         return " / ".join(f"{v:g}" for v in items) or "none"
 
-    fee = f"{asset.fee_eur_mwh_per_side:g} EUR/MWh per side, every market"
-    if asset.fee_is_placeholder:
-        fee += " (placeholder: OMIE's tariff was not found in a primary source)"
+    fee = operator_fee_text(asset) + (
+        f"; plus {asset.fee_eur_mwh_per_side:g} EUR/MWh per side, every market"
+        if asset.fee_eur_mwh_per_side
+        else "; no fee per MWh traded"
+    )
     return [
         [
             "Asset",
@@ -189,6 +191,20 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             "backtest:sensitivities",
         ],
     ]
+
+
+def operator_fee_text(asset: AssetConfig) -> str:
+    """OMIE's fixed operator fee as configured, per year and per MW of nameplate power."""
+    if not asset.operator_fees:
+        return "no operator fee configured"
+    share = asset.operator_fee_availability_share
+    parts = [
+        f"{fee.eur_per_mw_month:g} EUR per MW of available power per month from "
+        f"{fee.effective_from} ({12 * share * fee.eur_per_mw_month:,.0f} EUR/MW/yr at "
+        f"{100 * share:g}% availability)"
+        for fee in asset.operator_fees
+    ]
+    return "OMIE operator fee " + "; ".join(parts)
 
 
 def assumptions_table(asset: AssetConfig, cfg: BacktestConfig) -> str:
@@ -730,12 +746,10 @@ def render(
         "closure. The LP keeps it near zero with a large penalty; whatever remains is settled "
         "at the proxy above, and reported per benchmark in the scorecard.",
         "- **Auction prices.** " + auction_gap_text(missing_auctions),
-        f"- **Fees.** {fmt(asset.fee_eur_mwh_per_side, 2)} EUR/MWh per side is a placeholder"
-        + (
-            ": OMIE's tariff was not found in a primary source (see the sensitivity rows)."
-            if asset.fee_is_placeholder
-            else "."
-        ),
+        "- **Fees.** OMIE charges no fee per MWh traded: "
+        + operator_fee_text(asset)
+        + " (reports/qa.md, section 14). A fee per MWh, as a representative or clearing "
+        "member might charge, is priced in the sensitivity rows.",
         f"- **Checks.** Over every benchmark and day, cash recomputed from the trade rows "
         f"differs from the running total by at most {n.v('qa.max_accounting_error_eur'):.1e} "
         f"EUR, and the physical schedule differs from the net position plus imbalance by at "

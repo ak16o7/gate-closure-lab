@@ -377,7 +377,10 @@ def test_cash_pnl_and_schedule_reconcile(
     )
     assert result.cash_eur == pytest.approx(cash, abs=1e-6)
     assert result.fees_eur == pytest.approx(fees, abs=1e-9)
-    assert result.pnl_eur == pytest.approx(cash - fees - degradation - imbalance, abs=1e-6)
+    operator_fee = asset.operator_fee_eur_per_day(day.day)
+    assert result.pnl_eur == pytest.approx(
+        cash - fees - operator_fee - degradation - imbalance, abs=1e-6
+    )
     position = np.zeros(day.n_contracts)
     for _, k, side, qty, _, _ in trades:
         position[k] += sign[side] * qty
@@ -565,3 +568,24 @@ def test_assumptions_table_keeps_three_cells_per_row() -> None:
     for line in text.splitlines():
         assert len(re.findall(r"(?<!\\)\|", line)) == 4, line
     assert r"\|price change\|" in text
+
+
+def test_operator_fee_follows_the_order_in_force() -> None:
+    asset = ASSET
+    share = asset.operator_fee_availability_share
+    for day, monthly in ((dt.date(2025, 12, 31), 13.31), (dt.date(2026, 1, 1), 14.36)):
+        fee = asset.operator_fee(day)
+        assert fee is not None
+        assert fee.eur_per_mw_month == monthly
+        expected = asset.power_mw * share * monthly * 12 / 365
+        assert asset.operator_fee_eur_per_day(day) == pytest.approx(expected)
+    with pytest.raises(LookupError, match="no operator fee"):
+        asset.operator_fee(dt.date(2024, 12, 31))
+    free = asset.model_copy(update={"operator_fees": ()})
+    assert free.operator_fee_eur_per_day(dt.date(2026, 1, 1)) == 0.0
+
+
+def test_perfect_foresight_pays_no_operator_fee() -> None:
+    asset = ASSET
+    b5 = benchmarks(asset, CFG)["B5"].asset
+    assert b5.operator_fee_eur_per_day(dt.date(2026, 1, 1)) == 0.0

@@ -36,6 +36,7 @@ SCALARS = (
     "pnl_eur",
     "cash_eur",
     "fees_eur",
+    "operator_fee_eur",
     "degradation_eur",
     "imbalance_cost_eur",
     "imbalance_mwh",

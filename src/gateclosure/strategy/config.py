@@ -14,6 +14,14 @@ class _Frozen(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
+class OperatorFee(_Frozen):
+    """OMIE's fixed monthly payment per MW of available power, from a date on."""
+
+    effective_from: dt.date
+    eur_per_mw_month: float = Field(ge=0)
+    source: str
+
+
 class AssetConfig(_Frozen):
     """A battery: power, energy, efficiency, state-of-charge window, cycles and costs."""
 
@@ -28,7 +36,8 @@ class AssetConfig(_Frozen):
     max_cycles_per_day: float = Field(gt=0)
     degradation_eur_per_mwh_discharged: float = Field(ge=0)
     fee_eur_mwh_per_side: float = Field(ge=0)
-    fee_is_placeholder: bool = False
+    operator_fee_availability_share: float = Field(default=0.0, ge=0, le=1)
+    operator_fees: tuple[OperatorFee, ...] = ()
     min_order_mw: float = Field(gt=0)
 
     @model_validator(mode="after")
@@ -39,7 +48,26 @@ class AssetConfig(_Frozen):
         for share in (self.initial_soc_share, self.terminal_soc_share):
             if not lo <= share <= hi:
                 raise ValueError("initial and terminal SoC must lie inside the SoC window")
+        dates = [fee.effective_from for fee in self.operator_fees]
+        if dates != sorted(set(dates)):
+            raise ValueError("operator_fees must have strictly increasing effective_from dates")
         return self
+
+    def operator_fee(self, day: dt.date) -> OperatorFee | None:
+        """The fee in force on `day`: the latest one that took effect on or before it."""
+        applicable = [fee for fee in self.operator_fees if fee.effective_from <= day]
+        if self.operator_fees and not applicable:
+            raise LookupError(f"no operator fee configured for {day}")
+        return applicable[-1] if applicable else None
+
+    def operator_fee_eur_per_day(self, day: dt.date) -> float:
+        """The monthly fee on the available power (power x availability), spread evenly over
+        the 365 days of the annualisation, so a year of days adds up to 12 monthly payments."""
+        fee = self.operator_fee(day)
+        if fee is None:
+            return 0.0
+        monthly = self.power_mw * self.operator_fee_availability_share * fee.eur_per_mw_month
+        return monthly * 12 / 365
 
     @property
     def one_way_efficiency(self) -> float:

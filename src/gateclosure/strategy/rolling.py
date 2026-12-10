@@ -85,6 +85,7 @@ class DayResult:
     pnl_eur: float
     cash_eur: float
     fees_eur: float
+    operator_fee_eur: float
     degradation_eur: float
     imbalance_cost_eur: float
     imbalance_mwh: float
@@ -301,6 +302,7 @@ def settle(
     degradation = asset.degradation_eur_per_mwh_discharged * discharge
     cash = float(ledger.cash.sum())
     fees = float(ledger.fees.sum())
+    operator_fee = asset.operator_fee_eur_per_day(day.day)
     # Reconciliation: cash and fees recomputed from the trade rows, and the physical schedule
     # against the net position plus imbalance, contract by contract.
     row_cash = sum(
@@ -314,6 +316,7 @@ def settle(
     return plan, {
         "cash_eur": cash,
         "fees_eur": fees,
+        "operator_fee_eur": operator_fee,
         "degradation_eur": degradation,
         "imbalance_cost_eur": imbalance_cost,
         "imbalance_mwh": float(plan.long_mwh.sum() + plan.short_mwh.sum()),
@@ -321,7 +324,7 @@ def settle(
         "cycles": float(
             plan.discharge_mw.sum() * dt_h / asset.one_way_efficiency / asset.energy_mwh
         ),
-        "pnl_eur": cash - fees - degradation - imbalance_cost,
+        "pnl_eur": cash - fees - operator_fee - degradation - imbalance_cost,
         "accounting_error_eur": abs(row_cash - cash) + abs(row_fees - fees),
         "schedule_error_mwh": schedule_error,
     }
@@ -375,6 +378,7 @@ def run_variant(
         pnl_eur=totals["pnl_eur"],
         cash_eur=totals["cash_eur"],
         fees_eur=totals["fees_eur"],
+        operator_fee_eur=totals["operator_fee_eur"],
         degradation_eur=totals["degradation_eur"],
         imbalance_cost_eur=totals["imbalance_cost_eur"],
         imbalance_mwh=totals["imbalance_mwh"],

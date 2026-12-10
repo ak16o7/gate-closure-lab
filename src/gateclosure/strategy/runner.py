@@ -39,7 +39,11 @@ HEADLINE = "B3"
 def benchmarks(asset: AssetConfig, cfg: BacktestConfig) -> dict[str, Variant]:
     cap, step = cfg.fills.participation_cap, cfg.replay.step_minutes
     free = asset.model_copy(
-        update={"fee_eur_mwh_per_side": 0.0, "degradation_eur_per_mwh_discharged": 0.0}
+        update={
+            "fee_eur_mwh_per_side": 0.0,
+            "operator_fees": (),
+            "degradation_eur_per_mwh_discharged": 0.0,
+        }
     )
 
     def cont(name: str, model: str) -> Variant:
