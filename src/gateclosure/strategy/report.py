@@ -256,6 +256,21 @@ def _bar_error(n: _Numbers, key: str) -> dict[str, object]:
     }
 
 
+def _label_above(fig: go.Figure, n: _Numbers, x: str, key: str) -> None:
+    """The bar's value above its whisker, so the label never sits on the error bar."""
+    value = n.v(key)
+    ci = n.m(key).ci
+    fig.add_annotation(
+        x=x,
+        y=max(value, ci.high) if ci else value,
+        text=f"{value / 1000:,.1f}k",
+        showarrow=False,
+        yanchor="bottom",
+        yshift=4,
+        font={"color": charts.INK},
+    )
+
+
 def waterfall(n: _Numbers) -> Figure | None:
     if not (n.has("b0.eur_per_mw_year") and n.has("b3.eur_per_mw_year")):
         return None
@@ -268,13 +283,11 @@ def waterfall(n: _Numbers) -> Figure | None:
             x=[label],
             y=[value],
             marker={"color": color, "line": {"color": charts.SURFACE, "width": 2}},
-            text=[f"{value / 1000:,.1f}k"],
-            textposition="outside",
-            textfont={"color": charts.INK},
             showlegend=False,
             hovertemplate=f"{key.split('.')[0].upper()}: %{{y:,.0f}} EUR/MW/yr<extra></extra>",
             **_bar_error(n, key),
         )
+        _label_above(fig, n, label, key)
 
     uplift = b3 - b0
     total("B0<br>day-ahead only", "b0.eur_per_mw_year", charts.NEUTRAL)
@@ -315,23 +328,21 @@ def waterfall(n: _Numbers) -> Figure | None:
                 "pattern": {"shape": "/", "fgcolor": charts.SERIES[1], "solidity": 0.4},
                 "line": {"color": charts.SERIES[1], "width": 1},
             },
-            text=[f"{b2 / 1000:,.1f}k"],
-            textposition="outside",
             showlegend=False,
             hovertemplate="B2: %{y:,.0f} EUR/MW/yr<extra></extra>",
             **_bar_error(n, "b2.eur_per_mw_year"),
         )
+        _label_above(fig, n, "B2<br>naive backtest", "b2.eur_per_mw_year")
     if n.has("b5.eur_per_mw_year"):
         fig.add_bar(
             x=["B5<br>perfect foresight"],
             y=[n.v("b5.eur_per_mw_year")],
             marker={"color": charts.SURFACE, "line": {"color": charts.INK, "width": 1.5}},
-            text=[f"{n.v('b5.eur_per_mw_year') / 1000:,.1f}k"],
-            textposition="outside",
             showlegend=False,
             hovertemplate="B5: %{y:,.0f} EUR/MW/yr<extra></extra>",
             **_bar_error(n, "b5.eur_per_mw_year"),
         )
+        _label_above(fig, n, "B5<br>perfect foresight", "b5.eur_per_mw_year")
     direction = "adds" if uplift >= 0 else "loses"
     title = (
         f"Continuous trading with taker fills {direction} {abs(uplift) / 1000:,.1f}k EUR/MW/yr "

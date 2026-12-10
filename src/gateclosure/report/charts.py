@@ -36,25 +36,31 @@ def wrap_title(text: str, width: int = TITLE_CHARS) -> list[str]:
     return textwrap.wrap(text, width=width) or [""]
 
 
-def styled(fig: go.Figure, title: str, subtitle: str, *, legend: bool = True) -> go.Figure:
+def title_block(title: str, subtitle: str) -> tuple[dict[str, object], int]:
+    """The wrapped title with its subtitle, and the top margin it needs."""
     lines = wrap_title(title)
-    top = 98 + 26 * (len(lines) - 1)
+    block: dict[str, object] = {
+        "text": "<br>".join(lines),
+        "x": 0.01,
+        "xanchor": "left",
+        "xref": "container",
+        "y": 1.0,
+        "yanchor": "top",
+        "yref": "container",
+        "pad": {"t": 18},
+        "font": {"size": 19, "color": INK},
+        "subtitle": {"text": subtitle, "font": {"size": 13, "color": INK_2}},
+    }
+    return block, 98 + 26 * (len(lines) - 1)
+
+
+def styled(fig: go.Figure, title: str, subtitle: str, *, legend: bool = True) -> go.Figure:
+    block, top = title_block(title, subtitle)
     fig.update_layout(
         paper_bgcolor=SURFACE,
         plot_bgcolor=SURFACE,
         font={"family": FONT, "size": 13, "color": INK},
-        title={
-            "text": "<br>".join(lines),
-            "x": 0.01,
-            "xanchor": "left",
-            "xref": "container",
-            "y": 1.0,
-            "yanchor": "top",
-            "yref": "container",
-            "pad": {"t": 18},
-            "font": {"size": 19, "color": INK},
-            "subtitle": {"text": subtitle, "font": {"size": 13, "color": INK_2}},
-        },
+        title=block,
         margin={"l": 72, "r": 28, "t": top, "b": 104 if legend else 64},
         showlegend=legend,
         legend={
@@ -104,10 +110,8 @@ def save_html(fig: go.Figure, path: Path, *, title: str, subtitle: str, div_id: 
     """An interactive page of `fig` with its title. Plotly comes from its CDN, and the fixed
     div id keeps reruns byte-identical, so the page diffs cleanly. Needs no browser to write."""
     page = go.Figure(fig)
-    page.update_layout(
-        title={"text": f"{title}<br><sup>{subtitle}</sup>", "x": 0.01, "xanchor": "left"},
-        margin={"t": 96},
-    )
+    block, top = title_block(title, subtitle)
+    page.update_layout(title=block, margin={"t": top})
     path.parent.mkdir(parents=True, exist_ok=True)
     html = page.to_html(include_plotlyjs="cdn", full_html=True, div_id=div_id)
     # One trailing newline, as the end-of-file hook expects of committed reports.
