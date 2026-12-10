@@ -48,9 +48,11 @@ COLUMNS: dict[str, pl.DataType] = {
     "VolumeUnit": pl.String(),
     "OrderId": pl.Int64(),
 }
-# The specification names the flags but not their codes; these are assumed and checked.
+# SelfTrade has three states in EPEX's specification (yes, no, not determinable) but no
+# published codes: these are read as yes/no, anything else as not determinable.
 YES = ("Y", "YES", "TRUE", "1")
 NO = ("N", "NO", "FALSE", "0")
+BLOCK_FLAGS = ("Y", "N")
 
 
 class EpexFileError(ValueError):
@@ -108,6 +110,9 @@ class EpexTradesAdapter:
             "VolumeUnit": set(legs.get_column("VolumeUnit").unique().to_list()) - {"MWH"},
             "DeliveryArea": set(legs.get_column("DeliveryArea").unique().to_list())
             - set(self._spec.control_areas),
+            # Y or N, as EPEX specifies the column in its historical orders file.
+            "UserDefinedBlock": set(legs.get_column("UserDefinedBlock").unique().to_list())
+            - set(BLOCK_FLAGS),
         }
         found = {k: sorted(map(str, v)) for k, v in bad.items() if v}
         if found:
@@ -172,7 +177,7 @@ class EpexTradesAdapter:
                 pl.col("buy_DeliveryArea").alias("buy_area"),
                 pl.col("sell_DeliveryArea").alias("sell_area"),
                 _flag("SelfTrade").alias("is_self_trade"),
-                _flag("UserDefinedBlock").fill_null(False).alias("_block"),
+                (pl.col("UserDefinedBlock") == "Y").alias("_block"),
             )
             .with_columns(
                 local_date_expr("delivery_start_utc", tz).alias("delivery_date"),

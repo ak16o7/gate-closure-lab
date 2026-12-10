@@ -152,6 +152,7 @@ def _variant(tmp_path: Path, old: str, new: str) -> Path:
         (",EUR,10,MWH,5001", ",GBP,10,MWH,5001", "Currency"),
         (",EUR,10,MWH,5001", ",EUR,10,MW,5001", "VolumeUnit"),
         ("DE3,CONT", "DE9,CONT", "DeliveryArea"),
+        ("DE1,CONT,N,N,85.5", "DE1,CONT,X,N,85.5", "UserDefinedBlock"),
         ("85.5,EUR,10,MWH,5002", "85.0,EUR,10,MWH,5002", "disagree on price"),
         ("1002,,SELL", "1002,,BUY", "same side twice"),
         (
