@@ -31,7 +31,7 @@ Term structure of volume and price variability against minutes to gate closure; 
 - **Asset:** 10 MW / 20 MWh, round-trip efficiency 88%; each day starts and ends at 50% state of charge, so days are independent.
 - **Replay:** a decision clock every 15 minutes from the contracts' opening to the last gate closure. A decision at t sees only trades before t; a truncation-invariance test (deleting every trade after t changes nothing before t) enforces it.
 - **Mark:** VWAP of the last 15 minutes, else the last trade; contracts whose last trade is older than 60 minutes are not traded.
-- **Costs:** half-spread from the Roll estimator over 60 minutes, with a fallback by minutes-to-gate-closure bucket from earlier days; impact κσ√(q/V); fee per side.
+- **Costs:** half-spread from the Roll estimator over 60 minutes, with a fallback by minutes-to-gate-closure bucket from earlier days; impact κσ√(q/V); OMIE's fixed operator fee per MW of available power (it charges no fee per MWh; QA report, section 14).
 - **Fill models:** M0 naive (all at the window VWAP, no size limit); M1 taker (mark ± half-spread + impact, at most 10% of window volume); M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it); M3 hybrid (M2 until 30 minutes before gate closure, then M1).
 - **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts (rolling intrinsic) and sends orders only if the plan beats holding by more than 2 € after estimated costs.
 - **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and M2/M3; B5 perfect foresight at ID3_gct with no costs.

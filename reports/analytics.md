@@ -1,6 +1,6 @@
 # Microstructure analytics (Phase 2)
 
-Produced by `gateclosure analytics` on 2026-12-09. Every number below is read from `reports/results.json`; chart data are in `reports/analytics/*.csv`.
+Produced by `gateclosure analytics` on 2026-12-10. Every number below is read from `reports/results.json`; chart data are in `reports/analytics/*.csv`.
 
 - **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days); days left out by config: none.
 - **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics use trades with an ES leg, as OMIE's published ES prices do; volume and flow statistics use every trade once.
@@ -153,7 +153,7 @@ Produced by `gateclosure analytics` on 2026-12-09. Every number below is read fr
 | IDA3: cross-border share after the halt | 55.8% | 52.3% to 59.3% | 537 delivery days | 2025-03-19 to 2026-09-10 |
 
 - Timing (NEMO Committee, Information Package About Intraday Auction - IDA, p. 4): SIDC halts cross-border allocation in continuous trading from 20 minutes before each IDA gate closure for 40 minutes; final results are published, and cross-border continuous trading reopens, 20 minutes after gate closure. OMIE's files show no trade at all in those last 20 minutes (the halt in config/markets/es.yaml).
-- The cross-border share falling to exactly zero while SIDC has suspended cross-border allocation is consistent with reading a blank side as a foreign counterparty. It supports that hypothesis but does not validate it against cross-border flow data.
+- The cross-border share falls to exactly zero while SIDC has suspended cross-border allocation, as it must if a blank side is a counterparty outside MIBEL (reports/qa.md, section 17, checks that reading against OMIE's published volumes).
 - Covered contracts: those with a clearing price for the auction; a cancelled auction publishes none and is left out. The placebo moves both windows 60 min earlier.
 
 ### 6. After the halt the continuous price moves to the auction price: slope 0.80 (IDA2) and 0.89 (IDA3)
@@ -186,15 +186,15 @@ Produced by `gateclosure analytics` on 2026-12-09. Every number below is read fr
 - Jump = VWAP in the 10 min after the halt minus VWAP in the 10 min before it, per covered contract that traded in both windows. Few contracts trade right before the halt, so N is small (see the notes in results.json).
 - The slope is descriptive (all data); the forecast is scored out of sample, walk-forward by month.
 
-## E. Coupling: cross-border share and direction (hypothesis)
+## E. Coupling: cross-border share and direction
 
 ### 7. 35% of contracts trade almost only inside Iberia and 44% mostly abroad; the cross-border flow reverses over the day
 
 ![35% of contracts trade almost only inside Iberia and 44% mostly abroad; the cross-border flow reverses over the day](figures/coupling.png)
 
-*2025-03-19 to 2026-09-10 · N = 539 delivery days · blank side read as a foreign counterparty, not validated against ENTSO-E*
+*2025-03-19 to 2026-09-10 · N = 539 delivery days · blank side = counterparty outside MIBEL (reports/qa.md, section 17)*
 
-**Trading implication.** Continuous cross-border flow is a net export in night hours (00-06 h, 12 MWh per hour); a net import in midday hours (11-16 h, 51 MWh per hour); a net export in evening hours (20-23 h, 108 MWh per hour). This fits leftover cross-border capacity running against the day-ahead flow, so a desk should expect foreign liquidity only in the direction the day-ahead left open; it stays a hypothesis until checked against ENTSO-E flows.
+**Trading implication.** Continuous cross-border flow is a net export in night hours (00-06 h, 12 MWh per hour); a net import in midday hours (11-16 h, 51 MWh per hour); a net export in evening hours (20-23 h, 108 MWh per hour). This fits leftover cross-border capacity running against the day-ahead flow, so a desk should expect foreign liquidity only in the direction the day-ahead left open. Flows are not checked against ENTSO-E data.
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
@@ -211,7 +211,7 @@ Produced by `gateclosure analytics` on 2026-12-09. Every number below is read fr
 | Coupled: median abs(ID3_gct - DA), EUR/MWh | 8.60 | 8.00 to 9.21 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Coupled: std of 5-min VWAP change in the last 3 h, EUR/MWh | 9.86 | 6.17 to 14.49 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
-- A trade with one blank side is read as cross-border: OMIE does not name the foreign counterparty. Direction is seen from Iberia: a blank buyer is an export, a blank seller an import. Without an ENTSO-E token this stays a hypothesis (section D gives indirect support).
+- A trade with one blank side is cross-border: OMIE does not name a counterparty outside MIBEL. Direction is seen from Iberia: a blank buyer is an export, a blank seller an import. The reading reproduces OMIE's published export, import and internal volumes (reports/qa.md, section 17).
 - The regime of a contract uses its whole session, so it describes the market after the fact and is not a trading signal. Price behaviour by regime is in the table below.
 
 ## F. Concentration of agent volume

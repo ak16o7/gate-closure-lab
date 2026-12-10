@@ -49,7 +49,7 @@ What differs from OMIE, and how the adapter handles it:
 - **UTC timestamps.** No fold disambiguation is needed, so the spec needs no contract opening time; none was found in a primary source.
 - **No agent or unit codes.** EPEX publishes neither, so the participant-flow phase cannot run on German data; markouts by archetype stay Iberian.
 - **A partial view.** With several NEMOs, an EPEX file covers EPEX members' trades only, not the whole zone's continuous market.
-- **Flag codes.** The specification names `SelfTrade` and `UserDefinedBlock` but not their codes; Y/N are assumed, anything else is treated as unknown.
+- **Flag codes.** `UserDefinedBlock` is Y or N, as EPEX specifies for the same column of its historical orders file; any other value is rejected. `SelfTrade` has three states (yes, no, not determinable) but no published codes: Y/N are read as yes/no, anything else as unknown.
 
 ## The quarter-hour ledger (`src/gateclosure/replay/ledger.py`)
 

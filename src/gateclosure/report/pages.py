@@ -126,6 +126,12 @@ class _R:
         return f"{value}{unit} (95% CI {ci}; {self.n(key)}, {self.window(key)})"
 
 
+def _count(m: Metric) -> str:
+    """'1 month', '3 months': N with its unit, singular for one."""
+    unit = m.n_counts[:-1] if m.n == 1 and m.n_counts.endswith("s") else m.n_counts
+    return f"{m.n:,} {unit}"
+
+
 def _signed(v: float) -> str:
     return "0.00" if abs(v) < 0.005 else f"{v:+.2f}"
 
@@ -243,7 +249,7 @@ def _hero(ctx: PageContext, hero: Hero) -> list[str]:
     elif page in ctx.figures:
         picture = (
             f"*Interactive chart: [reports/figures/{page}](reports/figures/{page}). No static "
-            "image yet: `make report IMAGES=1` renders it where a Chromium browser works.*"
+            "image yet: `make report IMAGES=1` renders it (needs a Chromium-based browser).*"
         )
     else:
         picture = f"*No chart in this run; see [{report}]({report}).*"
@@ -332,8 +338,10 @@ def readme(ctx: PageContext) -> str:
         "individual prints, which scatter around ID3_gct, so B5 is a reference rather than an "
         "upper bound: "
         + (
-            "the capture ratio's interval includes or exceeds 100%."
-            if r.above(capture, 1.0) is not False
+            "B3 earns more than B5 (the capture ratio's interval lies above 100%)."
+            if r.above(capture, 1.0)
+            else "the capture ratio's interval includes 100%."
+            if r.above(capture, 1.0) is None
             else "here B3 stays below it."
         )
     )
@@ -427,12 +435,15 @@ def readme(ctx: PageContext) -> str:
             ],
         ),
         "",
-        f"Optional inputs: {tokens} (day-ahead prices for DE-LU, Spanish forecast revisions) "
-        "extend the analysis when set in the environment; they are never committed. "
+        f"Optional inputs: {tokens} (day-ahead prices for DE-LU; Spanish imbalance prices "
+        "and forecast revisions) extend the analysis when set in the environment; they are "
+        "never committed. "
         "See [docs/limitations.md](docs/limitations.md) for what runs without them.",
         "",
         "Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU make "
-        "(on Windows: `winget install ezwinports.make`).",
+        "(on Windows: `winget install ezwinports.make`). Static charts need a Chromium-based "
+        "browser: Chrome is found by default; for another, set `BROWSER_PATH` to its "
+        "executable.",
         "",
         "## Ground rules",
         "",
@@ -539,8 +550,8 @@ def desk_memo(ctx: PageContext) -> str:
         "Keep a battery's day-ahead schedule open to the continuous market; the value is in "
         "re-optimising, not in forecasting the price.",
         f"B3 - B0 = {r.text(up, 'keur', '€/MW/yr')}.",
-        "The exchange fee is a placeholder (no primary source found) and residual imbalance "
-        "is settled at a proxy, not at ESIOS imbalance prices; see the backtest sensitivities.",
+        "Residual imbalance is settled at a proxy, not at ESIOS imbalance prices, and any "
+        "fee per MWh (OMIE charges none) is a sensitivity, not part of the headline.",
     )
 
     late = ctx.analytics.term_structure.late_window_minutes
@@ -594,8 +605,8 @@ def desk_memo(ctx: PageContext) -> str:
         "Quote tighter to solar flow and wider, or skewed, to cross-border flow near gate closure.",
         f"{labels[FOREIGN]}: {r.text(fk, 'signed', '€/MWh')}. {labels[solar]} selling: "
         f"{r.text(sk, 'signed', '€/MWh')}.",
-        "Foreign means a blank side in OMIE's file, a hypothesis; markouts are gross of costs "
-        "and defined only where the contract trades near t + h.",
+        "Markouts are gross of costs and defined only where the contract trades near t + h; "
+        "they say who gained, not why.",
     )
     return "\n".join(lines).rstrip() + "\n"
 
@@ -670,7 +681,8 @@ def methodology(ctx: PageContext) -> str:
         "minutes are not traded.",
         f"- **Costs:** half-spread from the Roll estimator over {bt.costs.roll_window_minutes} "
         "minutes, with a fallback by minutes-to-gate-closure bucket from earlier days; impact "
-        "κσ√(q/V); fee per side.",
+        "κσ√(q/V); OMIE's fixed operator fee per MW of available power (it charges no fee per "
+        "MWh; QA report, section 14).",
         "- **Fill models:** M0 naive (all at the window VWAP, no size limit); M1 taker (mark ± "
         f"half-spread + impact, at most {100 * bt.fills.participation_cap:g}% of window "
         "volume); M2 passive (a limit at mark ∓ half-spread fills only against trades printing "
@@ -737,17 +749,22 @@ def limitations(ctx: PageContext) -> str:
         f"over {r.m('qa.cantidad_unit_pooled_ratio').n:,} "
         f"{r.m('qa.cantidad_unit_pooled_ratio').n_counts}. Single quarter-hours differ by a few "
         "tenths of a MW for undocumented reasons.",
-        "4. **The cross-border interpretation.** A trade side with agent, unit and zone all "
-        "blank is read as a foreign counterparty via SIDC. It is consistent with the data but "
-        "not validated (ENTSO-E flows need a token). It touches "
-        f"{r.fmt('market.cross_border_share_volume', 'share')[0]} of volume, so every "
-        "cross-border figure is labelled a hypothesis.",
+        "4. **The cross-border interpretation.** OMIE's file names no counterparty outside "
+        "MIBEL: such a side has agent, unit and zone all blank. Rebuilt that way, the store "
+        "matches OMIE's published export, import and internal volumes to within "
+        f"{r.fmt('qa.cross_border_published_max_abs_diff_gwh', 'eur')[0]} GWh "
+        f"({_count(r.m('qa.cross_border_published_max_abs_diff_gwh'))} checked; QA report, "
+        "section 17). Which foreign zone the counterparty is in stays unknown, and flows are not "
+        "checked against ENTSO-E data. Cross-border trades carry "
+        f"{r.fmt('market.cross_border_share_volume', 'share')[0]} of volume.",
         "5. **Publication lag.** OMIE publishes trade files with a lag (SPEC, section 0); the "
         f"newest complete delivery day in this run is {end}. Nothing here is live.",
         "6. **Fill-model and cost assumptions.** Participation cap, impact coefficient, "
         "hysteresis and the hybrid switch are parameters, not estimates (`config/backtest/`). "
-        "OMIE's exchange fee was not found in a primary source; the fee is a placeholder. "
-        "Imbalance is settled at a proxy, not at ESIOS prices.",
+        "OMIE's fee is the regulated one, fixed per MW (QA report, section 14); a "
+        "representative's or clearing fee per MWh is only a sensitivity, and the system "
+        "operator's charges are left out. Imbalance is settled at a proxy, not at ESIOS "
+        "prices, which need a token.",
         "7. **B5 is not a bound.** Perfect foresight at ID3_gct ignores that trades print "
         "around ID3_gct; B3 captures "
         f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of it (95% CI "
@@ -766,8 +783,9 @@ def limitations(ctx: PageContext) -> str:
         "12. **Germany is not tested on real data.** The EPEX adapter runs on a synthetic "
         "fixture; EPEX trade files are sold by subscription "
         "([porting_to_germany.md](porting_to_germany.md)).",
-        "13. **Static charts.** Static PNG export needs a working Chromium browser; charts "
-        "without one are published as interactive HTML.",
+        "13. **Static charts need a browser.** PNG export runs a Chromium-based browser "
+        "(Chrome, or the one `BROWSER_PATH` names); without one, the HTML pages still carry "
+        "every chart.",
     ]
     return "\n".join(lines).rstrip() + "\n"
 
@@ -894,8 +912,10 @@ def porting(ctx: PageContext) -> str:
         "cannot run on German data; markouts by archetype stay Iberian.",
         "- **A partial view.** With several NEMOs, an EPEX file covers EPEX members' trades "
         "only, not the whole zone's continuous market.",
-        "- **Flag codes.** The specification names `SelfTrade` and `UserDefinedBlock` but not "
-        "their codes; Y/N are assumed, anything else is treated as unknown.",
+        "- **Flag codes.** `UserDefinedBlock` is Y or N, as EPEX specifies for the same "
+        "column of its historical orders file; any other value is rejected. `SelfTrade` has "
+        "three states (yes, no, not determinable) but no published codes: Y/N are read as "
+        "yes/no, anything else as unknown.",
         "",
         "## The quarter-hour ledger (`src/gateclosure/replay/ledger.py`)",
         "",
