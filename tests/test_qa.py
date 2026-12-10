@@ -11,6 +11,7 @@ from typer.testing import CliRunner
 
 from gateclosure.cli import app
 from gateclosure.qa import checks
+from gateclosure.qa.published import PublishedZoneVolume, zone_volumes
 from gateclosure.qa.report import QaResult, run_qa
 from gateclosure.spec import load_venue_specs
 from gateclosure.stats.bootstrap import BootstrapConfig
@@ -140,3 +141,33 @@ def test_qa_command_writes_report_csv_and_results(store: Path, tmp_path: Path) -
     metrics = json.loads((reports / "results.json").read_text(encoding="utf-8"))["metrics"]
     assert "market.volume_per_day" in metrics
     assert "market.stale" not in metrics
+
+
+def _published(month: dt.date) -> PublishedZoneVolume:
+    return PublishedZoneVolume(
+        month=month,
+        export_gwh=1.0,
+        import_gwh=0.5,
+        internal_gwh=2.0,
+        source="synthetic",
+        url="https://example.invalid",
+    )
+
+
+def test_zone_volumes_rebuild_export_import_and_internal() -> None:
+    month = dt.date(2025, 11, 1)
+    days = [month + dt.timedelta(days=i) for i in range(30)]
+    trades = pl.LazyFrame(
+        {
+            "delivery_date": [days[0], days[5], days[29], days[29], dt.date(2025, 12, 1)],
+            "energy_mwh": [1000.0, 500.0, 1500.0, 500.0, 9999.0],
+            "is_cross_border": [True, True, False, None, True],
+            "xb_direction": ["export", "import", None, None, "export"],
+        }
+    )
+    got = zone_volumes(trades, [_published(month)], days)
+    store = dict(zip(got.get_column("zone"), got.get_column("store_gwh"), strict=True))
+    assert store == {"export": 1.0, "import": 0.5, "internal": 2.0}
+    assert got.get_column("diff_gwh").abs().max() == pytest.approx(0.0)
+    # A month the store does not cover completely is not compared.
+    assert zone_volumes(trades, [_published(month)], days[:-1]).height == 0

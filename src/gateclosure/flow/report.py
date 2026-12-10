@@ -357,8 +357,9 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
                 "volume in the last hour before gate closure. Markouts sum to zero across "
                 "the two legs of a trade, so Iberian participants as a whole pay this. "
                 "*Implication:* a local desk quoting into cross-border flow near gate "
-                "closure should widen or skew its quotes. *Caveat:* foreign means a blank "
-                "side in OMIE's file, a hypothesis (reports/qa.md, section 12)."
+                "closure should widen or skew its quotes. *Caveat:* markouts are gross of "
+                "costs; foreign means a blank side in OMIE's file, a counterparty outside "
+                "MIBEL (reports/qa.md, section 17)."
             )
         else:
             out.append(
@@ -366,7 +367,7 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
                 f"markout is {n.eur(fkey)}, while they take {late} of last-hour volume. "
                 "*Implication:* cross-border liquidity near gate closure is not toxic to "
                 "quote against. *Caveat:* foreign means a blank side in OMIE's file, a "
-                "hypothesis."
+                "counterparty outside MIBEL (reports/qa.md, section 17)."
             )
 
     nkey = f"{solar}.net_mwh_per_day_solar_hours"

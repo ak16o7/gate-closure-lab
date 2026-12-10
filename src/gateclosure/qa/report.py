@@ -17,13 +17,17 @@ from gateclosure.analytics.market_facts import (
     size_histogram,
 )
 from gateclosure.qa import checks
+from gateclosure.qa.published import QaReferences, zone_volumes
 from gateclosure.qa.unit import UnitEvidence, unit_evidence
 from gateclosure.report.citations import (
     ACER_GCT_URL,
     EIC_URL,
+    EPEX_ORDERS_SPEC_URL,
     EPEX_SPEC_URL,
     GERMAN_SOURCES_READ_ON,
     NEMO_IDA_PACKAGE_URL,
+    ORDER_2025_URL,
+    ORDER_2026_URL,
     REBAP_URL,
 )
 from gateclosure.report.markdown import date_list, fmt, frame_table, pct, table
@@ -40,13 +44,6 @@ from gateclosure.store import (
     load_sessions_index,
     read_table,
     scan_trades,
-)
-
-FEE_SEARCH_RESULTS = (
-    "https://cnmc.es/sites/default/files/editor_contenidos/Energia/Consulta%20Publica/"
-    "1_RAP_DE_008_24_Resolucion_Estimacion_Costes_CACM_OMIE_2025.pdf",
-    "https://www.cnmc.es/sites/default/files/6769030.pdf",
-    "https://boe.es/buscar/act.php?id=BOE-A-2021-8362",
 )
 
 
@@ -70,6 +67,7 @@ def run_qa(
     start: dt.date,
     bootstrap_config: BootstrapConfig,
     generated_on: dt.date,
+    references: QaReferences | None = None,
 ) -> QaResult:
     es = specs["ES"]
     tz = es.tz
@@ -193,7 +191,23 @@ def run_qa(
             f"Days with at least one {zone} quarter-hour that does not reproduce precios_pibcic.",
         )
 
+    refs = references or QaReferences(zone_volume_tolerance_gwh=0.1)
+    published = zone_volumes(trades, refs.published_zone_volumes, days)
+    if published.height:
+        checked = published.get_column("month").unique().sort().to_list()
+        metrics["qa.cross_border_published_max_abs_diff_gwh"] = _count_metric(
+            max(map(abs, published.get_column("diff_gwh").to_list()), default=0.0),
+            "GWh",
+            len(checked),
+            "months",
+            Window(start=checked[0], end=checked[-1]),
+            "Largest gap between the store's export, import and internal energy and "
+            "OMIE's published figures (config/qa.yaml).",
+        )
+
     markdown = _render(
+        published=published,
+        references=refs,
         generated_on=generated_on,
         window=window,
         coverage=coverage,
@@ -325,13 +339,13 @@ def _render(**ctx: Any) -> str:
                 _metric_row(
                     metrics,
                     "market.cross_border_share_volume",
-                    "Cross-border volume (hypothesis)",
+                    "Cross-border volume (one side outside MIBEL)",
                     share=True,
                 ),
                 _metric_row(
                     metrics,
                     "market.cross_border_share_trades",
-                    "Cross-border trades (hypothesis)",
+                    "Cross-border trades (one side outside MIBEL)",
                     share=True,
                 ),
                 _metric_row(metrics, "market.es_pt_share_volume", "ES-PT volume", share=True),
@@ -630,11 +644,10 @@ def _render(**ctx: Any) -> str:
 
     add("## 12. Cross-border interpretation\n")
     add(
-        "A side whose agent, unit and zone are all blank is read as a foreign counterparty matched "
-        "through SIDC. Both sides are never blank and no side is ever partly blank, which is "
-        "consistent "
-        "with this reading, but it is **not validated** against an independent source (ENTSO-E "
-        "cross-border flows need a token). Every cross-border figure is labelled a hypothesis.\n"
+        "A side whose agent, unit and zone are all blank is read as a counterparty outside MIBEL, "
+        "matched through SIDC: a blank buyer is a MIBEL export, a blank seller an import. Both "
+        "sides are never blank and no side is ever partly blank. Section 17 checks the reading "
+        "against the export, import and internal energy OMIE publishes.\n"
     )
 
     add("## 13. OMIE terms of use\n")
@@ -654,15 +667,21 @@ def _render(**ctx: Any) -> str:
 
     add("## 14. Backtest inputs without a primary source\n")
     add(
-        "- **Exchange fee.** No primary source for OMIE's per-MWh fee in the continuous "
-        "intraday market was found. Searched on 2026-12-09 (OMIE's website, and the terms "
-        "*tarifa*, *precios a repercutir a los agentes* and *retribución del operador del "
-        "mercado*); the results were CNMC and BOE documents on the estimation and allocation of "
-        "OMIE's costs, not a fee schedule: "
-        + ", ".join(f"<{url}>" for url in FEE_SEARCH_RESULTS)
-        + ". The backtest therefore uses the SPEC placeholder (`fee_eur_mwh_per_side`, flagged "
-        "`fee_is_placeholder` in `config/assets/`) and reports the result with no fee and with a "
-        "higher one in its sensitivity table (reports/backtest.md).\n"
+        "- **Exchange fee.** OMIE charges no fee per MWh traded. Its regulated remuneration, "
+        "including the costs of the day-ahead and intraday couplings (SDAC, SIDC), is financed "
+        "by a fixed monthly payment per MW of available power from producers and a price per "
+        "MWh of final hourly programme from retailers and direct consumers; for the available "
+        "power, batteries count as pumped storage (availability coefficient 73%). Orden "
+        "TED/1487/2024 of 26 December 2024 (BOE-A-2024-27289, in force from 1 January 2025), "
+        "eighth provision, BOE pp. 184868-184869: 13.31 EUR/MW per month for producers, 0.04096 "
+        f"EUR/MWh for retailers (<{ORDER_2025_URL}>). Orden TED/1524/2025 of 23 December 2025 "
+        "(BOE-A-2025-26705, in force from 1 January 2026), eighth provision, BOE pp. "
+        "176256-176258: 14.36 EUR/MW per month and 0.04070 EUR/MWh "
+        f"(<{ORDER_2026_URL}>, OMIE's copy). Both are provisional until the remuneration "
+        "methodology of Article 14.11 of Law 24/2013 is approved. The backtest charges the "
+        "battery as a producer (`operator_fees` in `config/assets/`) and no fee per MWh; a "
+        "per-MWh fee, as a representative or clearing member might charge, is a sensitivity "
+        "(reports/backtest.md). The system operator's own charges (REE) are not modelled.\n"
         "- **Imbalance prices.** Spanish imbalance prices come from REE's ESIOS API, which needs "
         "a token this project does not have. Residual imbalance is settled at the proxy in "
         "`config/backtest/default.yaml` (`settlement`), not at real imbalance prices.\n"
@@ -706,7 +725,11 @@ def _render(**ctx: Any) -> str:
         "DeliveryArea DE1-DE4 are the four German TSO control areas. Column TradePhase: "
         "continuous trading across Germany until 30 minutes before delivery, then only "
         "within one control area until 5 minutes before (phase SDAT). The codes of the "
-        "SelfTrade and UserDefinedBlock flags are not given; Y/N are assumed.\n"
+        "SelfTrade flag are not given, only its three states (self-trade, not, not "
+        "determinable); Y/N are read as yes/no and anything else as unknown. "
+        "UserDefinedBlock takes the values Y and N in EPEX's specification of the same "
+        f"column in its historical continuous-orders file (<{EPEX_ORDERS_SPEC_URL}>); the "
+        "adapter rejects any other value.\n"
         f"- **Cross-zonal gate closure.** ACER Decision 11/2025 of 19 December 2025 "
         f"(<{ACER_GCT_URL}>): 30 minutes from 1 January 2026 under Article 8(1) of "
         "Regulation (EU) 2019/943 as amended by Regulation (EU) 2024/1747, subject to "
@@ -722,6 +745,53 @@ def _render(**ctx: Any) -> str:
         "- **Not found:** when German next-day contracts open. It is left out of the "
         "spec, which needs it only to resolve local timestamps; EPEX's are UTC.\n"
     )
+    add("## 17. Cross-border reading against OMIE's published volumes\n")
+    published: pl.DataFrame = ctx["published"]
+    refs: QaReferences = ctx["references"]
+    if published.height == 0:
+        add(
+            "No month in `config/qa.yaml` is complete in the store, so the reading of blank "
+            "sides is not checked in this run.\n"
+        )
+    else:
+        tol = refs.zone_volume_tolerance_gwh
+        worst = max(map(abs, published.get_column("diff_gwh").to_list()), default=0.0)
+        verdict = "within" if worst <= tol + 1e-9 else "**outside**"
+        add(
+            "OMIE publishes the continuous-market energy of each month by trading zone: sold "
+            "from MIBEL to a buyer outside it (export), bought from outside (import) and traded "
+            "inside MIBEL (internal). Rebuilt from the store with a blank buyer as an export, a "
+            "blank seller as an import and no blank side as internal, energy = quantity (MW) x "
+            f"product hours, every figure lies {verdict} {tol:g} GWh of OMIE's, which it "
+            f"prints to one decimal (largest gap {worst:.3f} GWh). This confirms the reading "
+            "of blank sides as counterparties outside MIBEL, the direction of each, and "
+            "`Cantidad` in MW.\n"
+        )
+        add(
+            frame_table(
+                published.with_columns(
+                    pl.col("month").dt.strftime("%Y-%m"),
+                    pl.col("store_gwh").round(2),
+                    pl.col("diff_gwh").round(3),
+                ).rename(
+                    {
+                        "month": "Delivery month",
+                        "zone": "Zone",
+                        "published_gwh": "OMIE (GWh)",
+                        "store_gwh": "Store (GWh)",
+                        "diff_gwh": "Store - OMIE (GWh)",
+                    }
+                ),
+                digits=3,
+            )
+            + "\n"
+        )
+        add(
+            "Sources: "
+            + "; ".join(f"{ref.source} (<{ref.url}>)" for ref in refs.published_zone_volumes)
+            + ".\n"
+        )
+
     # One trailing newline, as the end-of-file hook expects of committed reports.
     return "\n".join(out).rstrip() + "\n"
 

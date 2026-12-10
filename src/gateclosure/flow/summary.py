@@ -159,7 +159,7 @@ def _archetype_metrics(
         f"{a}.cross_border_share",
         ratio_of_sums(b.sum(cube.filter(pl.col("xb")), "energy_mwh"), energy),
         "share",
-        f"{label}: share of volume traded with a foreign counterparty (hypothesis).",
+        f"{label}: share of volume traded with a counterparty outside MIBEL.",
     )
     net = cube.with_columns((pl.col("energy_mwh") * pl.col("side")).alias("net_mwh"))
     b.put(

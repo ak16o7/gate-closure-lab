@@ -32,6 +32,7 @@ from gateclosure.ingest.omie_download import (
     download_window,
 )
 from gateclosure.ingest.sources import load_source
+from gateclosure.qa.published import load_qa_references
 from gateclosure.qa.report import run_qa
 from gateclosure.report import pages
 from gateclosure.report.replay import write_replay
@@ -157,6 +158,7 @@ def qa(
         start=data_cfg.store_start,
         bootstrap_config=load_bootstrap_config(config_dir),
         generated_on=today,
+        references=load_qa_references(config_dir),
     )
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "qa.md").write_bytes(result.markdown.encode("utf-8"))

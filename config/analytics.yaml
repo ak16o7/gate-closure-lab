@@ -43,7 +43,7 @@ auctions:
   convergence_bins: 10           # quantile bins of the auction gap for the convergence chart
 
 coupling:
-  # Per-contract share of volume with a foreign counterparty (one blank side; a hypothesis).
+  # Per-contract share of volume with a counterparty outside MIBEL (one blank side).
   # The distribution is bimodal (reports/analytics.md): a mass at zero and a broad mode
   # above one half.
   isolated_below: 0.05

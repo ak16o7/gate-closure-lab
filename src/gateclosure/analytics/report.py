@@ -517,10 +517,10 @@ def build_charts(
                 "cross-border continuous trading reopens, 20 minutes after gate closure. OMIE's "
                 "files show no trade at all in those last 20 minutes (the halt in "
                 f"config/markets/{spec.zone.lower()}.yaml).",
-                "The cross-border share falling to exactly zero while SIDC has suspended "
-                "cross-border allocation is consistent with reading a blank side as a foreign "
-                "counterparty. It supports that hypothesis but does not validate it against "
-                "cross-border flow data.",
+                "The cross-border share falls to exactly zero while SIDC has suspended "
+                "cross-border allocation, as it must if a blank side is a counterparty outside "
+                "MIBEL (reports/qa.md, section 17, checks that reading against OMIE's "
+                "published volumes).",
                 "Covered contracts: those with a clearing price for the auction; a cancelled "
                 "auction publishes none and is left out. The placebo moves both windows "
                 f"{cfg.auctions.placebo_offset_minutes} min earlier.",
@@ -633,7 +633,7 @@ def build_charts(
     out.append(
         Chart(
             name="coupling",
-            section="E. Coupling: cross-border share and direction (hypothesis)",
+            section="E. Coupling: cross-border share and direction",
             title=(
                 f"{n.pct(iso, 0)} of contracts trade almost only inside Iberia and "
                 f"{n.pct('analytics.coupling.share_contracts_coupled', 0)} mostly abroad; "
@@ -644,14 +644,14 @@ def build_charts(
                 )
             ),
             subtitle=_subtitle(
-                n, iso, "blank side read as a foreign counterparty, not validated against ENTSO-E"
+                n, iso, "blank side = counterparty outside MIBEL (reports/qa.md, section 17)"
             ),
             implication=(
                 "Continuous cross-border flow is "
                 + "; ".join(direction(b) for b in blocks)
                 + ". This fits leftover cross-border capacity running against the day-ahead "
                 "flow, so a desk should expect foreign liquidity only in the direction the "
-                "day-ahead left open; it stays a hypothesis until checked against ENTSO-E flows."
+                "day-ahead left open. Flows are not checked against ENTSO-E data."
             ),
             build=lambda t, s: charts.coupling(
                 tables["coupling_histogram"],
@@ -701,10 +701,10 @@ def build_charts(
                 )
             ],
             notes=[
-                "A trade with one blank side is read as cross-border: OMIE does not name the "
-                "foreign counterparty. Direction is seen from Iberia: a blank buyer is an export, "
-                "a blank seller an import. Without an ENTSO-E token this stays a hypothesis "
-                "(section D gives indirect support).",
+                "A trade with one blank side is cross-border: OMIE does not name a "
+                "counterparty outside MIBEL. Direction is seen from Iberia: a blank buyer is an "
+                "export, a blank seller an import. The reading reproduces OMIE's published "
+                "export, import and internal volumes (reports/qa.md, section 17).",
                 "The regime of a contract uses its whole session, so it describes the market "
                 "after the fact and is not a trading signal. Price behaviour by regime is in "
                 "the table below.",

@@ -516,8 +516,7 @@ def auction_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summ
             key + "xb_share_before": da.metric(
                 ratio_of_sums(xb_b, e_b),
                 unit="share of volume",
-                note=f"Cross-border share in the last {liq} min before the halt "
-                "(hypothesis reading).",
+                note=f"Cross-border share in the last {liq} min before the halt.",
             ),
             key + "placebo_xb_share_before": da.metric(
                 ratio_of_sums(pxb_b, pe_b),
@@ -656,8 +655,8 @@ def coupling_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Sum
     df = d.of(f)
     (n,) = df.sums(f, "one")
     note = (
-        f"Per contract, share of its volume with one blank side (hypothesis: a foreign "
-        f"counterparty; not validated against ENTSO-E); {f.height:,} traded contracts."
+        f"Per contract, share of its volume with one blank side (a counterparty outside "
+        f"MIBEL); {f.height:,} traded contracts."
     )
     thresholds = {
         "isolated": f"below {c_cfg.isolated_below:g}",
@@ -681,7 +680,7 @@ def coupling_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Sum
             mean_of_days(block),
             unit="MWh per delivery hour",
             note=f"Imports minus exports per local delivery hour {h0:02d}-{h1:02d} (inclusive), "
-            "averaged over the hours; hypothesis reading of blank sides.",
+            "averaged over the hours.",
         )
     hour_rows = []
     for h in range(24):

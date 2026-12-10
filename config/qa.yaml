@@ -1,0 +1,18 @@
+# Figures OMIE publishes, used by `gateclosure qa` to check the store against them.
+#
+# Continuous-market energy by trading zone. OMIE counts a trade for a zone when at least one
+# agent of that zone takes part; "export" is energy sold from MIBEL to a buyer outside it,
+# "import" energy bought from outside, "internal" energy with both sides inside MIBEL. The
+# check reads a trade side with blank agent, unit and zone as the side outside MIBEL
+# (reports/qa.md, section 17). Values in GWh, by delivery month, as printed in the source.
+published_zone_volumes:
+  - month: 2025-11-01
+    export_gwh: 158.4
+    import_gwh: 135.9
+    internal_gwh: 347.1
+    source: >-
+      OMIE, Evolución del mercado de electricidad, informe mensual noviembre 2025,
+      figure 3.12 "Energía por zona de negociación en el MIBEL", p. 23
+    url: https://www.omie.es/sites/default/files/2025-12/informe-mensual-noviembre-2025_es.pdf
+# Each published figure is printed to 0.1 GWh; a match within this tolerance passes.
+zone_volume_tolerance_gwh: 0.1

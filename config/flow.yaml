@@ -76,7 +76,7 @@ archetypes:
       - RE Mercado Geotérmica
       - Híbrida Renovable
 unregistered_label: Units not in OMIE's register
-foreign_label: Foreign counterparties via SIDC (hypothesis)
+foreign_label: Counterparties outside MIBEL (via SIDC)
 # The archetype whose markouts and net position the headline and the README report.
 solar_archetype: solar
 

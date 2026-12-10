@@ -1,9 +1,9 @@
 """E. Coupling: how much of each contract trades with a foreign counterparty, and in which
 direction.
 
-A trade with one blank side is read as cross-border (the foreign counterparty is not named in
-OMIE's file). This reading is a hypothesis: it is not validated against ENTSO-E cross-border
-flows (no API token). Direction is seen from Iberia: a blank buyer means Iberia sells
+A trade with one blank side is cross-border: OMIE's file does not name a counterparty outside
+MIBEL. The reading matches OMIE's published export, import and internal volumes
+(reports/qa.md, section 17). Direction is seen from Iberia: a blank buyer means Iberia sells
 (export), a blank seller means Iberia buys (import).
 
 Per contract over all of its trades (each counted once): energy, cross-border energy, imports

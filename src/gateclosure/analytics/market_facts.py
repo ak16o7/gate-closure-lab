@@ -155,13 +155,13 @@ def market_fact_metrics(
             share("energy_cross_border_mwh", "energy_mwh"),
             unit="share of volume",
             window=window,
-            note="Hypothesis: one blank side = foreign SIDC counterparty (not validated).",
+            note="One blank side = counterparty outside MIBEL (reports/qa.md, section 17).",
         ),
         "market.cross_border_share_trades": _metric(
             share("trades_cross_border", "trades"),
             unit="share of trades",
             window=window,
-            note="Hypothesis: one blank side = foreign SIDC counterparty (not validated).",
+            note="One blank side = counterparty outside MIBEL (reports/qa.md, section 17).",
         ),
         "market.es_pt_share_volume": _metric(
             share("energy_es_pt_mwh", "energy_mwh"), unit="share of volume", window=window

@@ -7,9 +7,9 @@
   fold resolves the timestamp; two leave it null with ts_ambiguous = True.
 * Gate closure comes from the MarketSpec rule in force for the delivery date and the trade's
   scope (cross-zonal if one side is blank or the legs are in different zones).
-* A blank side (agent, unit and zone all empty) is read as a foreign SIDC counterparty. This
-  cross-border reading is a hypothesis (SPEC 2.2): seen from Iberia, a blank buyer means an
-  export and a blank seller an import.
+* A blank side (agent, unit and zone all empty) is a counterparty outside MIBEL, matched
+  through SIDC: a blank buyer means an export, a blank seller an import. The reading matches
+  OMIE's published export, import and internal volumes (reports/qa.md, section 17).
 """
 
 from collections.abc import Mapping
