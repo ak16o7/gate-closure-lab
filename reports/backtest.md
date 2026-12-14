@@ -92,6 +92,25 @@ One setting at a time around the defaults; everything else as in the assumptions
 | Decision step Δ (min) | 15 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
 | Decision step Δ (min) | 60 | 84.1k | 80.5k to 87.9k | 17.9k | 16.8k to 19.1k |
 
+## Imbalance at its expected cost (B3_EXP)
+
+B3_EXP is B3 with one change: its decisions price a position left open at the mark plus the expected cost of staying short (short imbalance price - ID1_gct) or minus that of staying long (ID1_gct - long imbalance price), instead of the 10,000 EUR/MWh penalty. The expected costs are means by local delivery hour over the 90 delivery days ending 2 days before the day traded (REE publishes imbalance prices after delivery), floored at 0 EUR/MWh. The battery still follows its positions as closely as it physically can, and both variants are settled at the published imbalance prices.
+
+B3_EXP leaves 17.15 MWh/day open against 0.165 for B3, and earns less: -6.4k EUR/MW/yr (95% CI -8.1k to -4.9k; 345 delivery days, 2025-10-01 to 2026-09-10). Leaving a position open because its expected imbalance cost looks small does not pay: the penalty rule, which closes every position it can, earns more.
+
+The difference splits in two. Imbalance prices beyond ID1_gct on the energy left open account for -0.6k EUR/MW/yr (95% CI -2.0k to 0.8k); the trading itself, with open energy valued at ID1_gct, for -5.8k (95% CI -6.8k to -4.8k). Per MWh left open, the premium came to 0.96 EUR/MWh against the 6.38 the decisions expected. Most of the loss is therefore not the imbalance price: it sits in the price moves between a decision to leave energy open and gate closure, which a premium measured against ID1_gct does not price. Energy left open stays exposed to the market until gate closure, and on these data that exposure cost more than closing would have.
+
+| Statistic | Value | 95% CI | N |
+|---|---|---|---|
+| B3_EXP, EUR/MW/yr | 83.2k | 79.0k to 87.5k | 345 delivery days |
+| B3_EXP - B3, EUR/MW/yr | -6.4k | -8.1k to -4.9k | 345 delivery days |
+|   of which imbalance prices beyond ID1_gct, EUR/MW/yr | -0.6k | -2.0k to 0.8k | 345 delivery days |
+|   of which trading, open energy valued at ID1_gct, EUR/MW/yr | -5.8k | -6.8k to -4.8k | 345 delivery days |
+| B3_EXP residual imbalance, MWh/day | 17.15 | 16.18 to 18.12 | 345 delivery days |
+| B3 residual imbalance, MWh/day | 0.16 | 0.13 to 0.21 | 345 delivery days |
+| B3_EXP: imbalance cost beyond closing at ID1_gct, EUR/MWh (realised) | 0.96 | -1.24 to 3.29 | 345 delivery days |
+| B3_EXP: the same, as its decisions expected it, EUR/MWh | 6.38 | 6.01 to 6.78 | 345 delivery days |
+
 ## Spread estimates and the fallback
 
 55.7% of consecutive trades in a contract print at the same price, and 67.1% share a one-second timestamp: one aggressive order filling several resting orders. The SPEC fallback, the median |price change| of pairs under 60 s apart, is therefore 0.00 EUR/MWh, which would make trading free whenever the Roll estimator is undefined. The fallback used is the median over the pairs whose price changed, 0.52 EUR/MWh over the window (setting `costs.fallback_statistic` in `config/backtest/default.yaml`).
@@ -134,4 +153,5 @@ The Roll estimator itself prices 42.5% of the tradable contract-steps; the rest 
 | Fill models | M1 price = mark ± (half-spread + kappa sigma sqrt(q/V)), kappa = 1; fills at most π = 10% of the volume V in (t, t + Δ]; M2 passive limit at mark ∓ half-spread; M3 switches to M1 30 min before gate closure | `config/backtest/default.yaml` (`fills`) |
 | Order rule | re-solve the LP each step; send the change only if it beats doing nothing by more than 2 EUR after costs | `config/backtest/default.yaml` (`strategy`) |
 | Imbalance | LP penalty 10,000 EUR/MWh; settled residual at REE's published imbalance prices per 15 min (e·sios: a long position receives the up price, a short one pays the down price, P.O. 14.4); where none is published, a proxy: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh | `config/backtest/default.yaml` (`strategy`, `settlement`) |
+| Expected-imbalance variant (B3_EXP) | B3 whose decisions price an open position at the mark ± its expected imbalance premium against the late price (id1_gct), by local delivery hour, from the 90 delivery days ending 2 days before the day traded, floored at 0 EUR/MWh; dispatch and settlement as B3 | `config/backtest/default.yaml` (`sensitivities`) |
 | Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8 | `config/backtest/default.yaml` (`sensitivities`) |

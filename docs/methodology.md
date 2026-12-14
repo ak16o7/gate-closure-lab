@@ -36,6 +36,7 @@ Term structure of volume and price variability against minutes to gate closure; 
 - **Fill models:** M0 naive (all at the window VWAP, no size limit); M1 taker (mark ± half-spread + impact, at most 10% of window volume); M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it); M3 hybrid (M2 until 30 minutes before gate closure, then M1).
 - **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts (rolling intrinsic) and sends orders only if the plan beats holding by more than 2 € after estimated costs.
 - **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and M2/M3; B5 perfect foresight at ID3_gct with no costs.
+- **B3_EXP (sensitivity):** B3 whose decisions price a position left open at the mark ± its expected imbalance premium (by local delivery hour, from earlier days only) instead of the penalty; dispatch and settlement as B3 ([reports/backtest.md](../reports/backtest.md)).
 - **Settlement:** residual imbalance at REE's published imbalance prices (e·sios, 15-minute settlement periods); a long position receives the up price, a short one pays the down price (P.O. 14.4; QA report, section 18).
 - **Accounting:** cash recomputed from the fills must equal the running total, and the physical schedule must equal the net position plus imbalance, every day.
 

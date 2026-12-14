@@ -3316,6 +3316,25 @@
         "start": "2025-10-01"
       }
     },
+    "backtest.b3.imbalance_cost_vs_late_eur_per_mwh": {
+      "ci": {
+        "high": 9.118186714478004,
+        "level": 0.95,
+        "low": -4.0431972508103105,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3: residual imbalance cost per MWh beyond closing at the late price (ID1_gct, else day-ahead), at the published imbalance prices.",
+      "unit": "EUR/MWh",
+      "value": 2.5996185343851024,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
     "backtest.b3.imbalance_mwh_per_day": {
       "ci": {
         "high": 0.2061410525796746,
@@ -3418,6 +3437,284 @@
       "note": "B3: lowest daily P&L, on 2026-02-15 (an extreme: no interval).",
       "unit": "EUR/day",
       "value": 432.73296690183946,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.cycles_per_day": {
+      "ci": {
+        "high": 1.8994415835639515,
+        "level": 0.95,
+        "low": 1.8470203215534815,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: energy drawn from the cells / energy capacity, per day.",
+      "unit": "cycles/day",
+      "value": 1.8733571235720434,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.daily_pnl_p5_eur": {
+      "ci": {
+        "high": 778.5326965918994,
+        "level": 0.95,
+        "low": 611.8039335982039,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: 5th percentile of daily P&L.",
+      "unit": "EUR/day",
+      "value": 694.9730486921935,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.daily_pnl_p95_eur": {
+      "ci": {
+        "high": 4286.034673576261,
+        "level": 0.95,
+        "low": 3956.92373805263,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: 95th percentile of daily P&L.",
+      "unit": "EUR/day",
+      "value": 4113.80213543758,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.eur_per_mw_year": {
+      "ci": {
+        "high": 87484.68256311606,
+        "level": 0.95,
+        "low": 78992.06766228775,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: mean daily P&L x 365 / power (MW).",
+      "unit": "EUR/MW/yr",
+      "value": 83187.00921208179,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.imbalance_cost_eur_per_day": {
+      "ci": {
+        "high": 1292.6319193150887,
+        "level": 0.95,
+        "low": 991.1912369157559,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: cost of the residual imbalance (published prices, else the proxy).",
+      "unit": "EUR/day",
+      "value": 1141.5851992320058,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.imbalance_cost_vs_late_eur_per_mwh": {
+      "ci": {
+        "high": 3.2937400518518047,
+        "level": 0.95,
+        "low": -1.2371468688393217,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: residual imbalance cost per MWh beyond closing at the late price (ID1_gct, else day-ahead), at the published imbalance prices.",
+      "unit": "EUR/MWh",
+      "value": 0.964355390855944,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.imbalance_expected_premium_eur_per_mwh": {
+      "ci": {
+        "high": 6.7806173454442185,
+        "level": 0.95,
+        "low": 6.005693714742327,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: the same cost as its decisions expected it, from premiums estimated on earlier days only.",
+      "unit": "EUR/MWh",
+      "value": 6.381405373649857,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.imbalance_mwh_per_day": {
+      "ci": {
+        "high": 18.12482972058705,
+        "level": 0.95,
+        "low": 16.17726771120681,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: residual imbalance (|delivered - sold|) per day.",
+      "unit": "MWh/day",
+      "value": 17.14749708723037,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.imbalance_proxy_mwh_per_day": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: part of the residual imbalance settled at the proxy, not at a published imbalance price.",
+      "unit": "MWh/day",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.pnl_eur_per_day": {
+      "ci": {
+        "high": 2396.840618167563,
+        "level": 0.95,
+        "low": 2164.166237322952,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: mean daily P&L.",
+      "unit": "EUR/day",
+      "value": 2279.0961427967613,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.throughput_mwh_per_day": {
+      "ci": {
+        "high": 35.63668295364933,
+        "level": 0.95,
+        "low": 34.653172899714356,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: energy discharged to the grid per day.",
+      "unit": "MWh/day",
+      "value": 35.14729510471922,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.worst_day_pnl_eur": {
+      "ci": null,
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: lowest daily P&L, on 2025-11-14 (an extreme: no interval).",
+      "unit": "EUR/day",
+      "value": -271.58328651494276,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp_minus_b3.imbalance_premium_eur_per_mw_year": {
+      "ci": {
+        "high": 795.083983448802,
+        "level": 0.95,
+        "low": -2016.8956672826052,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "Part of B3_EXP - B3 from the imbalance prices beyond the late price (ID1_gct, else day-ahead) on the energy each variant left open.",
+      "unit": "EUR/MW/yr",
+      "value": -587.9188718393098,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp_minus_b3.trading_at_late_eur_per_mw_year": {
+      "ci": {
+        "high": -4839.313198354026,
+        "level": 0.95,
+        "low": -6820.7566600346745,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "The rest of B3_EXP - B3: trades, degradation and open energy valued at the late price; it holds the price moves between a decision to leave energy open and gate closure.",
+      "unit": "EUR/MW/yr",
+      "value": -5847.923961141167,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp_minus_b3_eur_per_mw_year": {
+      "ci": {
+        "high": -4948.499237314414,
+        "level": 0.95,
+        "low": -8053.252975449223,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 deciding with expected imbalance costs minus B3 with the penalty; both settled at the published imbalance prices.",
+      "unit": "EUR/MW/yr",
+      "value": -6435.8428329804765,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4221,7 +4518,7 @@
     },
     "backtest.qa.max_accounting_error_eur": {
       "ci": null,
-      "n": 7935,
+      "n": 8280,
       "n_counts": "benchmark-days",
       "note": "Largest gap, over every benchmark and day, between cash and fees summed from the trade rows and the running totals.",
       "unit": "EUR",
@@ -4233,7 +4530,7 @@
     },
     "backtest.qa.max_schedule_error_mwh": {
       "ci": null,
-      "n": 7935,
+      "n": 8280,
       "n_counts": "benchmark-days",
       "note": "Largest gap, over every benchmark, day and quarter-hour, between the physical schedule and the net position plus residual imbalance.",
       "unit": "MWh",
@@ -8236,6 +8533,11 @@
     },
     "7": {
       "note": "The outside option: per quarter-hour, the short imbalance price - ID1_gct and ID1_gct - the long imbalance price (e·sios, P.O. 14.4), with day-block bootstrap intervals, quantiles and an hourly profile; analytics section H and a sixth desk-memo finding. Imbalance prices and late price joined through one shared module with the backtest settlement.",
+      "status": "complete",
+      "updated_on": "2026-12-14"
+    },
+    "8": {
+      "note": "B3_EXP: decisions price an open position at its expected imbalance premium from earlier days only. It leaves 17 MWh/day open and earns 6.4k EUR/MW/yr less than B3, mostly through price moves before gate closure; make all now runs the sensitivities.",
       "status": "complete",
       "updated_on": "2026-12-14"
     }
