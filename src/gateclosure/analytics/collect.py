@@ -13,7 +13,14 @@ from pathlib import Path
 
 import polars as pl
 
-from gateclosure.analytics import auctions, concentration, coupling, efficiency, indices
+from gateclosure.analytics import (
+    auctions,
+    concentration,
+    coupling,
+    efficiency,
+    fundamentals,
+    indices,
+)
 from gateclosure.analytics import term_structure as ts
 from gateclosure.analytics.config import AnalyticsConfig
 from gateclosure.analytics.prepare import (
@@ -24,7 +31,14 @@ from gateclosure.analytics.prepare import (
     zone_leg,
 )
 from gateclosure.spec import MarketSpec
-from gateclosure.store import CONT_PRICES, DAY_AHEAD, INTRADAY_AUCTIONS, read_table, scan_trades
+from gateclosure.store import (
+    CONT_PRICES,
+    DAY_AHEAD,
+    ESIOS,
+    INTRADAY_AUCTIONS,
+    read_table,
+    scan_trades,
+)
 
 EFFICIENCY_COLUMNS = (
     "delivery_date",
@@ -50,6 +64,8 @@ class Aggregates:
     auction_profile: pl.DataFrame
     flows: pl.DataFrame
     hhi: pl.DataFrame
+    # Hourly forecast revisions (e·sios); None when the store has no e·sios series.
+    revisions: pl.DataFrame | None = None
 
 
 def month_chunks(days: Sequence[dt.date]) -> list[list[dt.date]]:
@@ -154,4 +170,11 @@ def collect_aggregates(
         auction_profile=pl.concat(parts["profile"]),
         flows=coupling.classify(pl.concat(parts["flows"]), calendar, config.coupling),
         hhi=pl.concat(parts["hhi"]),
+        revisions=_revisions(store_dir, config),
     )
+
+
+def _revisions(store_dir: Path, config: AnalyticsConfig) -> pl.DataFrame | None:
+    if config.fundamentals is None or not (store_dir / ESIOS).exists():
+        return None
+    return fundamentals.hourly_revisions(read_table(store_dir, ESIOS), config.fundamentals)

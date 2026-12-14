@@ -24,6 +24,7 @@ from gateclosure.spec import MarketSpec
 from gateclosure.store import (
     CONT_PRICES,
     DAY_AHEAD,
+    ESIOS,
     INTRADAY_AUCTIONS,
     complete_delivery_dates,
     read_table,
@@ -147,6 +148,64 @@ def _floats(frame: pl.DataFrame, column: str) -> np.ndarray:
     return frame.get_column(column).cast(pl.Float64).fill_null(float("nan")).to_numpy()
 
 
+LONG_PRICE = "imbalance_long_eur_mwh"
+SHORT_PRICE = "imbalance_short_eur_mwh"
+
+
+def published_imbalance_prices(
+    store_dir: Path, spec: MarketSpec, cfg: BacktestConfig
+) -> pl.DataFrame | None:
+    """The zone's published imbalance prices (`ts_utc`, long, short), or None when the
+    settlement uses the proxy: by configuration, or because the store has no such series."""
+    long_name, short_name = spec.imbalance.esios_long, spec.imbalance.esios_short
+    if cfg.settlement.imbalance_prices != "esios" or long_name is None or short_name is None:
+        return None
+    if not (store_dir / ESIOS).exists():
+        return None
+    table = read_table(store_dir, ESIOS).filter(pl.col("indicator").is_in([long_name, short_name]))
+    if table.get_column("indicator").n_unique() < 2:
+        return None
+    return (
+        table.pivot(on="indicator", index="ts_utc", values="value", aggregate_function="first")
+        .rename({long_name: LONG_PRICE, short_name: SHORT_PRICE})
+        .sort("ts_utc")
+    )
+
+
+def contract_imbalance_prices(
+    contracts: pl.DataFrame, prices: pl.DataFrame, period_minutes: int
+) -> pl.DataFrame:
+    """Mean published price over each contract's settlement periods, by `delivery_start_utc`.
+
+    A contract gets a price only if every settlement period inside it has one.
+    """
+    keys = contracts.select("delivery_start_utc", "delivery_end_utc").sort("delivery_start_utc")
+    dtype = keys.schema["delivery_start_utc"]
+    lo, hi = keys.get_column("delivery_start_utc").min(), keys.get_column("delivery_end_utc").max()
+    periods = (
+        prices.with_columns(pl.col("ts_utc").cast(dtype))
+        .filter((pl.col("ts_utc") >= lo) & (pl.col("ts_utc") < hi))
+        .sort("ts_utc")
+        .join_asof(keys, left_on="ts_utc", right_on="delivery_start_utc", strategy="backward")
+        .filter(pl.col("ts_utc") < pl.col("delivery_end_utc"))
+    )
+    needed = (
+        pl.col("delivery_end_utc") - pl.col("delivery_start_utc")
+    ).dt.total_minutes() // period_minutes
+    per = periods.group_by("delivery_start_utc").agg(
+        pl.col(LONG_PRICE).mean(),
+        pl.col(SHORT_PRICE).mean(),
+        priced=pl.col(LONG_PRICE).is_not_null() & pl.col(SHORT_PRICE).is_not_null(),
+    )
+    per = per.with_columns(pl.col("priced").list.sum().alias("n_priced")).drop("priced")
+    out = keys.join(per, on="delivery_start_utc", how="left")
+    complete = pl.col("n_priced").fill_null(0) >= needed
+    return out.with_columns(
+        pl.when(complete).then(pl.col(LONG_PRICE)).alias(LONG_PRICE),
+        pl.when(complete).then(pl.col(SHORT_PRICE)).alias(SHORT_PRICE),
+    ).select("delivery_start_utc", LONG_PRICE, SHORT_PRICE)
+
+
 def day_input(
     day: dt.date,
     calendar: pl.DataFrame,
@@ -156,6 +215,7 @@ def day_input(
     stats: pl.DataFrame,
     spec: MarketSpec,
     cfg: BacktestConfig,
+    imbalance: pl.DataFrame | None = None,
 ) -> DayInput:
     cal = calendar.filter(pl.col("delivery_date") == day).sort("delivery_start_utc")
     cal = cal.join(contract_ids, on="delivery_start_utc", how="left")
@@ -183,6 +243,10 @@ def day_input(
     minutes = (cal.get_column("delivery_end_utc") - starts).dt.total_minutes().unique().to_list()
     if len(minutes) != 1:
         raise ValueError(f"{day}: mixed product lengths {minutes}")
+    long_price = short_price = None
+    if imbalance is not None:
+        per = contract_imbalance_prices(cal, imbalance, spec.imbalance.settlement_period_minutes)
+        long_price, short_price = _floats(per, LONG_PRICE), _floats(per, SHORT_PRICE)
     return DayInput(
         day=day,
         period_hours=minutes[0] / 60.0,
@@ -204,6 +268,8 @@ def day_input(
         fallback_half_spread=half,
         fallback_sigma=sigma,
         bucket_edges_minutes=edges,
+        imbalance_long_price=long_price,
+        imbalance_short_price=short_price,
     )
 
 
@@ -230,6 +296,9 @@ def day_inputs(
         read_table(store_dir, CONT_PRICES), read_table(store_dir, DAY_AHEAD), days, spec
     )
     ida = read_table(store_dir, INTRADAY_AUCTIONS).filter(pl.col("zone") == zone)
+    imbalance = published_imbalance_prices(store_dir, spec, cfg)
+    if imbalance is None:
+        log("backtest: residual imbalance at the proxy (no published imbalance prices)")
     lookback = dt.timedelta(days=cfg.costs.fallback_lookback_days)
     excluded = set(cfg.exclude_days)
     available = [
@@ -259,7 +328,7 @@ def day_inputs(
             "delivery_start_utc", "id1_gct_eur_mwh", "id3_gct_eur_mwh"
         )
         for day in chunk:
-            item = day_input(day, calendar, zone_trades, ids, ida, stats, spec, cfg)
+            item = day_input(day, calendar, zone_trades, ids, ida, stats, spec, cfg, imbalance)
             if not np.isfinite(item.da_price).all():
                 # Every benchmark starts from the day-ahead schedule; without a full
                 # day-ahead curve the day cannot be scored.

@@ -32,6 +32,17 @@ class EfficiencyConfig(_Frozen):
     min_train_months: int = Field(ge=1)
 
 
+class FundamentalsConfig(_Frozen):
+    """e·sios forecast pairs (D+1, H+3) as named in config/sources/esios.yaml."""
+
+    demand: tuple[str, str]
+    wind: tuple[str, str]
+    solar: tuple[str, str]
+    min_train_months: int = Field(ge=1)
+    # Bins of residual-load revision (GW) for the chart table.
+    bin_edges_gw: tuple[float, ...] = Field(min_length=1)
+
+
 class AuctionsConfig(_Frozen):
     halts: tuple[str, ...] = Field(min_length=1)
     liquidity_window_minutes: int = Field(gt=0)
@@ -70,6 +81,8 @@ class AnalyticsConfig(_Frozen):
     term_structure: TermStructureConfig
     indices: IndicesConfig
     efficiency: EfficiencyConfig
+    # Optional: needs the e·sios series in the store (`gateclosure esios`, ESIOS_TOKEN).
+    fundamentals: FundamentalsConfig | None = None
     auctions: AuctionsConfig
     coupling: CouplingConfig
     concentration: ConcentrationConfig

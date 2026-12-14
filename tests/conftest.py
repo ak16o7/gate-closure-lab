@@ -76,3 +76,14 @@ def pytest_unconfigure(config: pytest.Config) -> None:
     socket.socket.connect = _real_connect  # type: ignore[method-assign]
     socket.socket.connect_ex = _real_connect_ex  # type: ignore[method-assign]
     socket.getaddrinfo = _real_getaddrinfo
+
+
+@pytest.fixture(autouse=True)
+def _no_local_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep a developer's .env out of the suite: the CLI would otherwise load it, and a token
+    set by one test would change what later tests see."""
+    import gateclosure.cli
+
+    monkeypatch.setattr(gateclosure.cli, "load_env_file", lambda *a, **k: ())
+    for name in ("ESIOS_TOKEN", "ENTSOE_TOKEN"):
+        monkeypatch.delenv(name, raising=False)

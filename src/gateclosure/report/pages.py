@@ -35,7 +35,9 @@ from gateclosure.strategy.config import (
 )
 
 DOCS = ("desk_memo.md", "methodology.md", "limitations.md", "porting_to_germany.md")
-OPTIONAL_TOKENS = ("ENTSOE_TOKEN", "ESIOS_TOKEN")
+ESIOS_TOKEN = "ESIOS_TOKEN"
+FUNDAMENTALS = "analytics.fundamentals.oos_r2_components"
+PROXY_SHARE = ("backtest.b3.imbalance_proxy_mwh_per_day", "backtest.b3.imbalance_mwh_per_day")
 
 
 class MissingMetricError(KeyError):
@@ -124,6 +126,27 @@ class _R:
         value, ci = self.fmt(key, kind)
         unit = f" {unit}" if unit else ""
         return f"{value}{unit} (95% CI {ci}; {self.n(key)}, {self.window(key)})"
+
+
+def _has(r: _R, key: str) -> bool:
+    return key in r.metrics
+
+
+def _imbalance_settlement(r: _R, premium: float) -> str:
+    """How residual imbalance was settled in this run, read from results.json."""
+    proxy = f"a proxy (day-ahead or ID1_gct, whichever hurts, ± {premium:g} €/MWh)"
+    proxy_key, total_key = PROXY_SHARE
+    if not (_has(r, proxy_key) and _has(r, total_key)) or r.v(total_key) <= 0:
+        return f"at {proxy}"
+    share = r.v(proxy_key) / r.v(total_key)
+    if share <= 0:
+        return "at REE's published imbalance prices (e·sios, 15-minute settlement periods)"
+    if share >= 1:
+        return f"at {proxy}; REE's published imbalance prices were not in the store"
+    return (
+        "at REE's published imbalance prices (e·sios) where published and at "
+        f"{proxy} for the remaining {share:.1%} of residual imbalance"
+    )
 
 
 def _count(m: Metric) -> str:
@@ -345,7 +368,6 @@ def readme(ctx: PageContext) -> str:
             else "here B3 stays below it."
         )
     )
-    tokens = ", ".join(f"`{t}`" for t in OPTIONAL_TOKENS)
     lines = [
         "# Gate Closure Lab",
         "",
@@ -435,10 +457,12 @@ def readme(ctx: PageContext) -> str:
             ],
         ),
         "",
-        f"Optional inputs: {tokens} (day-ahead prices for DE-LU; Spanish imbalance prices "
-        "and forecast revisions) extend the analysis when set in the environment; they are "
-        "never committed. "
-        "See [docs/limitations.md](docs/limitations.md) for what runs without them.",
+        f"Optional input: `{ESIOS_TOKEN}`, a personal token for REE's e·sios API, set in the "
+        "environment or in a gitignored `.env` file and never committed. With it, `make data` "
+        "also fetches Spanish imbalance prices, which settle the backtest's residual "
+        "imbalance, and REE's demand, wind and solar forecasts, which feed the "
+        "forecast-revision analysis. Without it both fall back as described in "
+        "[docs/limitations.md](docs/limitations.md).",
         "",
         "Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU make "
         "(on Windows: `winget install ezwinports.make`). Static charts need a Chromium-based "
@@ -550,8 +574,10 @@ def desk_memo(ctx: PageContext) -> str:
         "Keep a battery's day-ahead schedule open to the continuous market; the value is in "
         "re-optimising, not in forecasting the price.",
         f"B3 - B0 = {r.text(up, 'keur', '€/MW/yr')}.",
-        "Residual imbalance is settled at a proxy, not at ESIOS imbalance prices, and any "
-        "fee per MWh (OMIE charges none) is a sensitivity, not part of the headline.",
+        "Residual imbalance is settled "
+        + _imbalance_settlement(r, ctx.backtest.settlement.imbalance_premium_eur_mwh)
+        + ", and any fee per MWh (OMIE charges none) is a sensitivity, not part of the "
+        "headline.",
     )
 
     late = ctx.analytics.term_structure.late_window_minutes
@@ -585,8 +611,16 @@ def desk_memo(ctx: PageContext) -> str:
         "The intraday edge is information (forecast updates, flows) and flexibility, not "
         "charting the price; do not pay for a price-path model.",
         f"Best out-of-sample R², at {best} min before gate closure: {r.text(r2[best], 'plain')}.",
-        "A linear model on price features only; fundamentals (ESIOS forecast revisions) need "
-        "a token this run did not have.",
+        (
+            "A linear model on price features only. REE's forecast revisions (demand, wind, "
+            "solar; H+3 - D+1) explain only a small part of ID3_gct - DA: out-of-sample R² "
+            f"{r.text(FUNDAMENTALS, 'share')}, and the H+3 forecast is made inside the ID3 "
+            "window, so it explains the late price rather than predicting it "
+            "(analytics report, section G)."
+        )
+        if _has(r, FUNDAMENTALS)
+        else "A linear model on price features only; fundamentals (e·sios forecast "
+        "revisions) need a token this run did not have.",
     )
 
     fk = f"flow.{FOREIGN}.markout_h{h}_eur_mwh"
@@ -616,6 +650,7 @@ def desk_memo(ctx: PageContext) -> str:
 
 def methodology(ctx: PageContext) -> str:
     bt, a, fl = ctx.backtest, ctx.analytics, ctx.flow
+    r = _R(ctx.results)
     idx = a.indices
     lines = [
         "# Methodology",
@@ -629,6 +664,9 @@ def methodology(ctx: PageContext) -> str:
         "sides' agent, unit and zone, price, quantity and match time), day-ahead and IDA "
         "prices, and OMIE's per-period continuous statistics, fetched by one polite "
         "downloader (rate-limited, cached, with a SHA-256 manifest).",
+        "- **REE e·sios (optional):** peninsular imbalance prices per 15-minute settlement "
+        "period and REE's hourly demand, wind and solar forecasts at two horizons (D+1, H+3), "
+        "fetched by the same downloader with a personal token (QA report, section 18).",
         "- **Canonical schema:** each trade gets UTC delivery times, its gate closure from "
         "`config/markets/*.yaml`, minutes to gate closure, and flags for cross-border, ES-PT and "
         "same-agent trades ([SPEC](SPEC.md), section 3.1). Units are in column names.",
@@ -664,7 +702,9 @@ def methodology(ctx: PageContext) -> str:
         "Term structure of volume and price variability against minutes to gate closure; "
         "gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); "
         "the continuous market around the IDA halts; cross-border coupling; concentration of "
-        "agent volume (HHI, published only as aggregates). Details: "
+        "agent volume (HHI, published only as aggregates); with e·sios, how far REE's forecast "
+        "revisions (H+3 - D+1, residual load = demand - wind - solar) explain ID3_gct - DA, "
+        "walk-forward like the efficiency model. Details: "
         "[reports/analytics.md](../reports/analytics.md).",
         "",
         "## Backtest",
@@ -694,9 +734,10 @@ def methodology(ctx: PageContext) -> str:
         "- **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at "
         "their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and "
         "M2/M3; B5 perfect foresight at ID3_gct with no costs.",
-        f"- **Settlement:** residual imbalance at a proxy (day-ahead or ID1_gct, whichever "
-        f"hurts, ± {bt.settlement.imbalance_premium_eur_mwh:g} €/MWh), as no ESIOS token was "
-        "available.",
+        "- **Settlement:** residual imbalance "
+        + _imbalance_settlement(r, bt.settlement.imbalance_premium_eur_mwh)
+        + "; a long position receives the up price, a short one pays the down price "
+        "(P.O. 14.4; QA report, section 18).",
         "- **Accounting:** cash recomputed from the fills must equal the running total, and "
         "the physical schedule must equal the net position plus imbalance, every day.",
         "",
@@ -730,7 +771,7 @@ def limitations(ctx: PageContext) -> str:
     h = ctx.flow.markouts.headline_horizon_minutes
     solar = ctx.flow.solar_archetype
     end = r.m("market.volume_per_day").window.end
-    tokens = ", ".join(f"`{t}`" for t in OPTIONAL_TOKENS)
+    premium = ctx.backtest.settlement.imbalance_premium_eur_mwh
     lines = [
         "# Limitations",
         "",
@@ -763,8 +804,9 @@ def limitations(ctx: PageContext) -> str:
         "hysteresis and the hybrid switch are parameters, not estimates (`config/backtest/`). "
         "OMIE's fee is the regulated one, fixed per MW (QA report, section 14); a "
         "representative's or clearing fee per MWh is only a sensitivity, and the system "
-        "operator's charges are left out. Imbalance is settled at a proxy, not at ESIOS "
-        "prices, which need a token.",
+        "operator's charges are left out. Residual imbalance is settled "
+        + _imbalance_settlement(r, premium)
+        + ".",
         "7. **B5 is not a bound.** Perfect foresight at ID3_gct ignores that trades print "
         "around ID3_gct; B3 captures "
         f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of it (95% CI "
@@ -777,9 +819,16 @@ def limitations(ctx: PageContext) -> str:
         "10. **OMIE data terms.** Free use with the source cited and the content respected; "
         "no redistribution licence. Only aggregated, derived statistics are published "
         "(QA report, section 13).",
-        f"11. **Optional inputs not used.** {tokens} were not set: the DE-LU day-ahead "
-        "comparison and the forecast-revision regression that would explain ID3_gct - DA are "
-        "not built.",
+        (
+            "11. **Forecasts without vintages.** REE keeps one value per hour and forecast "
+            "horizon, not the versions in between, so a revision is H+3 - D+1. H+3 is made "
+            "three hours before the hour, inside the ID3 window: the revision explains the "
+            "late price and is not a signal a desk had when the window opened. Peninsular "
+            "Spain only; Portugal's forecasts are not used."
+        )
+        if _has(r, FUNDAMENTALS)
+        else f"11. **e·sios not used.** `{ESIOS_TOKEN}` was not set: residual imbalance is "
+        "settled at a proxy and the forecast-revision analysis is not built.",
         "12. **Germany is not tested on real data.** The EPEX adapter runs on a synthetic "
         "fixture; EPEX trade files are sold by subscription "
         "([porting_to_germany.md](porting_to_germany.md)).",

@@ -32,6 +32,15 @@ efficiency:
   drift_window_minutes: 45  # drift: VWAP_tau minus VWAP of [t - 60 min, t - 15 min)
   min_train_months: 2       # walk-forward: expanding window, first test month after this
 
+# F. Forecast revisions since day-ahead (H+3 - D+1, e·sios) against ID3_gct - DA. Runs when
+# the store has the e·sios series (`gateclosure esios`, needs ESIOS_TOKEN).
+fundamentals:
+  demand: [demand_d1, demand_h3]
+  wind: [wind_d1, wind_h3]
+  solar: [solar_pv_d1, solar_pv_h3]
+  min_train_months: 2
+  bin_edges_gw: [-3.0, -2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0, 3.0]
+
 auctions:
   halts: [IDA2, IDA3]
   liquidity_window_minutes: 20   # liquidity before the halt starts and after it ends

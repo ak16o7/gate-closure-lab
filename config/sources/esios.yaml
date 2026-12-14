@@ -1,0 +1,83 @@
+# REE's e·sios API (https://api.esios.ree.es/, read 2026-12-14). Optional input (SPEC 2.7):
+# every request sends the personal token in the `x-api-key` header, read from ESIOS_TOKEN in
+# the environment or the gitignored .env; it is never stored, logged or committed.
+name: esios
+base_url: https://api.esios.ree.es
+user_agent: gate-closure-lab/0.1 (research; at most one request per second)
+token_env: ESIOS_TOKEN
+token_header: x-api-key
+accept: application/json; application/vnd.esios-api-v1+json
+min_interval_seconds: 1.0
+timeout_seconds: 120.0
+max_retries: 4
+backoff_base_seconds: 2.0
+
+# Peninsular Spain only (geo_id 8741, "Península"). Meanings quote REE's own indicator
+# descriptions in the catalogue (data/raw/esios_catalogue/, fetched 2026-12-13).
+#
+# Imbalance prices (P.O. 14.4, BOE-A-2026-17285, sections 11 and 12.4): the settlement period
+# is 15 minutes; a "desvío a subir" (more generation or less consumption than programmed, a
+# long position) is paid the up price, a "desvío a bajar" (a short position) pays the down
+# price. REE publishes a provisional price hourly on the day and revises it at each
+# settlement, so a month is fetched again until settle_days after its end.
+#
+# Forecasts (CNMC Circular 4/2019 incentives): D+1 is published before 11:00 the day before,
+# one hour before the day-ahead auction closes; H+3 is "realizada tres horas antes de cada
+# hora". Both are hourly energy, i.e. mean MW over the hour.
+indicators:
+  imbalance_long:
+    id: 686
+    unit: EUR/MWh
+    period_minutes: 15
+    meaning: Precio de cobro desvíos a subir (received by a long position)
+    geo_id: 8741
+    settle_days: 120
+  imbalance_short:
+    id: 687
+    unit: EUR/MWh
+    period_minutes: 15
+    meaning: Precio de pago desvíos a bajar (paid by a short position)
+    geo_id: 8741
+    settle_days: 120
+  demand_d1:
+    id: 1775
+    unit: MWh per hour
+    period_minutes: 60
+    meaning: Previsión diaria D+1 demanda (peninsular demand, published before 11:00 on D-1)
+    geo_id: 8741
+    settle_days: 1
+  demand_h3:
+    id: 1776
+    unit: MWh per hour
+    period_minutes: 60
+    meaning: Previsión intradiaria H+3 demanda (made three hours before each hour)
+    geo_id: 8741
+    settle_days: 1
+  wind_d1:
+    id: 1777
+    unit: MWh per hour
+    period_minutes: 60
+    meaning: Previsión diaria D+1 eólica (peninsular wind, published before 11:00 on D-1)
+    geo_id: 8741
+    settle_days: 1
+  wind_h3:
+    id: 1778
+    unit: MWh per hour
+    period_minutes: 60
+    meaning: Previsión intradiaria H+3 eólica (made three hours before each hour)
+    geo_id: 8741
+    settle_days: 1
+  solar_pv_d1:
+    id: 1779
+    unit: MWh per hour
+    period_minutes: 60
+    meaning: Previsión diaria D+1 fotovoltaica (peninsular PV, published before 11:00 on D-1)
+    geo_id: 8741
+    settle_days: 1
+  solar_pv_h3:
+    id: 1780
+    unit: MWh per hour
+    period_minutes: 60
+    meaning: Previsión intradiaria H+3 fotovoltaica (made three hours before each hour)
+    geo_id: 8741
+    settle_days: 1

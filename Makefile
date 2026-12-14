@@ -47,6 +47,7 @@ format:
 data:
 	$(CLI) download
 	$(CLI) build
+	$(CLI) esios
 	$(CLI) qa
 
 analytics:

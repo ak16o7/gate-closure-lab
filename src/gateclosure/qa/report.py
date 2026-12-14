@@ -16,7 +16,9 @@ from gateclosure.analytics.market_facts import (
     market_fact_metrics,
     size_histogram,
 )
+from gateclosure.ingest.esios import EsiosSpec
 from gateclosure.qa import checks
+from gateclosure.qa.esios import esios_coverage
 from gateclosure.qa.published import QaReferences, zone_volumes
 from gateclosure.qa.unit import UnitEvidence, unit_evidence
 from gateclosure.report.citations import (
@@ -38,6 +40,7 @@ from gateclosure.store import (
     AUCTION_FILES,
     CONT_PRICES,
     DAY_AHEAD,
+    ESIOS,
     INTRADAY_AUCTIONS,
     PIBCIC_TOT,
     complete_delivery_dates,
@@ -68,6 +71,7 @@ def run_qa(
     bootstrap_config: BootstrapConfig,
     generated_on: dt.date,
     references: QaReferences | None = None,
+    esios_spec: EsiosSpec | None = None,
 ) -> QaResult:
     es = specs["ES"]
     tz = es.tz
@@ -205,7 +209,22 @@ def run_qa(
             "OMIE's published figures (config/qa.yaml).",
         )
 
+    esios: pl.DataFrame | None = None
+    if esios_spec is not None and (store_dir / ESIOS).exists():
+        esios = esios_coverage(read_table(store_dir, ESIOS), esios_spec, days, tz)
+        metrics["qa.esios_missing_values"] = _count_metric(
+            float(esios.get_column("missing").sum()),
+            "values",
+            n_days,
+            "delivery days",
+            window,
+            "e·sios values (imbalance prices, forecasts) missing on their grid over the window; "
+            "section 18.",
+        )
+
     markdown = _render(
+        esios=esios,
+        esios_spec=esios_spec,
         published=published,
         references=refs,
         generated_on=generated_on,
@@ -792,8 +811,69 @@ def _render(**ctx: Any) -> str:
             + ".\n"
         )
 
+    add(_esios_section(ctx["esios"], ctx["esios_spec"]))
+
     # One trailing newline, as the end-of-file hook expects of committed reports.
     return "\n".join(out).rstrip() + "\n"
+
+
+def _esios_section(coverage: pl.DataFrame | None, spec: EsiosSpec | None) -> str:
+    head = "## 18. REE e·sios inputs: imbalance prices and forecasts\n\n"
+    if coverage is None or spec is None:
+        return (
+            head + "Not in the store: `gateclosure esios` needs `ESIOS_TOKEN` (environment or "
+            "the gitignored `.env`). Without it the backtest settles residual imbalance at a "
+            "proxy and the forecast-revision analysis is not run.\n"
+        )
+    missing = int(coverage.get_column("missing").sum())
+    lines = [
+        head,
+        "Fetched from REE's e·sios API (<https://api.esios.ree.es/>, `GET /indicators/{id}` "
+        "by calendar month, token in the `x-api-key` header, at most one request per second, "
+        "cached with the OMIE files' manifest). Peninsular Spain only (geo_id 8741). "
+        f"Over the window, {missing:,} values are missing on their grid.\n\n",
+        frame_table(
+            coverage.select(
+                pl.col("indicator").alias("Series"),
+                pl.col("id").cast(pl.String).alias("e·sios id"),
+                pl.col("period_minutes").alias("Step (min)"),
+                pl.col("unit").alias("Unit"),
+                pl.col("expected").alias("Expected"),
+                pl.col("present").alias("Present"),
+                pl.col("missing").alias("Missing"),
+                pl.col("duplicates").alias("Duplicates"),
+            )
+        )
+        + "\n\n",
+        "**What the series mean**, from REE's own indicator descriptions (e·sios catalogue) and "
+        "the system operator's procedure P.O. 14.4 in the version of CNMC's resolution of 30 "
+        "July 2026 (BOE-A-2026-17285, <https://www.boe.es/buscar/doc.php?id=BOE-A-2026-17285>; "
+        "its sections 11 and 12.4 are quoted for definitions only, the prices themselves come "
+        "from REE):\n",
+        '- **Imbalance settlement period: 15 minutes** (P.O. 14.4, section 11: "El periodo de '
+        'liquidación de los desvíos (ISP) es de quince minutos"; in force since 1 December '
+        "2024 according to the resolution's recitals). The series are quarter-hourly over the "
+        "whole window.\n",
+        '- **Direction** (section 12.4): a "desvío a subir" is "de mayor generación o menor '
+        'consumo" (a long position), a "desvío a bajar" "de menor generación o mayor consumo" '
+        "(a short one). Section 11.1: a long imbalance is paid the up price (PDESVS); 11.2: a "
+        "short imbalance pays the down price (PDESVB). The backtest uses e·sios 686 "
+        '"Precio de cobro desvíos a subir" for a long position and 687 "Precio de pago '
+        'desvíos a bajar" for a short one (config/markets/es.yaml).\n',
+        "- **Single or dual price** per settlement period, depending on the balancing energy "
+        "activated in it (section 13); the published series already carry the result. REE "
+        "publishes a provisional price on the day and revises it at each settlement, so a "
+        f"month is fetched again until {spec.indicators['imbalance_long'].settle_days} days "
+        "after its end.\n"
+        if "imbalance_long" in spec.indicators
+        else "",
+        "- **Forecasts** (CNMC Circular 4/2019 incentives): D+1 is published before 11:00 the "
+        "day before, one hour before the day-ahead auction closes; H+3 is made three hours "
+        "before each hour. Both are hourly energy (mean MW over the hour). REE keeps one value "
+        "per hour and horizon, not earlier versions; the two horizons are what makes the "
+        "revision point-in-time (reports/analytics.md, section G).\n",
+    ]
+    return "".join(lines)
 
 
 def _unit_section(units: UnitEvidence | None) -> str:

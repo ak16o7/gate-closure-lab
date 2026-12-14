@@ -45,6 +45,9 @@ class DayInput:
     fallback_half_spread: FloatArray  # (B,) EUR/MWh by bucket of minutes to gate closure
     fallback_sigma: FloatArray  # (B,)
     bucket_edges_minutes: tuple[int, ...] = field(default=())
+    # Published imbalance prices per contract (EUR/MWh), NaN where none; None without them.
+    imbalance_long_price: FloatArray | None = None
+    imbalance_short_price: FloatArray | None = None
 
     @property
     def n_contracts(self) -> int:
@@ -77,6 +80,8 @@ class DayInput:
             fallback_half_spread=self.fallback_half_spread,
             fallback_sigma=self.fallback_sigma,
             bucket_edges_minutes=self.bucket_edges_minutes,
+            imbalance_long_price=self.imbalance_long_price,
+            imbalance_short_price=self.imbalance_short_price,
         )
 
 

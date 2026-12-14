@@ -96,6 +96,10 @@ class ContractOpening(_Frozen):
 class Imbalance(_Frozen):
     settlement_period_minutes: int = Field(gt=0)
     price_source: str
+    # e·sios indicators (config/sources/esios.yaml) that price a long and a short position;
+    # left out where REE publishes none for the zone.
+    esios_long: str | None = None
+    esios_short: str | None = None
 
 
 class Regime(_Frozen):

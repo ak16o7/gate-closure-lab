@@ -7,20 +7,21 @@
 * Every attempt is appended to `manifest.jsonl` under the raw directory: path, URL,
   HTTP status, sha256, bytes, fetched_at. The latest entry per path wins.
 * Setting GATECLOSURE_OFFLINE refuses every request.
+* Extra headers (an API token) go with every request but never into the manifest or a log.
 """
 
 import datetime as dt
 import hashlib
 import os
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from enum import StrEnum
 from pathlib import Path
 
 import httpx
 from pydantic import BaseModel, ConfigDict
 
-from gateclosure.ingest.sources import FileRequest, SourceSpec
+from gateclosure.ingest.sources import FileRequest, HttpPolicy
 
 OFFLINE_ENV = "GATECLOSURE_OFFLINE"
 MANIFEST_NAME = "manifest.jsonl"
@@ -79,9 +80,10 @@ def _utc_now() -> dt.datetime:
 class PoliteDownloader:
     def __init__(
         self,
-        source: SourceSpec,
+        source: HttpPolicy,
         raw_dir: Path,
         *,
+        headers: Mapping[str, str] | None = None,
         client: httpx.Client | None = None,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
@@ -90,7 +92,7 @@ class PoliteDownloader:
         self._source = source
         self._raw_dir = raw_dir
         self._client = client or httpx.Client(
-            headers={"User-Agent": source.user_agent},
+            headers={"User-Agent": source.user_agent, **(headers or {})},
             timeout=source.timeout_seconds,
             follow_redirects=True,
         )

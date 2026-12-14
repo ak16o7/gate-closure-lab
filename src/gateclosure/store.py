@@ -21,6 +21,8 @@ INTRADAY_AUCTIONS = "intraday_auctions.parquet"
 AUCTION_FILES = "intraday_auction_files.parquet"
 CONT_PRICES = "continuous_prices.parquet"
 PIBCIC_TOT = "continuous_totals.parquet"
+# REE e·sios indicators (imbalance prices, forecasts), optional (config/sources/esios.yaml).
+ESIOS = "esios.parquet"
 _PARTITION_PREFIX = "delivery_date="
 
 

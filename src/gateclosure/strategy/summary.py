@@ -40,6 +40,7 @@ SCALARS = (
     "degradation_eur",
     "imbalance_cost_eur",
     "imbalance_mwh",
+    "imbalance_proxy_mwh",
     "discharge_mwh",
     "cycles",
     "traded_mwh",
@@ -162,13 +163,20 @@ def _variant_metrics(b: _Builder, variant: str, fee: float, edges: Sequence[int]
         f"{k}.imbalance_mwh_per_day",
         mean_of_days(b.per_day(variant, "imbalance_mwh")),
         "MWh/day",
-        f"{variant}: residual imbalance (|delivered - sold|) settled at the imbalance proxy.",
+        f"{variant}: residual imbalance (|delivered - sold|) per day.",
+    )
+    b.put(
+        f"{k}.imbalance_proxy_mwh_per_day",
+        mean_of_days(b.per_day(variant, "imbalance_proxy_mwh")),
+        "MWh/day",
+        f"{variant}: part of the residual imbalance settled at the proxy, not at a published "
+        "imbalance price.",
     )
     b.put(
         f"{k}.imbalance_cost_eur_per_day",
         mean_of_days(b.per_day(variant, "imbalance_cost_eur")),
         "EUR/day",
-        f"{variant}: cost of the residual imbalance at the proxy prices.",
+        f"{variant}: cost of the residual imbalance (published prices, else the proxy).",
     )
     if variant == "B1" or variant in CONTINUOUS:
         b.put(

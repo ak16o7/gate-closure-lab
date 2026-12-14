@@ -89,6 +89,7 @@ class DayResult:
     degradation_eur: float
     imbalance_cost_eur: float
     imbalance_mwh: float
+    imbalance_proxy_mwh: float  # part of imbalance_mwh settled at the proxy
     discharge_mwh: float
     cycles: float
     traded_mwh: float  # continuous or auction trades after day-ahead, both sides
@@ -287,17 +288,41 @@ def continuous(
             notrade = None
 
 
+def imbalance_prices(
+    day: DayInput, cfg: BacktestConfig
+) -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Price paid per MWh short and received per MWh long, by contract, and where each is
+    the proxy (1.0) rather than a published price (0.0).
+
+    Published prices are used where the day carries them; the proxy fills the rest: a short
+    pays max(day-ahead, ID1_gct) + premium, a long receives min(day-ahead, ID1_gct) - premium.
+    """
+    premium = cfg.settlement.imbalance_premium_eur_mwh
+    ref = np.where(np.isfinite(day.id1_gct), day.id1_gct, day.da_price)
+    short_price = np.maximum(day.da_price, ref) + premium
+    long_price = np.minimum(day.da_price, ref) - premium
+    short_proxy = np.ones_like(short_price)
+    long_proxy = np.ones_like(long_price)
+    if day.imbalance_short_price is not None:
+        published = np.isfinite(day.imbalance_short_price)
+        short_price = np.where(published, day.imbalance_short_price, short_price)
+        short_proxy = np.where(published, 0.0, 1.0)
+    if day.imbalance_long_price is not None:
+        published = np.isfinite(day.imbalance_long_price)
+        long_price = np.where(published, day.imbalance_long_price, long_price)
+        long_proxy = np.where(published, 0.0, 1.0)
+    return short_price, long_price, short_proxy, long_proxy
+
+
 def settle(
     day: DayInput, ledger: Ledger, lp: BessLp, asset: AssetConfig, cfg: BacktestConfig
 ) -> tuple[Plan, dict[str, float]]:
     """Dispatch the battery against the final positions and settle the residual imbalance."""
     plan = lp.dispatch(ledger.position)
     dt_h = day.period_hours
-    premium = cfg.settlement.imbalance_premium_eur_mwh
-    ref = np.where(np.isfinite(day.id1_gct), day.id1_gct, day.da_price)
-    short_price = np.maximum(day.da_price, ref) + premium
-    long_price = np.minimum(day.da_price, ref) - premium
+    short_price, long_price, short_proxy, long_proxy = imbalance_prices(day, cfg)
     imbalance_cost = float(plan.short_mwh @ short_price - plan.long_mwh @ long_price)
+    proxy_mwh = float(plan.short_mwh @ short_proxy + plan.long_mwh @ long_proxy)
     discharge = float(plan.discharge_mw.sum() * dt_h)
     degradation = asset.degradation_eur_per_mwh_discharged * discharge
     cash = float(ledger.cash.sum())
@@ -320,6 +345,7 @@ def settle(
         "degradation_eur": degradation,
         "imbalance_cost_eur": imbalance_cost,
         "imbalance_mwh": float(plan.long_mwh.sum() + plan.short_mwh.sum()),
+        "imbalance_proxy_mwh": proxy_mwh,
         "discharge_mwh": discharge,
         "cycles": float(
             plan.discharge_mw.sum() * dt_h / asset.one_way_efficiency / asset.energy_mwh
@@ -382,6 +408,7 @@ def run_variant(
         degradation_eur=totals["degradation_eur"],
         imbalance_cost_eur=totals["imbalance_cost_eur"],
         imbalance_mwh=totals["imbalance_mwh"],
+        imbalance_proxy_mwh=totals["imbalance_proxy_mwh"],
         discharge_mwh=totals["discharge_mwh"],
         cycles=totals["cycles"],
         traded_mwh=traded - (0.0 if variant.kind == "perfect_foresight" else after_da),

@@ -53,8 +53,13 @@ strategy:
   imbalance_penalty_eur_mwh: 10000.0
 
 settlement:
-  # No ESIOS token: residual imbalance is settled at a conservative proxy. A short position
-  # pays max(day-ahead, ID1_gct) + premium; a long one receives min(day-ahead, ID1_gct) - premium.
+  # Residual imbalance is settled at REE's published imbalance prices for the reference zone
+  # (e·sios, config/markets/es.yaml; `gateclosure esios` needs ESIOS_TOKEN): a long position
+  # receives the up price, a short one pays the down price, per 15-minute settlement period.
+  # Where no price is published (or with imbalance_prices: proxy) a conservative proxy applies:
+  # a short pays max(day-ahead, ID1_gct) + premium, a long receives min(day-ahead, ID1_gct)
+  # - premium.
+  imbalance_prices: esios
   imbalance_premium_eur_mwh: 20.0
 
 # One-at-a-time sensitivities around the defaults, run for B0 and B3 (make backtest SENS=1).

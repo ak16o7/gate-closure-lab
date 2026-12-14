@@ -1,5 +1,5 @@
-"""reports/analytics.md: eight charts, each with a finding-style title, the window and N in its
-subtitle, and a one-sentence trading implication.
+"""reports/analytics.md: eight charts (nine with the e·sios forecasts), each with a finding-style
+title, the window and N in its subtitle, and a one-sentence trading implication.
 
 Every number in the text is read from results.json (`Results`); chart data come from the
 aggregate tables written next to it (reports/analytics/*.csv). Wording that depends on a
@@ -105,6 +105,80 @@ def gate_closure_lead(spec: MarketSpec, day: dt.date) -> tuple[int, int]:
         return rule.offset_minutes, rule.offset_minutes
     product = min(spec.product_minutes(day))
     return rule.offset_minutes, rule.offset_minutes + 60 - product
+
+
+def _fundamentals_chart(
+    n: _Numbers, tables: dict[str, pl.DataFrame], cfg: AnalyticsConfig
+) -> Chart:
+    slope = "analytics.fundamentals.slope_residual_rev"
+    r2 = "analytics.fundamentals.oos_r2_components"
+    r2_mean = "analytics.fundamentals.oos_r2_vs_mean_components"
+    ci = n.m(slope).ci
+    direction = "lifts" if n.v(slope) > 0 else "lowers"
+    title = (
+        f"Each GW of residual load above the day-ahead forecast {direction} the late price "
+        f"by {fmt(abs(n.v(slope)), 1)} €/MWh, but forecast news explains only "
+        f"{n.pct(r2)} of its spread to day-ahead"
+    )
+    wind, solar, demand = (
+        f"analytics.fundamentals.slope_{s}_rev" for s in ("wind", "solar", "demand")
+    )
+    k = cfg.fundamentals.min_train_months if cfg.fundamentals else 0
+    return Chart(
+        name="fundamentals",
+        section="G. Fundamentals: does forecast news explain the late price?",
+        title=title,
+        subtitle=_subtitle(n, slope, "REE forecasts H+3 - D+1, peninsular Spain"),
+        implication=(
+            "Forecast news moves the late price in the expected direction "
+            + (
+                "(the slope's interval excludes zero)"
+                if ci is not None and (ci.low > 0 or ci.high < 0)
+                else "(but the slope's interval includes zero)"
+            )
+            + ", yet most of the spread to day-ahead is something else: a desk that tracks "
+            "REE's revisions knows which way to lean, not how far the price will go."
+        ),
+        build=lambda t, s: charts.fundamentals(tables["fundamentals"], t, s),
+        rows=[
+            (slope, "Slope on residual-load revision, €/MWh per GW", False),
+            (wind, "Slope on wind revision alone, €/MWh per GW", False),
+            (solar, "Slope on solar PV revision alone, €/MWh per GW", False),
+            (demand, "Slope on demand revision alone, €/MWh per GW", False),
+            (r2, "Out-of-sample R² vs zero forecast (demand, wind, solar)", True),
+            (r2_mean, "Out-of-sample R² vs training mean (demand, wind, solar)", True),
+            (
+                "analytics.fundamentals.oos_r2_residual",
+                "Out-of-sample R² vs zero forecast (residual load only)",
+                True,
+            ),
+            (
+                "analytics.fundamentals.mean_id3_gct_minus_da_eur_mwh",
+                "Mean ID3_gct - DA, €/MWh",
+                False,
+            ),
+            (
+                "analytics.fundamentals.mean_abs_residual_revision_gw",
+                "Mean |residual-load revision|, GW",
+                False,
+            ),
+        ],
+        notes=[
+            "REE's forecasts for peninsular Spain (e·sios 1775 to 1780): D+1 is published "
+            "before 11:00 the day before, one hour before the day-ahead auction closes; H+3 is "
+            "made three hours before each hour. Revision = H+3 - D+1 of the contract's delivery "
+            "hour, in GW; residual load = demand - wind - solar PV.",
+            "Timing: an hour's H+3 forecast is made while the ID3 window (the three hours "
+            "before gate closure) is open, so the revisions explain the late price; they are "
+            "not a signal available when the window opens.",
+            f"Slopes: OLS of ID3_gct - DA on one revision at a time over the whole window. "
+            f"R²: OLS on demand, wind and solar revisions, refitted for each month on all "
+            f"earlier months (first test month after {k} training months), scored against a "
+            "zero forecast (ID3_gct = DA) and against the training mean.",
+            "Bins in the chart group contracts by residual-load revision; each point is the "
+            "bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.",
+        ],
+    )
 
 
 def build_charts(
@@ -749,6 +823,9 @@ def build_charts(
             ],
         )
     )
+    # G. Fundamentals (only with e·sios forecasts in the store)
+    if "analytics.fundamentals.slope_residual_rev" in n.metrics and "fundamentals" in tables:
+        out.append(_fundamentals_chart(n, tables, cfg))
     return out
 
 

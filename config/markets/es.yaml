@@ -84,6 +84,10 @@ auction_halts:
 imbalance:
   settlement_period_minutes: 15
   price_source: ESIOS (REE) imbalance price for the Spanish control area
+  # P.O. 14.4 (BOE-A-2026-17285, 11.1, 11.2, 12.4): a "desvío a subir" (long) is paid the up
+  # price, a "desvío a bajar" (short) pays the down price.
+  esios_long: imbalance_long
+  esios_short: imbalance_short
 
 regimes:
   - start: 2018-06-12

@@ -117,6 +117,9 @@ class StrategyConfig(_Frozen):
 
 
 class SettlementConfig(_Frozen):
+    # "esios": the reference zone's published imbalance prices where the store has them, the
+    # proxy elsewhere; "proxy": the proxy only.
+    imbalance_prices: Literal["esios", "proxy"] = "proxy"
     imbalance_premium_eur_mwh: float = Field(ge=0)
 
 

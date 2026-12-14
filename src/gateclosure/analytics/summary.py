@@ -14,7 +14,7 @@ import numpy as np
 import polars as pl
 from numpy.typing import NDArray
 
-from gateclosure.analytics import auctions, efficiency
+from gateclosure.analytics import auctions, efficiency, fundamentals
 from gateclosure.analytics.collect import Aggregates
 from gateclosure.analytics.concentration import bucket_labels
 from gateclosure.analytics.config import AnalyticsConfig
@@ -460,6 +460,100 @@ def _triple(m: Metric) -> dict[str, float | None]:
     }
 
 
+# F. Fundamentals ---------------------------------------------------------------------------
+
+FUNDAMENTAL_LABELS = {
+    fundamentals.RESIDUAL: "residual load (demand - wind - solar)",
+    "demand_rev_gw": "demand",
+    "wind_rev_gw": "wind",
+    "solar_rev_gw": "solar PV",
+}
+
+
+def fundamentals_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summary:
+    """Out-of-sample R^2 of forecast revisions for ID3_gct - DA, slopes, and a binned table."""
+    f_cfg = cfg.fundamentals
+    if f_cfg is None or agg.revisions is None:
+        return Summary({}, {})
+    obs = fundamentals.observations(agg.contracts, agg.revisions, cfg.da_quarter_hour_start)
+    if obs.is_empty():
+        return Summary({}, {})
+    k = f_cfg.min_train_months
+    metrics: dict[str, Metric] = {}
+    mean_only = efficiency.daily_scores(fundamentals.walk_forward(obs, (), k))
+    for name, features in fundamentals.MODELS.items():
+        predicted = fundamentals.walk_forward(obs, features, k)
+        if predicted.is_empty():
+            continue
+        scores = efficiency.daily_scores(predicted)
+        dt_ = d.of(scores)
+        sse_m, sse_0 = dt_.sums(scores, "sse_model", "sse_zero")
+        (sse_c,) = dt_.sums(mean_only, "sse_model")
+        what = ", ".join(FUNDAMENTAL_LABELS[f] for f in features)
+        note = (
+            f"ID3_gct - DA on forecast revisions H+3 - D+1 ({what}); {predicted.height:,} "
+            f"contracts out of sample, walk-forward by month after {k} training months."
+        )
+        metrics[f"analytics.fundamentals.oos_r2_{name}"] = dt_.metric(
+            skill(sse_m, sse_0), unit="R^2 vs zero forecast", note=note
+        )
+        metrics[f"analytics.fundamentals.oos_r2_vs_mean_{name}"] = dt_.metric(
+            skill(sse_m, sse_c), unit="R^2 vs training mean", note=note
+        )
+    dw = d.of(obs)
+    sums = obs.with_columns(pl.lit(1.0).alias("one"))
+    for column in (fundamentals.RESIDUAL, *fundamentals.REVISIONS):
+        x, y = pl.col(column), pl.col(fundamentals.TARGET)
+        frame = sums.with_columns((x * y).alias("xy"), (x * x).alias("xx"))
+        n, sx, sy, sxy, sxx = dw.sums(frame, "one", column, fundamentals.TARGET, "xy", "xx")
+        metrics[f"analytics.fundamentals.slope_{column.removesuffix('_gw')}"] = dw.metric(
+            slope(n, sx, sy, sxy, sxx),
+            unit="EUR/MWh per GW",
+            note=(
+                f"OLS slope of ID3_gct - DA on the {FUNDAMENTAL_LABELS[column]} forecast "
+                f"revision H+3 - D+1 alone; {obs.height:,} contracts."
+            ),
+        )
+    (n_all,) = dw.sums(sums, "one")
+    (spread,) = dw.sums(sums, fundamentals.TARGET)
+    metrics["analytics.fundamentals.mean_id3_gct_minus_da_eur_mwh"] = dw.metric(
+        ratio_of_sums(spread, n_all),
+        unit="EUR/MWh",
+        note=f"Mean ID3_gct - DA over the contracts with forecast revisions; {obs.height:,}.",
+    )
+    abs_rev = sums.with_columns(pl.col(fundamentals.RESIDUAL).abs().alias("abs_rev"))
+    (abs_sum,) = dw.sums(abs_rev, "abs_rev")
+    metrics["analytics.fundamentals.mean_abs_residual_revision_gw"] = dw.metric(
+        ratio_of_sums(abs_sum, n_all),
+        unit="GW",
+        note="Mean |residual-load revision H+3 - D+1| per contract hour.",
+    )
+    edges = f_cfg.bin_edges_gw
+    bins = fundamentals.binned(sums, edges)
+    rows = []
+    for b in range(len(edges) + 1):
+        inside = bins.filter(pl.col("bin") == b)
+        lo = edges[b - 1] if b > 0 else None
+        hi = edges[b] if b < len(edges) else None
+        if inside.is_empty():
+            continue
+        cnt, tot = dw.sums(inside, "one", fundamentals.TARGET)
+        value, low, high = dw.interval(ratio_of_sums(tot, cnt))
+        rows.append(
+            {
+                "bin_low_gw": lo,
+                "bin_high_gw": hi,
+                "contracts": inside.height,
+                "days": inside.get_column(DAY).n_unique(),
+                "mean_residual_revision_gw": inside.get_column(fundamentals.RESIDUAL).mean(),
+                "mean_id3_gct_minus_da_eur_mwh": value,
+                "low": low,
+                "high": high,
+            }
+        )
+    return Summary(metrics, {"fundamentals": pl.DataFrame(rows)})
+
+
 # D. Auctions -------------------------------------------------------------------------------
 
 
@@ -793,6 +887,7 @@ def summarize(agg: Aggregates, cfg: AnalyticsConfig, boot: BootstrapConfig) -> S
         term_structure(agg, cfg, d),
         index_summary(agg, cfg, d),
         efficiency_summary(agg, cfg, d),
+        fundamentals_summary(agg, cfg, d),
         auction_summary(agg, cfg, d),
         coupling_summary(agg, cfg, d),
         concentration_summary(agg, cfg, d),

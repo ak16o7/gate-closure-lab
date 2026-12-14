@@ -43,16 +43,21 @@ class DatasetSpec(BaseModel):
         return self
 
 
-class SourceSpec(BaseModel):
+class HttpPolicy(BaseModel):
+    """How politely one source is fetched: identity, pace, timeout and retries."""
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    name: str
-    download_url: HttpUrl
     user_agent: str
     min_interval_seconds: float = Field(ge=1.0)
     timeout_seconds: float = Field(gt=0)
     max_retries: int = Field(ge=0)
     backoff_base_seconds: float = Field(gt=0)
+
+
+class SourceSpec(HttpPolicy):
+    name: str
+    download_url: HttpUrl
     datasets: dict[str, DatasetSpec]
     trades_quantity_unit: Literal["MW", "MWh"]
 

@@ -389,6 +389,42 @@ def efficiency(table: pl.DataFrame, title: str, subtitle: str) -> go.Figure:
     return styled(fig, title, subtitle)
 
 
+def fundamentals(table: pl.DataFrame, title: str, subtitle: str) -> go.Figure:
+    """Mean ID3_gct - DA by bin of residual-load forecast revision, with 95% whiskers."""
+    fig = go.Figure()
+    x = table["mean_residual_revision_gw"].to_list()
+    v, lo, hi = (table[c] for c in ("mean_id3_gct_minus_da_eur_mwh", "low", "high"))
+    fig.add_scatter(
+        x=x,
+        y=v.to_list(),
+        error_y={
+            "type": "data",
+            "symmetric": False,
+            "array": (hi - v).to_list(),
+            "arrayminus": (v - lo).to_list(),
+            "thickness": 1.5,
+            "width": 4,
+        },
+        mode="lines+markers",
+        line={"color": SERIES[0], "width": 2},
+        marker={"color": SERIES[0], "size": 9},
+        name="mean ID3_gct - DA (95% interval)",
+        customdata=table.select("contracts", "days").to_numpy(),
+        hovertemplate=(
+            "revision %{x:.2f} GW<br>ID3_gct - DA %{y:.2f} EUR/MWh"
+            "<br>%{customdata[0]:,} contracts on %{customdata[1]} days<extra></extra>"
+        ),
+    )
+    fig.add_hline(y=0, line={"color": INK_2, "width": 1, "dash": "dash"})
+    fig.add_vline(x=0, line={"color": INK_2, "width": 1, "dash": "dash"})
+    fig.update_xaxes(
+        title_text="residual-load forecast revision H+3 - D+1, GW (bin mean; + = more load "
+        "left for dispatchable plants)"
+    )
+    fig.update_yaxes(title_text="ID3_gct - day-ahead, EUR/MWh")
+    return styled(fig, title, subtitle, legend=False)
+
+
 def auction_profile(
     table: pl.DataFrame, halt_minutes: int, liq_minutes: int, title: str, subtitle: str
 ) -> go.Figure:

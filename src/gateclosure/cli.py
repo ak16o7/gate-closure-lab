@@ -18,12 +18,20 @@ from gateclosure.analytics.config import load_analytics_config
 from gateclosure.analytics.report import write_report
 from gateclosure.analytics.run import run_analytics
 from gateclosure.config import DEFAULT_CONFIG_DIR, load_data_config
+from gateclosure.envfile import load_env_file
 from gateclosure.flow import report as flow_report
 from gateclosure.flow.config import load_flow_config
 from gateclosure.flow.disclosure import DisclosureError
 from gateclosure.flow.run import run_flow
 from gateclosure.ingest.build import build_prices, build_trades
 from gateclosure.ingest.downloader import Outcome, PoliteDownloader
+from gateclosure.ingest.esios import (
+    build_esios,
+    download_indicators,
+    esios_headers,
+    has_token,
+    load_esios_spec,
+)
 from gateclosure.ingest.omie_download import (
     DAILY_DATASETS,
     SAMPLE_DATASETS,
@@ -50,6 +58,7 @@ from gateclosure.report.results import (
 )
 from gateclosure.spec import load_market_spec, load_venue_specs
 from gateclosure.stats.bootstrap import UndefinedStatisticError, load_bootstrap_config
+from gateclosure.store import complete_delivery_dates
 from gateclosure.strategy import report as backtest_report
 from gateclosure.strategy.config import load_asset_config, load_backtest_config
 from gateclosure.strategy.run import most_divergent_day, replay_day, run_backtest
@@ -92,6 +101,7 @@ def _root(
     ] = False,
 ) -> None:
     """Gate Closure Lab: tick-replay research on continuous intraday power markets."""
+    load_env_file()
 
 
 @app.command()
@@ -127,6 +137,36 @@ def download(
 
 
 @app.command()
+def esios(
+    end: Annotated[
+        dt.datetime | None,
+        typer.Option(formats=["%Y-%m-%d"], help="Last day to fetch (default: last delivery)."),
+    ] = None,
+    config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
+) -> None:
+    """Fetch REE e·sios indicators (needs ESIOS_TOKEN) and add them to the store."""
+    data_cfg = load_data_config(config_dir)
+    spec = load_esios_spec(config_dir)
+    if not has_token(spec):
+        typer.echo(f"{spec.token_env} not set (environment or .env): skipping e·sios")
+        return
+    last = end.date() if end else _last_delivery(data_cfg.store_dir, data_cfg.store_start)
+    with PoliteDownloader(spec, data_cfg.raw_dir, headers=esios_headers(spec)) as downloader:
+        summary = download_indicators(downloader, spec, data_cfg.store_start, last, log=typer.echo)
+    counts = ", ".join(f"{o.value}={summary.count(o)}" for o in Outcome)
+    typer.echo(f"e·sios to {last}: {counts}")
+    table = build_esios(data_cfg.raw_dir, data_cfg.store_dir, spec)
+    typer.echo(f"wrote {table.height:,} e·sios values")
+    if summary.count(Outcome.FAILED):
+        raise typer.Exit(code=1)
+
+
+def _last_delivery(store_dir: Path, start: dt.date) -> dt.date:
+    days = complete_delivery_dates(store_dir, start=start)
+    return days[-1] if days else dt.datetime.now(dt.UTC).date()
+
+
+@app.command()
 def build(config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR) -> None:
     """Parse raw files into the canonical Parquet store, partitioned by delivery date."""
     data_cfg = load_data_config(config_dir)
@@ -159,6 +199,7 @@ def qa(
         bootstrap_config=load_bootstrap_config(config_dir),
         generated_on=today,
         references=load_qa_references(config_dir),
+        esios_spec=load_esios_spec(config_dir),
     )
     reports_dir.mkdir(parents=True, exist_ok=True)
     (reports_dir / "qa.md").write_bytes(result.markdown.encode("utf-8"))

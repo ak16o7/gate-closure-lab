@@ -82,6 +82,34 @@ def _window(n: _Numbers, key: str) -> str:
 # Assumptions --------------------------------------------------------------------------------
 
 
+def residual_imbalance_text(n: "_Numbers") -> str:
+    """How much of the headline's residual imbalance met a published price."""
+    total, proxy = "b3.imbalance_mwh_per_day", "b3.imbalance_proxy_mwh_per_day"
+    if not (n.has(total) and n.has(proxy)) or n.v(total) <= 0:
+        return ""
+    published = 1.0 - n.v(proxy) / n.v(total)
+    return (
+        f"For B3, {published:.1%} of the residual imbalance "
+        f"({n.v(total):.3f} MWh/day) was settled at published imbalance prices, at a cost of "
+        f"{n.v('b3.imbalance_cost_eur_per_day'):.1f} EUR/day."
+    )
+
+
+def imbalance_settlement_text(cfg: BacktestConfig) -> str:
+    premium = f"{cfg.settlement.imbalance_premium_eur_mwh:g}"
+    proxy = (
+        f"short pays max(DA, ID1_gct) + {premium}, long receives min(DA, ID1_gct) - {premium} "
+        "EUR/MWh"
+    )
+    if cfg.settlement.imbalance_prices == "esios":
+        return (
+            "settled residual at REE's published imbalance prices per 15 min (e·sios: a long "
+            "position receives the up price, a short one pays the down price, P.O. 14.4); "
+            f"where none is published, a proxy: {proxy}"
+        )
+    return f"settled residual at a proxy: {proxy}"
+
+
 def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]:
     eta = asset.one_way_efficiency
     sens = cfg.sensitivities
@@ -177,10 +205,8 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         ],
         [
             "Imbalance",
-            f"LP penalty {cfg.strategy.imbalance_penalty_eur_mwh:,.0f} EUR/MWh; settled "
-            "residual: short pays max(DA, ID1_gct) + "
-            f"{cfg.settlement.imbalance_premium_eur_mwh:g}, long receives min(DA, ID1_gct) - "
-            f"{cfg.settlement.imbalance_premium_eur_mwh:g} EUR/MWh (proxy, no ESIOS token)",
+            f"LP penalty {cfg.strategy.imbalance_penalty_eur_mwh:,.0f} EUR/MWh; "
+            + imbalance_settlement_text(cfg),
             "backtest:strategy, settlement",
         ],
         [
@@ -755,7 +781,8 @@ def render(
         "+ fee), so the passive variants are not optimised for passive execution.",
         "- **Residual imbalance.** Partial fills can leave the schedule unbalanced at gate "
         "closure. The LP keeps it near zero with a large penalty; whatever remains is settled "
-        "at the proxy above, and reported per benchmark in the scorecard.",
+        "as in the assumptions table and reported per benchmark in the scorecard. "
+        + residual_imbalance_text(n),
         "- **Auction prices.** " + auction_gap_text(missing_auctions),
         "- **Fees.** OMIE charges no fee per MWh traded: "
         + operator_fee_text(asset)
