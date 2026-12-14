@@ -5,6 +5,7 @@ How every number in this repository is produced. Parameters are read from `confi
 ## Data
 
 - **Source:** OMIE's public trade files (every continuous trade with contract, both sides' agent, unit and zone, price, quantity and match time), day-ahead and IDA prices, and OMIE's per-period continuous statistics, fetched by one polite downloader (rate-limited, cached, with a SHA-256 manifest).
+- **REE e·sios (optional):** peninsular imbalance prices per 15-minute settlement period and REE's hourly demand, wind and solar forecasts at two horizons (D+1, H+3), fetched by the same downloader with a personal token (QA report, section 18).
 - **Canonical schema:** each trade gets UTC delivery times, its gate closure from `config/markets/*.yaml`, minutes to gate closure, and flags for cross-border, ES-PT and same-agent trades ([SPEC](SPEC.md), section 3.1). Units are in column names.
 - **Time:** OMIE prints local times without a fold marker. In the repeated autumn hour a timestamp is resolved by feasibility (contract opening ≤ t ≤ gate closure); if both folds are feasible the trade is flagged ambiguous and left out of time-sensitive statistics. Counts are in [reports/qa.md](../reports/qa.md).
 - **Unit of `Cantidad`:** MW, confirmed against OMIE's published continuous totals (QA report, section 11).
@@ -24,7 +25,7 @@ How every number in this repository is produced. Parameters are read from `confi
 
 ## Microstructure analytics
 
-Term structure of volume and price variability against minutes to gate closure; gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); the continuous market around the IDA halts; cross-border coupling; concentration of agent volume (HHI, published only as aggregates). Details: [reports/analytics.md](../reports/analytics.md).
+Term structure of volume and price variability against minutes to gate closure; gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); the continuous market around the IDA halts; cross-border coupling; concentration of agent volume (HHI, published only as aggregates); with e·sios, how far REE's forecast revisions (H+3 - D+1, residual load = demand - wind - solar) explain ID3_gct - DA, walk-forward like the efficiency model. Details: [reports/analytics.md](../reports/analytics.md).
 
 ## Backtest
 
@@ -35,7 +36,7 @@ Term structure of volume and price variability against minutes to gate closure; 
 - **Fill models:** M0 naive (all at the window VWAP, no size limit); M1 taker (mark ± half-spread + impact, at most 10% of window volume); M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it); M3 hybrid (M2 until 30 minutes before gate closure, then M1).
 - **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts (rolling intrinsic) and sends orders only if the plan beats holding by more than 2 € after estimated costs.
 - **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and M2/M3; B5 perfect foresight at ID3_gct with no costs.
-- **Settlement:** residual imbalance at a proxy (day-ahead or ID1_gct, whichever hurts, ± 20 €/MWh), as no ESIOS token was available.
+- **Settlement:** residual imbalance at REE's published imbalance prices (e·sios, 15-minute settlement periods); a long position receives the up price, a short one pays the down price (P.O. 14.4; QA report, section 18).
 - **Accounting:** cash recomputed from the fills must equal the running total, and the physical schedule must equal the net position plus imbalance, every day.
 
 ## Participant flow

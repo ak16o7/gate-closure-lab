@@ -1,6 +1,6 @@
 # BESS backtest (Phase 3)
 
-Produced by `gateclosure backtest` on 2026-12-10. Every number below is read from `reports/results.json`; chart data are in `reports/backtest/*.csv`.
+Produced by `gateclosure backtest` on 2026-12-14. Every number below is read from `reports/results.json`; chart data are in `reports/backtest/*.csv`.
 
 - **Window:** complete delivery days 2025-10-01 to 2026-09-10 (N = 345 days). Days left out by config: none; for an incomplete day-ahead curve: none.
 - **Asset:** BESS 10 MW / 20 MWh; every day starts and ends at 50% state of charge, so days are independent. Full assumptions at the end.
@@ -9,25 +9,25 @@ Produced by `gateclosure backtest` on 2026-12-10. Every number below is read fro
 
 ## Headline
 
-The headline strategy (B3: day-ahead schedule, then rolling re-optimisation in the continuous market with taker fills) earns **89.5k EUR/MW/yr** (95% CI 85.7k to 93.4k).
-That is 23.2k (21.8k to 24.7k) more than day-ahead alone, and the interval excludes zero.
-The same decision rule with naive fills (M0: the whole order at the next window's VWAP, no size limit) reports 145.2k EUR/MW/yr, 62.2% more (55.7k EUR/MW/yr): the gap between what most backtests do and the taker model.
-B3 captures 103.7% of B5, the one-shot perfect-foresight schedule at realised ID3_gct prices without costs.
-B3 - B5 = 3.2k EUR/MW/yr (95% CI 0.8k to 5.8k), so B5 is not an upper bound here: a strategy that re-trades through the session can sell high and buy back low within a contract, which a single trade at one index price cannot.
+The headline strategy (B3: day-ahead schedule, then rolling re-optimisation in the continuous market with taker fills) earns **89.6k EUR/MW/yr** (95% CI 85.8k to 93.5k).
+That is 23.4k (21.9k to 24.8k) more than day-ahead alone, and the interval excludes zero.
+The same decision rule with naive fills (M0: the whole order at the next window's VWAP, no size limit) reports 145.2k EUR/MW/yr, 62.0% more (55.6k EUR/MW/yr): the gap between what most backtests do and the taker model.
+B3 captures 103.9% of B5, the one-shot perfect-foresight schedule at realised ID3_gct prices without costs.
+B3 - B5 = 3.3k EUR/MW/yr (95% CI 0.9k to 5.9k), so B5 is not an upper bound here: a strategy that re-trades through the session can sell high and buy back low within a contract, which a single trade at one index price cannot.
 
 | Benchmark | EUR/MW/yr | 95% CI | Cycles/day | Discharged MWh/day | Daily P&L P5 | P95 | Worst day | Residual imbalance MWh/day | Execution cost EUR/MWh |
 |---|---|---|---|---|---|---|---|---|---|
 | B0 day-ahead only (ex post) | 66.3k | 62.9k to 69.7k | 1.58 | 29.6 | 461 | 3,355 | 199 | 0.000 | n/a |
 | B1 B0 + intraday auctions (ex post) | 77.7k | 74.2k to 81.3k | 1.79 | 33.6 | 686 | 3,741 | 314 | 0.000 | n/a |
-| B2 B0 + continuous, M0 naive fills | 145.2k | 139.9k to 150.3k | 1.87 | 35.2 | 1,988 | 6,340 | 1,300 | 0.014 | 1.32 |
-| B3 B0 + continuous, M1 taker fills (headline) | 89.5k | 85.7k to 93.4k | 1.88 | 35.2 | 877 | 4,146 | 432 | 0.165 | 1.69 |
-| B4 B0 + continuous, M2 passive fills | 69.5k | 66.0k to 73.1k | 1.88 | 35.3 | 498 | 3,448 | -208 | 1.153 | -0.83 |
-| B4 B0 + continuous, M3 hybrid fills | 74.9k | 71.3k to 78.5k | 1.87 | 35.1 | 624 | 3,557 | 93 | 0.241 | 0.13 |
+| B2 B0 + continuous, M0 naive fills | 145.2k | 139.9k to 150.3k | 1.87 | 35.2 | 1,988 | 6,341 | 1,302 | 0.014 | 1.32 |
+| B3 B0 + continuous, M1 taker fills (headline) | 89.6k | 85.8k to 93.5k | 1.88 | 35.2 | 879 | 4,147 | 433 | 0.165 | 1.69 |
+| B4 B0 + continuous, M2 passive fills | 70.2k | 66.8k to 73.9k | 1.88 | 35.3 | 455 | 3,449 | -198 | 1.153 | -0.83 |
+| B4 B0 + continuous, M3 hybrid fills | 75.1k | 71.5k to 78.7k | 1.87 | 35.1 | 644 | 3,565 | 94 | 0.241 | 0.13 |
 | B5 perfect foresight at ID3_gct, no costs | 86.3k | 82.6k to 89.8k | 1.98 | 37.2 | 818 | 3,890 | 251 | 0.000 | n/a |
 
-## Continuous trading with taker fills adds 23.2k EUR/MW/yr over day-ahead alone; naive fills would report 62.2% more than the taker model
+## Continuous trading with taker fills adds 23.4k EUR/MW/yr over day-ahead alone; naive fills would report 62.0% more than the taker model
 
-![Continuous trading with taker fills adds 23.2k EUR/MW/yr over day-ahead alone; naive fills would report 62.2% more than the taker model](figures/backtest_waterfall.png)
+![Continuous trading with taker fills adds 23.4k EUR/MW/yr over day-ahead alone; naive fills would report 62.0% more than the taker model](figures/backtest_waterfall.png)
 
 [Interactive version](figures/backtest_waterfall.html)
 
@@ -36,13 +36,13 @@ B3 - B5 = 3.2k EUR/MW/yr (95% CI 0.8k to 5.8k), so B5 is not an upper bound here
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
 | B1 - B0 (auctions, ex post) | 11,481.76 | 10,818.63 to 12,194.60 | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B3 - B0 (continuous, M1) | 23,235.96 | 21,757.04 to 24,692.95 | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B4 M2 - B0 (passive) | 3,213.10 | 1,858.73 to 4,504.34 | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B4 M3 - B0 (hybrid) | 8,595.68 | 7,660.51 to 9,543.90 | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B2 - B3 (fill-model inflation) | 55,683.14 | 52,964.80 to 58,732.70 | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| (B2 - B3) / B3 | 62.2% | 58.3% to 66.5% | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B3 / B5 (capture ratio) | 103.7% | 100.9% to 106.8% | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B3 - B5 | 3,211.50 | 771.99 to 5,750.17 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B3 - B0 (continuous, M1) | 23,363.79 | 21,877.67 to 24,829.83 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B4 M2 - B0 (passive) | 3,950.17 | 2,581.06 to 5,272.33 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B4 M3 - B0 (hybrid) | 8,801.90 | 7,854.96 to 9,760.09 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B2 - B3 (fill-model inflation) | 55,566.29 | 52,853.83 to 58,618.66 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| (B2 - B3) / B3 | 62.0% | 58.1% to 66.2% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B3 / B5 (capture ratio) | 103.9% | 101.0% to 106.9% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B3 - B5 | 3,339.33 | 897.70 to 5,882.26 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 
 ## Continuous trading beats day-ahead alone in every month
 
@@ -76,21 +76,21 @@ One setting at a time around the defaults; everything else as in the assumptions
 
 | Parameter | Value | B3 EUR/MW/yr | 95% CI | B3 - B0 EUR/MW/yr | 95% CI |
 |---|---|---|---|---|---|
-| Degradation (EUR/MWh discharged) | 0 | 94.2k | 90.3k to 98.1k | 23.4k | 21.9k to 24.9k |
-| Degradation (EUR/MWh discharged) | 4 (default) | 89.5k | 85.7k to 93.4k | 23.2k | 21.8k to 24.7k |
-| Degradation (EUR/MWh discharged) | 8 | 84.5k | 80.6k to 88.4k | 22.4k | 20.9k to 23.9k |
-| Duration (h, at 10 MW) | 1 | 51.3k | 49.2k to 53.5k | 15.5k | 14.5k to 16.5k |
-| Duration (h, at 10 MW) | 2 (default) | 89.5k | 85.7k to 93.4k | 23.2k | 21.8k to 24.7k |
-| Duration (h, at 10 MW) | 4 | 144.7k | 138.0k to 151.5k | 28.6k | 27.0k to 30.2k |
-| Fee (EUR/MWh per side) | 0 (default) | 89.5k | 85.7k to 93.4k | 23.2k | 21.8k to 24.7k |
-| Fee (EUR/MWh per side) | 0.1 | 88.4k | 84.6k to 92.3k | 22.4k | 20.9k to 23.9k |
-| Fee (EUR/MWh per side) | 0.3 | 86.4k | 82.6k to 90.3k | 20.9k | 19.4k to 22.3k |
-| Participation cap π | 0.05 | 85.4k | 81.6k to 89.3k | 19.2k | 18.0k to 20.4k |
-| Participation cap π | 0.1 (default) | 89.5k | 85.7k to 93.4k | 23.2k | 21.8k to 24.7k |
-| Participation cap π | 0.25 | 91.7k | 87.8k to 95.6k | 25.5k | 23.7k to 27.1k |
-| Decision step Δ (min) | 5 | 90.3k | 86.5k to 94.2k | 24.1k | 22.6k to 25.6k |
-| Decision step Δ (min) | 15 (default) | 89.5k | 85.7k to 93.4k | 23.2k | 21.8k to 24.7k |
-| Decision step Δ (min) | 60 | 84.1k | 80.4k to 87.8k | 17.8k | 16.7k to 19.0k |
+| Degradation (EUR/MWh discharged) | 0 | 94.4k | 90.5k to 98.3k | 23.6k | 22.1k to 25.1k |
+| Degradation (EUR/MWh discharged) | 4 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
+| Degradation (EUR/MWh discharged) | 8 | 84.6k | 80.7k to 88.6k | 22.5k | 21.1k to 24.0k |
+| Duration (h, at 10 MW) | 1 | 51.5k | 49.3k to 53.6k | 15.6k | 14.6k to 16.7k |
+| Duration (h, at 10 MW) | 2 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
+| Duration (h, at 10 MW) | 4 | 144.8k | 138.1k to 151.6k | 28.7k | 27.1k to 30.3k |
+| Fee (EUR/MWh per side) | 0 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
+| Fee (EUR/MWh per side) | 0.1 | 88.6k | 84.7k to 92.4k | 22.5k | 21.1k to 24.0k |
+| Fee (EUR/MWh per side) | 0.3 | 86.6k | 82.7k to 90.4k | 21.0k | 19.6k to 22.4k |
+| Participation cap π | 0.05 | 85.7k | 81.8k to 89.5k | 19.4k | 18.3k to 20.6k |
+| Participation cap π | 0.1 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
+| Participation cap π | 0.25 | 91.8k | 87.9k to 95.7k | 25.5k | 23.8k to 27.2k |
+| Decision step Δ (min) | 5 | 90.5k | 86.7k to 94.4k | 24.2k | 22.7k to 25.8k |
+| Decision step Δ (min) | 15 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
+| Decision step Δ (min) | 60 | 84.1k | 80.5k to 87.9k | 17.9k | 16.8k to 19.1k |
 
 ## Spread estimates and the fallback
 
@@ -109,7 +109,7 @@ The Roll estimator itself prices 42.5% of the tradable contract-steps; the rest 
 
 - **Ex post benchmarks.** B0 trades the day-ahead price as a price taker; B1 then re-optimises at the realised IDA1-3 clearing prices. Neither could be executed exactly like this: a bid sets or meets a price it does not know in advance.
 - **One decision rule.** B2, B3 and both B4 variants place the same orders given the same state; only fills differ. The rule prices trades with the taker cost (half-spread + fee), so the passive variants are not optimised for passive execution.
-- **Residual imbalance.** Partial fills can leave the schedule unbalanced at gate closure. The LP keeps it near zero with a large penalty; whatever remains is settled at the proxy above, and reported per benchmark in the scorecard.
+- **Residual imbalance.** Partial fills can leave the schedule unbalanced at gate closure. The LP keeps it near zero with a large penalty; whatever remains is settled as in the assumptions table and reported per benchmark in the scorecard. For B3, 100.0% of the residual imbalance (0.165 MWh/day) was settled at published imbalance prices, at a cost of 11.2 EUR/day.
 - **Auction prices.** 45 auction-days have no price; OMIE published no result (the file holds only `MARGINALPIBC;` and `*`) for 43: 2025-10-08 IDA1, 2025-10-15 IDA1, 2025-10-27 IDA1, 2025-11-01 IDA1, 2025-11-14 IDA1, 2025-11-25 IDA1, 2025-11-30 IDA1, 2025-12-10 IDA1, 2025-12-31 IDA1, 2026-01-14 IDA1, 2026-01-15 IDA1, 2026-01-16 IDA1, 2026-01-20 IDA1, 2026-03-20 IDA1, 2026-04-01 IDA1, 2026-04-01 IDA3, 2026-04-16 IDA1, 2026-04-16 IDA2, 2026-04-17 IDA1, 2026-04-22 IDA2, 2026-04-22 IDA3, 2026-05-07 IDA1, 2026-05-14 IDA1, 2026-05-18 IDA1, 2026-05-21 IDA1, 2026-06-17 IDA1, 2026-06-19 IDA1, 2026-06-27 IDA1, 2026-07-16 IDA1, 2026-07-24 IDA1, 2026-07-30 IDA1, 2026-08-04 IDA1, 2026-08-05 IDA1, 2026-08-07 IDA1, 2026-08-09 IDA1, 2026-08-10 IDA1, 2026-08-11 IDA1, 2026-08-14 IDA1, 2026-08-18 IDA2, 2026-08-19 IDA1, 2026-08-27 IDA2, 2026-09-01 IDA1, 2026-09-05 IDA1; the file is missing on OMIE's server (HTTP 404, every version) for 2: 2026-03-17 IDA1, 2026-08-12 IDA1. B1 skips that auction on those days.
 - **Fees.** OMIE charges no fee per MWh traded: OMIE operator fee 13.31 EUR per MW of available power per month from 2025-01-01 (117 EUR/MW/yr at 73% availability); 14.36 EUR per MW of available power per month from 2026-01-01 (126 EUR/MW/yr at 73% availability) (reports/qa.md, section 14). A fee per MWh, as a representative or clearing member might charge, is priced in the sensitivity rows.
 - **Checks.** Over every benchmark and day, cash recomputed from the trade rows differs from the running total by at most 1.8e-12 EUR, and the physical schedule differs from the net position plus imbalance by at most 7.3e-12 MWh.
@@ -133,5 +133,5 @@ The Roll estimator itself prices 42.5% of the tradable contract-steps; the rest 
 | Volatility sigma | std of trade-to-trade price changes over the same window (at least 10), else the same kind of fallback | `config/backtest/default.yaml` (`costs`) |
 | Fill models | M1 price = mark ± (half-spread + kappa sigma sqrt(q/V)), kappa = 1; fills at most π = 10% of the volume V in (t, t + Δ]; M2 passive limit at mark ∓ half-spread; M3 switches to M1 30 min before gate closure | `config/backtest/default.yaml` (`fills`) |
 | Order rule | re-solve the LP each step; send the change only if it beats doing nothing by more than 2 EUR after costs | `config/backtest/default.yaml` (`strategy`) |
-| Imbalance | LP penalty 10,000 EUR/MWh; settled residual: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh (proxy, no ESIOS token) | `config/backtest/default.yaml` (`strategy`, `settlement`) |
+| Imbalance | LP penalty 10,000 EUR/MWh; settled residual at REE's published imbalance prices per 15 min (e·sios: a long position receives the up price, a short one pays the down price, P.O. 14.4); where none is published, a proxy: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh | `config/backtest/default.yaml` (`strategy`, `settlement`) |
 | Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8 | `config/backtest/default.yaml` (`sensitivities`) |

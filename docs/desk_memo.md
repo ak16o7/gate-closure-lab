@@ -6,15 +6,15 @@ For heads of intraday desks and battery optimisers. Each finding gives the tradi
 
 - **Finding.** Filling every order at the window VWAP, with no size limit, reports far more value than paying the spread and impact on a participation-capped share of the tape.
 - **Trading implication.** Any continuous-intraday business case for a battery should state its fill model; without one, discount the intraday uplift heavily.
-- **Size.** B2 - B3 = 55.7k €/MW/yr (95% CI 53.0k to 58.7k; N = 345 delivery days, 2025-10-01 to 2026-09-10); naive fills report 62.2% more than taker fills.
+- **Size.** B2 - B3 = 55.6k €/MW/yr (95% CI 52.9k to 58.6k; N = 345 delivery days, 2025-10-01 to 2026-09-10); naive fills report 62.0% more than taker fills.
 - **Caveat.** Every fill model is an assumption about orders the data does not show: OMIE publishes trades, not the order book.
 
 ### 2. The continuous market still pays after realistic execution
 
 - **Finding.** Re-optimising every 15 minutes on top of the day-ahead schedule, paying the half-spread, impact and fees and taking at most 10% of the tape's volume per step, earns more than the day-ahead schedule alone.
 - **Trading implication.** Keep a battery's day-ahead schedule open to the continuous market; the value is in re-optimising, not in forecasting the price.
-- **Size.** B3 - B0 = 23.2k €/MW/yr (95% CI 21.8k to 24.7k; N = 345 delivery days, 2025-10-01 to 2026-09-10).
-- **Caveat.** Residual imbalance is settled at a proxy, not at ESIOS imbalance prices, and any fee per MWh (OMIE charges none) is a sensitivity, not part of the headline.
+- **Size.** B3 - B0 = 23.4k €/MW/yr (95% CI 21.9k to 24.8k; N = 345 delivery days, 2025-10-01 to 2026-09-10).
+- **Caveat.** Residual imbalance is settled at REE's published imbalance prices (e·sios, 15-minute settlement periods), and any fee per MWh (OMIE charges none) is a sensitivity, not part of the headline.
 
 ### 3. Liquidity and price risk peak in the last hour before gate closure
 
@@ -28,7 +28,7 @@ For heads of intraday desks and battery optimisers. Each finding gives the tradi
 - **Finding.** Walk-forward by month, recent VWAP and drift explain almost none of the move to ID3_gct at any decision time.
 - **Trading implication.** The intraday edge is information (forecast updates, flows) and flexibility, not charting the price; do not pay for a price-path model.
 - **Size.** Best out-of-sample R², at 360 min before gate closure: 0.024 (95% CI -0.015 to 0.064; N = 498 delivery days, 2025-05-01 to 2026-09-10).
-- **Caveat.** A linear model on price features only; fundamentals (ESIOS forecast revisions) need a token this run did not have.
+- **Caveat.** A linear model on price features only. REE's forecast revisions (demand, wind, solar; H+3 - D+1) explain only a small part of ID3_gct - DA: out-of-sample R² 3.3% (95% CI 1.3% to 5.2%; N = 284 delivery days, 2025-12-01 to 2026-09-10), and the H+3 forecast is made inside the ID3 window, so it explains the late price rather than predicting it (analytics report, section G).
 
 ### 5. Cross-border flow is informed; solar selling is not
 

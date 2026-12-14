@@ -1,6 +1,6 @@
 # Microstructure analytics (Phase 2)
 
-Produced by `gateclosure analytics` on 2026-12-10. Every number below is read from `reports/results.json`; chart data are in `reports/analytics/*.csv`.
+Produced by `gateclosure analytics` on 2026-12-14. Every number below is read from `reports/results.json`; chart data are in `reports/analytics/*.csv`.
 
 - **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days); days left out by config: none.
 - **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics use trades with an ES leg, as OMIE's published ES prices do; volume and flow statistics use every trade once.
@@ -235,6 +235,33 @@ Produced by `gateclosure analytics` on 2026-12-10. Every number below is read fr
 | HHI, 480+ min before gate closure | 1,410.08 | 1,346.94 to 1,472.25 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
 - Each Iberian leg credits its energy to its agent; the foreign leg of a cross-border trade has no agent and is left out. HHI = 10,000 x the sum of squared agent shares, per delivery day and bucket, then averaged over days.
+
+## G. Fundamentals: does forecast news explain the late price?
+
+### 9. Each GW of residual load above the day-ahead forecast lifts the late price by 2.0 €/MWh, but forecast news explains only 3.3% of its spread to day-ahead
+
+![Each GW of residual load above the day-ahead forecast lifts the late price by 2.0 €/MWh, but forecast news explains only 3.3% of its spread to day-ahead](figures/fundamentals.png)
+
+*2025-10-01 to 2026-09-10 · N = 345 delivery days · REE forecasts H+3 - D+1, peninsular Spain*
+
+**Trading implication.** Forecast news moves the late price in the expected direction (the slope's interval excludes zero), yet most of the spread to day-ahead is something else: a desk that tracks REE's revisions knows which way to lean, not how far the price will go.
+
+| Statistic | Value | 95% CI | N | Window |
+|---|---|---|---|---|
+| Slope on residual-load revision, €/MWh per GW | 1.97 | 1.42 to 2.52 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Slope on wind revision alone, €/MWh per GW | -5.20 | -6.60 to -3.79 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Slope on solar PV revision alone, €/MWh per GW | -1.42 | -2.07 to -0.76 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Slope on demand revision alone, €/MWh per GW | 2.46 | 0.60 to 4.19 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Out-of-sample R² vs zero forecast (demand, wind, solar) | 3.3% | 1.3% to 5.2% | 284 delivery days | 2025-12-01 to 2026-09-10 |
+| Out-of-sample R² vs training mean (demand, wind, solar) | 2.9% | 1.4% to 4.4% | 284 delivery days | 2025-12-01 to 2026-09-10 |
+| Out-of-sample R² vs zero forecast (residual load only) | 2.5% | 0.6% to 4.3% | 284 delivery days | 2025-12-01 to 2026-09-10 |
+| Mean ID3_gct - DA, €/MWh | -1.89 | -2.90 to -0.86 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Mean \|residual-load revision\|, GW | 0.97 | 0.92 to 1.02 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+
+- REE's forecasts for peninsular Spain (e·sios 1775 to 1780): D+1 is published before 11:00 the day before, one hour before the day-ahead auction closes; H+3 is made three hours before each hour. Revision = H+3 - D+1 of the contract's delivery hour, in GW; residual load = demand - wind - solar PV.
+- Timing: an hour's H+3 forecast is made while the ID3 window (the three hours before gate closure) is open, so the revisions explain the late price; they are not a signal available when the window opens.
+- Slopes: OLS of ID3_gct - DA on one revision at a time over the whole window. R²: OLS on demand, wind and solar revisions, refitted for each month on all earlier months (first test month after 2 training months), scored against a zero forecast (ID3_gct = DA) and against the training mean.
+- Bins in the chart group contracts by residual-load revision; each point is the bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.
 
 ## Settings
 
