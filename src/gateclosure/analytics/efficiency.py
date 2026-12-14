@@ -3,22 +3,22 @@
 For each tau, a contract's decision time is t = GC - tau. Features see only trades with
 trade_ts_utc < t (`trades_before`, enforced again inside `decision_features`):
 
-* vwap_tau: VWAP over [t - w, t), w = vwap_window_minutes; a contract without trades in that
-  window has no price at t and drops out;
+* vwap_tau: VWAP over [t - w, t), w = vwap_window_minutes. A contract without trades in that
+  window has no price at t and drops out
 * drift: vwap_tau minus the VWAP over [t - w - d, t - w), d = drift_window_minutes
-  (0 when that window is empty, with has_prior = 0);
-* da_gap: day-ahead price minus vwap_tau;
-* log_energy_so_far: log(1 + MWh traded in the contract before t);
-* hour of delivery (local), one-hot;
+  (0 when that window is empty, with has_prior = 0)
+* da_gap: day-ahead price minus vwap_tau
+* log_energy_so_far: log(1 + MWh traded in the contract before t)
+* hour of delivery (local), one-hot
 * halt_ahead: a scheduled auction halt for the contract's delivery day starts before gate
   closure and ends after t (the auction calendar is known in advance).
 
 Target: ID1_gct - vwap_tau. When tau is shorter than the ID1 window, part of that window lies
-before t and is already known; the target then uses only the part at or after t (VWAP over
+before t and is already known. The target then uses only the part at or after t (VWAP over
 [max(t, GC - 1h), GC]), so a zero forecast is the martingale benchmark at every tau.
 
 Model: ordinary least squares, walk-forward by month with an expanding window. Out-of-sample
-R^2 = 1 - SSE(model) / SSE(zero forecast); the hit rate is the share of correct signs.
+R^2 = 1 - SSE(model) / SSE(zero forecast). The hit rate is the share of correct signs.
 """
 
 import datetime as dt
@@ -66,7 +66,7 @@ def decision_features(
 ) -> pl.DataFrame:
     """Features at each contract's decision time, from `past` trades only.
 
-    `past` must carry decision_utc (see `trades_before`); trades at or after it are ignored.
+    `past` must carry decision_utc (see `trades_before`). Trades at or after it are ignored.
     """
     w = pl.duration(minutes=config.vwap_window_minutes)
     wd = pl.duration(minutes=config.vwap_window_minutes + config.drift_window_minutes)
@@ -113,7 +113,7 @@ def targets(zone_trades: pl.DataFrame, decisions: pl.DataFrame, id1_minutes: int
 
 
 def observations(features: pl.DataFrame, target: pl.DataFrame) -> pl.DataFrame:
-    """Contracts with both features and a target; y_eur_mwh = target - vwap_tau."""
+    """Contracts with both features and a target, with y_eur_mwh = target - vwap_tau."""
     return (
         features.join(target, on="delivery_start_utc")
         .filter(pl.col("target_vwap_eur_mwh").is_not_null())

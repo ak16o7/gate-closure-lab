@@ -28,7 +28,7 @@ These facts were checked on samples in Dec 2026. Re-verify each one on the full 
 
 - Listing page: `https://www.omie.es/en/file-access-list?dir=Transactions+made+in+the+continuous+intraday+market&parents=%2FContinuous+Intraday+Market%2F2.+Programmes&realdir=trades`
 - Download: `https://www.omie.es/en/file-download?parents=trades&filename=trades_YYYYMM.zip`
-- Monthly ZIPs exist from `201806` onward. The publication lag is about 90 days: on 2026-12-09 the newest file was `trades_202609.zip`, holding days 01–10, and it grows daily.
+- Monthly ZIPs exist from `201806` onward. The publication lag is about 90 days: on 2026-12-09 the newest file was `trades_202609.zip`, holding days 01 to 10, and it grows daily.
 - Each ZIP holds one file per session day, named `trades_YYYYMMDD.1`.
 
 ### 2.2 Trades: format
@@ -76,7 +76,7 @@ These facts were checked on samples in Dec 2026. Re-verify each one on the full 
   - **Verify which column is PT and which is ES.** Find days where the two differ, and cross-check against the OMIE website or ENTSO-E.
 - **Intraday auctions**
   - File: `parents=marginalpibc`, `filename=marginalpibc_YYYYMMDDSS.1`, with `SS` = `01`, `02`, `03` for IDA1, IDA2, IDA3.
-  - IDA3 covers periods 49–96 only.
+  - IDA3 covers periods 49 to 96 only.
   - A file that contains only `MARGINALPIBC;` and `*` means there was no result for that session (seen for 2026-09-01, session 01).
 - **Missing files** return HTTP 404 with an HTML body. The downloader must check the status **and** that the body is not HTML.
 - **Mapping periods to time:** convert local midnight of the delivery day to UTC, then add (k−1)×15 min in absolute time (or ×60 min for hourly data). This is correct for days with 92, 96 or 100 periods. Never do wall-clock arithmetic.
@@ -86,7 +86,7 @@ These facts were checked on samples in Dec 2026. Re-verify each one on the full 
 | Date | Change |
 |---|---|
 | 2018-06 | SIDC (XBID) goes live for MIBEL, alongside six regional intraday auctions |
-| 2024-06-13 | Pan-European intraday auctions (IDA1–3) start |
+| 2024-06-13 | Pan-European intraday auctions (IDA1 to IDA3) start |
 | 2025-03-19 | 15-minute products in the intraday market, including continuous |
 | 2025-10-01 | 15-minute day-ahead |
 | TBD | 96 continuous rounds |
@@ -99,7 +99,7 @@ These facts were checked on samples in Dec 2026. Re-verify each one on the full 
 
 ```
 gate-closure-lab/
-  pyproject.toml  uv.lock  Makefile  README.md  CLAUDE.md
+  pyproject.toml  uv.lock  Makefile  README.md  LICENSE
   config/
     markets/es.yaml  pt.yaml  de_lu.yaml     # MarketSpec per bidding zone
     assets/bess_default.yaml                 # asset + cost assumptions
@@ -119,10 +119,10 @@ gate-closure-lab/
     flow/                # archetypes, markouts, liquidity provision
     report/              # charts, results.json, README table injection
     cli.py               # typer: download, build, qa, analytics, backtest, flow, report
-  tests/                 # unit + property tests on synthetic fixtures; golden tests on real samples (skipped in CI)
+  tests/                 # unit + property tests on synthetic fixtures, golden tests on real samples (skipped in CI)
   docs/                  # SPEC.md, methodology.md, desk_memo.md, limitations.md, porting_to_germany.md
   data/                  # gitignored
-  reports/               # generated; only aggregate outputs are committed
+  reports/               # generated, only aggregate outputs are committed
 ```
 
 ### 3.1 Canonical trade schema
@@ -135,12 +135,12 @@ All timestamps are timezone-aware UTC internally. Local time is used only at I/O
 
 A pydantic model, loaded from YAML. It holds:
 
-- timezone and area EIC codes;
-- product durations;
-- gate-closure rules with effective dates (per hour-round or per product; offset in minutes; scope: intrazonal, cross-zonal or within a control area);
-- auction halts (times, and whether continuous trading halts);
-- the contract opening rule;
-- the imbalance settlement period;
+- timezone and area EIC codes
+- product durations
+- gate-closure rules with effective dates (per hour-round or per product, offset in minutes, scope: intrazonal, cross-zonal or within a control area),
+- auction halts (times, and whether continuous trading halts)
+- the contract opening rule
+- the imbalance settlement period
 - the imbalance price source.
 
 Nothing market-specific may be hard-coded outside `config/markets/*.yaml`.
@@ -181,25 +181,25 @@ Each phase ends the same way:
 - Parquet store partitioned by delivery date.
 
 **Synthetic fixtures** must reproduce every quirk in Section 2:
-- latin-1 and decimal comma;
-- timestamps with the time part missing;
-- A/B contract labels;
-- ambiguous fall-back timestamps;
-- unordered rows;
-- blank sides and self-trades;
-- empty `*` auction files;
+- latin-1 and decimal comma
+- timestamps with the time part missing
+- A/B contract labels
+- ambiguous fall-back timestamps
+- unordered rows
+- blank sides and self-trades
+- empty `*` auction files
 - HTML 404 pages.
 
 **`reports/qa.md`** covers:
-- rows and volume per day;
-- duplicates;
-- trades after gate closure (**must be 0**);
-- period counts per day (92/96/100 for day-ahead);
-- detected halts;
-- price range;
-- missing days;
-- ambiguous timestamps;
-- the gate-closure regime detected per month;
+- rows and volume per day
+- duplicates
+- trades after gate closure (**must be 0**)
+- period counts per day (92/96/100 for day-ahead)
+- detected halts
+- price range
+- missing days
+- ambiguous timestamps
+- the gate-closure regime detected per month
 - the unit decision for `Cantidad`, with its source.
 
 **Acceptance**
@@ -214,8 +214,8 @@ Each item produces one chart and numbers in `results.json`. In the report, each 
 **A. Term structure.** Volume share, trade count and the standard deviation of price changes (in €/MWh, never log returns, because prices go negative), as a function of **minutes to gate closure**. Show a version by minutes to delivery next to it, to make the point.
 
 **B. Indices.** Gate-closure-relative indices:
-- `IDFull`: VWAP of the whole session;
-- `ID3_gct`: VWAP over [gate closure − 3h, gate closure];
+- `IDFull`: VWAP of the whole session
+- `ID3_gct`: VWAP over [gate closure − 3h, gate closure]
 - `ID1_gct`: VWAP over [gate closure − 1h, gate closure].
 
 Also compute the EPEX-style delivery-relative ID3 and ID1, to show why they break here: in Iberia the last hour before delivery is empty. Then give the distribution of `ID3_gct − DA` by delivery hour and month, its tails, and the share of quarter-hours where |spread| > 20 €/MWh.
@@ -226,9 +226,9 @@ Also compute the EPEX-style delivery-relative ID3 and ID1, to show why they brea
 - Report out-of-sample R² and the hit rate, with confidence intervals. Report a null result honestly. A null result is a finding: the edge is not in price history.
 
 **D. Auctions.** Around the IDA2 and IDA3 halts:
-- liquidity in the 20 min before and after;
-- the price jump across the halt (VWAP over 10 min after minus VWAP over 10 min before);
-- continuous VWAP compared with the IDA clearing price;
+- liquidity in the 20 min before and after
+- the price jump across the halt (VWAP over 10 min after minus VWAP over 10 min before)
+- continuous VWAP compared with the IDA clearing price
 - whether the convergence is predictable.
 
 **E. Coupling.**
@@ -258,11 +258,11 @@ Also compute the EPEX-style delivery-relative ID3 and ID1, to show why they brea
 |---|---|---|
 | Power / energy | 10 MW / 20 MWh | 1h, 4h durations |
 | Round-trip efficiency | 88%, split as √η per direction | |
-| SoC bounds | 5–95% | |
+| SoC bounds | 5 to 95% | |
 | Initial / terminal SoC | 50% / 50% at the horizon end | |
 | Cycles | at most 2 full cycles per delivery day | |
 | Degradation cost | 4 €/MWh discharged | 0 and 8 €/MWh |
-| Exchange and clearing fee | from OMIE's published tariff, cited; if not found, 0.10 €/MWh per side, flagged as a placeholder | 0 and 0.30 €/MWh |
+| Exchange and clearing fee | from OMIE's published tariff, cited. If not found, 0.10 €/MWh per side, flagged as a placeholder | 0 and 0.30 €/MWh |
 | Minimum order size | 0.1 | |
 
 **Decision process**
@@ -277,7 +277,7 @@ Also compute the EPEX-style delivery-relative ID3 and ID1, to show why they brea
    - Order the delta only if its expected gain beats costs plus a hysteresis buffer.
    - Fills come from the fill model over (t, t+Δ]. Then update the position and continue.
    - Partial fills create leg risk. The next solve absorbs it.
-4. **Settlement:** residual imbalance is settled at a configurable conservative proxy, or at the ESIOS imbalance price if a token is available. Report residual imbalance in MWh; the target is about 0.
+4. **Settlement:** residual imbalance is settled at a configurable conservative proxy, or at the ESIOS imbalance price if a token is available. Report residual imbalance in MWh. The target is about 0.
 
 **Fill models** (`execution/`)
 
@@ -346,11 +346,11 @@ Present them as one compact table or heatmap.
 **Archetypes**
 - First try official unit master data: OMIE agent and unit lists, or the REE/ESIOS programming-unit list with technology. Document the source and how much of the data it covers.
 - If that fails or covers too little, cluster agents by behaviour. Features:
-  - trades per day and median size;
-  - buy share and two-sidedness (share of contracts traded in both directions);
-  - inventory turnover;
-  - share of volume in the last hour before gate closure;
-  - delivery-hour profile, e.g. share in solar hours;
+  - trades per day and median size
+  - buy share and two-sidedness (share of contracts traded in both directions)
+  - inventory turnover
+  - share of volume in the last hour before gate closure
+  - delivery-hour profile, e.g. share in solar hours
   - cross-border share and self-trade share.
 - Use GMM or KMeans, choose k by BIC or silhouette, and check stability with bootstrap re-clustering and the adjusted Rand index.
 - Name the clusters by behaviour, for example "two-sided traders", "solar-heavy sellers", "evening buyers", "BESS-like cyclers".
@@ -373,18 +373,18 @@ Present them as one compact table or heatmap.
 ### Phase 5: Portability and polish
 
 **Germany (`de_lu.yaml`)**
-- timezone Europe/Berlin;
-- 60, 30 and 15-minute products, plus blocks;
-- intrazonal gate closure 30 min before the start of each product's delivery, and 5 min within a control area;
-- cross-zonal gate closure 60 min, as a parameter, since the EU market reform aims for 30;
-- continuous trading continues intrazonally during the IDAs, because there are several NEMOs;
+- timezone Europe/Berlin
+- 60, 30 and 15-minute products, plus blocks
+- intrazonal gate closure 30 min before the start of each product's delivery, and 5 min within a control area
+- cross-zonal gate closure 60 min, as a parameter, since the EU market reform aims for 30
+- continuous trading continues intrazonally during the IDAs, because there are several NEMOs
 - imbalance: reBAP, 15 min.
 
 **Position ledger** at 15-minute resolution. An hourly product equals 4 quarter-hour legs and a 30-minute product equals 2. Test it on a synthetic German fixture with overlapping products, together with the gate-closure logic.
 
 **Adapters**
 - A `TradesAdapter` protocol, with an `OmieTradesAdapter` and an `EpexTradesAdapter`.
-- The EPEX adapter's field mapping is documented from EPEX's public file specification. It runs on the synthetic fixture only; no proprietary data goes into the repo.
+- The EPEX adapter's field mapping is documented from EPEX's public file specification. It runs on the synthetic fixture only. No proprietary data goes into the repo.
 
 **Optional, only if tokens are in the environment** (never commit tokens)
 - `ENTSOE_TOKEN`: day-ahead prices for DE-LU, to compare a day-ahead-only BESS baseline in Spain and Germany.
@@ -394,7 +394,7 @@ Present them as one compact table or heatmap.
 - `README.md`: see Section 5.
 - `docs/methodology.md`.
 - `docs/desk_memo.md`: one page, five findings. Each finding has the form: finding → trading implication → size with confidence interval → caveat.
-- `docs/limitations.md`, written bluntly: no order book; ex-post auction legs; the unit question for `Cantidad`; the cross-border interpretation; the 90-day lag; the fill-model assumptions; the OMIE data terms.
+- `docs/limitations.md`, written bluntly: no order book, ex-post auction legs, the unit question for `Cantidad`, the cross-border interpretation, the 90-day lag, the fill-model assumptions and the OMIE data terms.
 - `docs/porting_to_germany.md`.
 
 ## 5. README contract (generated, never hand-typed numbers)

@@ -4,7 +4,7 @@ Every figure in the README and the docs is rendered from this file, never typed 
 Every statistic carries its N, what N counts, and the window it was computed over, and the
 only confidence intervals it accepts are block-bootstrap intervals by delivery day.
 
-The transforms here are pure; only `load_results` and `save_results` touch the disk.
+The transforms here are pure. Only `load_results` and `save_results` touch the disk.
 """
 
 import datetime as dt
@@ -96,7 +96,7 @@ class Results(_Frozen):
         valid = {str(p) for p in range(FIRST_PHASE, LAST_PHASE + 1)}
         unknown = sorted(set(phases) - valid)
         if unknown:
-            raise ValueError(f"unknown phase keys {unknown}; expected {sorted(valid)}")
+            raise ValueError(f"unknown phase keys {unknown}, expected {sorted(valid)}")
         return phases
 
     @field_validator("metrics")
@@ -128,7 +128,7 @@ def dumps_results(results: Results) -> str:
 
 
 def load_results(path: Path) -> Results:
-    """Read results.json; a missing file is an empty result set."""
+    """Read results.json. A missing file is an empty result set."""
     if not path.exists():
         return Results()
     return Results.model_validate_json(path.read_bytes())

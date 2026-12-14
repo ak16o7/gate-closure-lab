@@ -104,7 +104,7 @@ class DayResult:
     # Imbalance cost against closing at the late price (ID1_gct, else day-ahead): what the
     # residual imbalance cost beyond its value at that price, EUR.
     imbalance_vs_late_eur: float
-    # The same, as the decisions expected it (premiums x MWh); 0 without premiums.
+    # The same, as the decisions expected it (premiums x MWh). 0 without premiums.
     imbalance_expected_eur: float
     discharge_mwh: float
     cycles: float
@@ -190,7 +190,7 @@ def decide(
     Returns the orders and the objective of holding the current positions (cached by the
     caller until a fill changes them). With `expected` (premiums of staying short and long,
     per contract), an open position is priced at the mark plus or minus its premium instead
-    of the penalty; the marks move every step, so nothing is cached then.
+    of the penalty. The marks move every step, so nothing is cached then.
     """
     t = int(state.steps_us[s])
     if hold or t < day.open_us:
@@ -346,7 +346,7 @@ def imbalance_prices(
     """Price paid per MWh short and received per MWh long, by contract, and where each is
     the proxy (1.0) rather than a published price (0.0).
 
-    Published prices are used where the day carries them; the proxy fills the rest: a short
+    Published prices are used where the day carries them. The proxy fills the rest: a short
     pays max(day-ahead, ID1_gct) + premium, a long receives min(day-ahead, ID1_gct) - premium.
     """
     premium = cfg.settlement.imbalance_premium_eur_mwh

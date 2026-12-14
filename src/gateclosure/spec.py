@@ -80,7 +80,7 @@ class AuctionHalt(_Versioned):
         if self.halts_continuous and self.halted_scopes:
             raise ValueError(
                 f"{self.name}: halted_scopes is for halts that leave continuous "
-                "trading running; a full halt stops every scope"
+                "trading running. A full halt stops every scope"
             )
         return self
 
@@ -96,7 +96,7 @@ class ContractOpening(_Frozen):
 class Imbalance(_Frozen):
     settlement_period_minutes: int = Field(gt=0)
     price_source: str
-    # e·sios indicators (config/sources/esios.yaml) that price a long and a short position;
+    # e·sios indicators (config/sources/esios.yaml) that price a long and a short position,
     # left out where REE publishes none for the zone.
     esios_long: str | None = None
     esios_short: str | None = None
@@ -114,7 +114,7 @@ class MarketSpec(_Frozen):
     timezone: str
     eic: str
     # Delivery areas inside the zone as the venue's files name them (German TSO control
-    # areas); empty when the zone is one area.
+    # areas). Empty when the zone is one area.
     control_areas: tuple[str, ...] = ()
     products: tuple[ProductRule, ...] = Field(min_length=1)
     price_resolution: dict[str, tuple[ProductRule, ...]] = Field(default_factory=dict)

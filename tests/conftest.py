@@ -93,7 +93,7 @@ def _no_local_secrets(monkeypatch: pytest.MonkeyPatch) -> None:
 def _same_suite_online_or_offline(monkeypatch: pytest.MonkeyPatch) -> None:
     """CI sets GATECLOSURE_OFFLINE. The downloader tests drive a mock transport, never the
     network (the socket guard above sees to that), so the switch must not change what they
-    see; the test of the switch itself sets it explicitly."""
+    see. The test of the switch itself sets it explicitly."""
     from gateclosure.ingest.downloader import OFFLINE_ENV
 
     monkeypatch.delenv(OFFLINE_ENV, raising=False)

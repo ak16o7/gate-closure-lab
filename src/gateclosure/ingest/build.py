@@ -51,7 +51,7 @@ def build_trades(
     start: dt.date,
     log: Callable[[str], None] = lambda _: None,
 ) -> BuildSummary:
-    """Parse every session needed for delivery dates >= start; skip unchanged sessions."""
+    """Parse every session needed for delivery dates >= start. Skip unchanged sessions."""
     summary = BuildSummary()
     index = load_sessions_index(store_dir)
     first_session = start - dt.timedelta(days=1)
@@ -130,7 +130,7 @@ def build_day_ahead(
 def build_intraday_auctions(
     raw_dir: Path, specs: Mapping[str, MarketSpec], *, start: dt.date
 ) -> tuple[pl.DataFrame, pl.DataFrame]:
-    """(prices, files): prices per auction and period; one row per file incl. empty ones."""
+    """(prices, files): prices per auction and period. One row per file incl. empty ones."""
     wide, files = [], []
     for path in latest_versions((raw_dir / "marginalpibc").glob("marginalpibc_*")):
         match = _PIBC_NAME.match(path.name)

@@ -191,12 +191,12 @@ def test_reference_prices_use_the_contracts_own_window_then_id1_after_gate_closu
     trades = frame(TAPE).sort("delivery_start_utc", "trade_ts_utc")
     id1 = pl.Series([400 / 6] * 4 + [500.0] * 2)
     refs = reference_prices(trades, (5, 15, 30), 2.5, id1)
-    # Trade at GC-40: +5 -> [GC-37.5, GC-32.5] is empty; +15 -> trades at -26 and -24;
+    # Trade at GC-40: +5 -> [GC-37.5, GC-32.5] is empty. +15 -> trades at -26 and -24.
     # +30 -> the trade at -10.
     assert np.isnan(refs[0, 0])
     assert refs[0, 1] == pytest.approx((60 * 1 + 70 * 3) / 4)
     assert refs[0, 2] == pytest.approx(80.0)
-    # Trade at GC-10: +5 lands at GC-5, before gate closure, in an empty window; +15 and
+    # Trade at GC-10: +5 lands at GC-5, before gate closure, in an empty window. +15 and
     # +30 land after gate closure, so ID1_gct.
     assert np.isnan(refs[3, 0])
     assert refs[3, 1:].tolist() == pytest.approx([400 / 6] * 2)
@@ -233,7 +233,7 @@ def test_markouts_have_the_right_sign_and_sum_to_zero_over_both_legs() -> None:
     cube = flow.cube
     for h in CFG.markouts.horizons_minutes:
         assert cube.get_column(f"markout_energy_eur_{h}").sum() == pytest.approx(0.0, abs=1e-9)
-    # The first trade: A1 (solar) bought 1 MWh at 50; 15 min later the reference is 67.5.
+    # The first trade: A1 (solar) bought 1 MWh at 50. 15 min later the reference is 67.5.
     solar_buy = cube.filter(
         (pl.col("archetype") == "solar") & (pl.col("side") == 1) & (pl.col("bucket") == "30-60")
     )

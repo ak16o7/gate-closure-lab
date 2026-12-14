@@ -12,7 +12,7 @@ Target: ID3_gct - DA (EUR/MWh) per contract of the reference zone, from the star
 
 Timing: the H+3 forecast of an hour is made three hours before it, while the ID3 window
 (the three hours before gate closure, which is 60 to 105 minutes before delivery) is open.
-The revisions therefore explain the late price; they do not predict it at the window's
+The revisions therefore explain the late price. They do not predict it at the window's
 start, and nothing here is a trading signal.
 
 Model: ordinary least squares, walk-forward by month with an expanding window, scored out of
@@ -46,7 +46,7 @@ def hourly_revisions(esios: pl.DataFrame, config: FundamentalsConfig) -> pl.Data
     missing = sorted(set(names) - set(wide.columns))
     if missing:
         raise ValueError(f"e·sios series missing from the store: {', '.join(missing)}")
-    # REE publishes hourly energy (MWh in the hour): the mean MW; / 1000 gives GW.
+    # REE publishes hourly energy (MWh in the hour): the mean MW. / 1000 gives GW.
     revisions = [
         ((pl.col(h3) - pl.col(d1)) / 1000.0).alias(f"{series}_rev_gw")
         for series, (d1, h3) in pairs.items()
@@ -95,7 +95,7 @@ def walk_forward(
     """Out-of-sample y_hat_eur_mwh for each month after the first `min_train_months`.
 
     Each test month is predicted by OLS on an intercept and `features`, fitted on all earlier
-    months only; with no features the forecast is the training mean.
+    months only. With no features the forecast is the training mean.
     """
     months: list[dt.date] = sorted(obs.get_column("month").unique().to_list())
     tested = []

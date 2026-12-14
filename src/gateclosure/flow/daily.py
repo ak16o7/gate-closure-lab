@@ -1,7 +1,7 @@
 """Per-chunk flow aggregates: legs by archetype, markouts, pairs, net-position paths.
 
 A trade has two legs: the buyer (side +1) and the seller (side -1). Each Iberian leg is
-classified by its unit's archetype; the blank leg of a cross-border trade is `foreign`.
+classified by its unit's archetype. The blank leg of a cross-border trade is `foreign`.
 Markouts (SPEC 4, Phase 4): markout_h = side x (reference_h - price), where reference_h is
 the VWAP of the contract's trades in [t + h - w, t + h + w], or ID1_gct when t + h is after
 gate closure. Reference prices use every timed trade with a leg in the reference zone.

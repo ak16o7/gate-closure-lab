@@ -28,8 +28,8 @@ operator_fees:
     eur_per_mw_month: 14.36
     source: Orden TED/1524/2025, eighth provision (BOE-A-2025-26705)
 # Any further fee per MWh traded, on each side the asset trades in every market. OMIE charges
-# none; the sensitivities in config/backtest/ price one in (a representative's or clearing fee).
+# none. The sensitivities in config/backtest/ price one in (a representative's or clearing fee).
 fee_eur_mwh_per_side: 0.0
-# Smallest order the strategy sends; quantities are rounded down to this step (OMIE trades in
+# Smallest order the strategy sends. Quantities are rounded down to this step (OMIE trades in
 # multiples of 0.1 MW).
 min_order_mw: 0.1

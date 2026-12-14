@@ -1,19 +1,19 @@
 # Participant flow (Phase 4)
 
-Produced by `gateclosure flow` on 2026-12-10. Every number below is read from `reports/results.json`; tables are in `reports/flow/*.csv`. Results are published by archetype only: no firm, agent or unit appears.
+Produced by `gateclosure flow` on 2026-12-14. Every number below is read from `reports/results.json`. Tables are in `reports/flow/*.csv`. Results are published by archetype only: no firm, agent or unit appears.
 
-- **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days); trades with a leg in ES and a known timestamp.
-- **Archetypes** come from OMIE's register of offering units (LISTA_UNIDADES, https://www.omie.es/en/list-agents, "List of units"), issued 2026-12-09 and fetched 2026-12-09, 4,210 units. Each unit is classified by its technology column (`config/flow.yaml`). The register covers 96.4% of the volume traded by Iberian agents; the rest is "Units not in OMIE's register". The blank side of a cross-border trade is "Counterparties outside MIBEL (via SIDC)".
+- **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days). Trades with a leg in ES and a known timestamp.
+- **Archetypes** come from OMIE's register of offering units (LISTA_UNIDADES, https://www.omie.es/en/list-agents, "List of units"), issued 2026-12-09 and fetched 2026-12-09, 4,210 units. Each unit is classified by its technology column (`config/flow.yaml`). The register covers 96.4% of the volume traded by Iberian agents, and the rest is "Units not in OMIE's register". The blank side of a cross-border trade is "Counterparties outside MIBEL (via SIDC)".
 - **Disclosure rule:** a group or table cell is shown only if at least 5 agents trade in it and none holds more than 50% of its volume. Archetypes merged: none. Cells left empty: 1.
-- **Self-trades** (same agent on both sides) move energy between one firm's units; they are left out of every flow statistic, and their share is reported per archetype.
+- **Self-trades** (same agent on both sides) move energy between one firm's units. They are left out of every flow statistic, and their share is reported per archetype.
 - **Intervals:** 95% percentile intervals from a bootstrap that resamples whole delivery days.
 - **What this cannot show:** OMIE publishes trades, not orders, so nothing here says who was the aggressor. A unit's technology does not say how its owner trades it, and the register is today's list, so units retired earlier are unregistered.
 
 ## Findings
 
-1. **Solar units sell ahead of a price rise.** 15 min after a solar unit sells, the contract trades higher: the sell legs' markout is -0.86 EUR/MWh (95% CI -1.03 to -0.71). Their buy legs lose too: -0.93 EUR/MWh (95% CI -1.09 to -0.78). *Implication:* solar flow is not informed flow; the side that buys from solar sellers gains that much before spread and fees, so a desk can quote tighter to it than to the market as a whole. *Caveat:* defined for 71.0% (70.1% to 71.8%) of solar volume (a trade in the reference window, or ID1_gct); the undefined rest is not known to behave the same.
-2. **Foreign flow is the informed side.** Counterparties across the border (via SIDC) gain +0.84 EUR/MWh (95% CI +0.76 to +0.92) within 15 min, and they take 25.1% (24.3% to 26.0%) of the volume in the last hour before gate closure. Markouts sum to zero across the two legs of a trade, so Iberian participants as a whole pay this. *Implication:* a local desk quoting into cross-border flow near gate closure should widen or skew its quotes. *Caveat:* markouts are gross of costs; foreign means a blank side in OMIE's file, a counterparty outside MIBEL (reports/qa.md, section 17).
-3. **Solar units buy back midday energy intraday.** For delivery at 11:00-16:59 they are net buyers: +156 MWh/day (95% CI +67 to +242), consistent with buying back day-ahead sales that their updated forecasts no longer support. *Implication:* midday shortfalls are bought intraday; a seller of midday energy, such as a battery discharging, meets a predictable buyer. *Caveat:* the register is a snapshot, and units tagged solar can belong to portfolios that also hold other assets.
+1. **Solar units sell ahead of a price rise.** 15 min after a solar unit sells, the contract trades higher: the sell legs' markout is -0.86 EUR/MWh (95% CI -1.03 to -0.71). Their buy legs lose too: -0.93 EUR/MWh (95% CI -1.09 to -0.78). *Implication:* solar flow is not informed flow. The side that buys from solar sellers gains that much before spread and fees, so a desk can quote tighter to it than to the market as a whole. *Caveat:* defined for 71.0% (70.1% to 71.8%) of solar volume (a trade in the reference window, or ID1_gct). The undefined rest is not known to behave the same.
+2. **Foreign flow is the informed side.** Counterparties across the border (via SIDC) gain +0.84 EUR/MWh (95% CI +0.76 to +0.92) within 15 min, and they take 25.1% (24.3% to 26.0%) of the volume in the last hour before gate closure. Markouts sum to zero across the two legs of a trade, so Iberian participants as a whole pay this. *Implication:* a local desk quoting into cross-border flow near gate closure should widen or skew its quotes. *Caveat:* markouts are gross of costs. Foreign means a blank side in OMIE's file, a counterparty outside MIBEL (reports/qa.md, section 17).
+3. **Solar units buy back midday energy intraday.** For delivery at 11:00-16:59 they are net buyers: +156 MWh/day (95% CI +67 to +242), consistent with buying back day-ahead sales that their updated forecasts no longer support. *Implication:* midday shortfalls are bought intraday. A seller of midday energy, such as a battery discharging, meets a predictable buyer. *Caveat:* the register is a snapshot, and units tagged solar can belong to portfolios that also hold other assets.
 
 ## Archetypes
 
@@ -30,15 +30,15 @@ Produced by `gateclosure flow` on 2026-12-10. Every number below is read from `r
 
 Turnover is traded volume over the absolute net position per unit and contract: 1 means one-way trading, higher values mean round trips. Two-sided unit-contracts are those a unit both bought and sold.
 
-## Counterparties outside MIBEL (via SIDC) gain +0.84 EUR/MWh within 15 min of trading; other registered units lose 1.38
+## Counterparties outside MIBEL (via SIDC) gain +0.84 EUR/MWh within 15 min of trading, while other registered units lose 1.38
 
-![Counterparties outside MIBEL (via SIDC) gain +0.84 EUR/MWh within 15 min of trading; other registered units lose 1.38](figures/flow_markouts.png)
+![Counterparties outside MIBEL (via SIDC) gain +0.84 EUR/MWh within 15 min of trading, while other registered units lose 1.38](figures/flow_markouts.png)
 
 [Interactive version](figures/flow_markouts.html)
 
 *2025-03-19 to 2026-09-10 · N = 539 delivery days · volume-weighted, both sides · whiskers: 95% day-block bootstrap*
 
-markout_h = side x (reference_h - price), side +1 for a buy and -1 for a sell; reference_h is the contract's VWAP in [t + h - 2.5 min, t + h + 2.5 min], or ID1_gct when t + h is after gate closure. Positive: the price moved in the leg's favour.
+markout_h = side x (reference_h - price), side +1 for a buy and -1 for a sell. Here reference_h is the contract's VWAP in [t + h - 2.5 min, t + h + 2.5 min], or ID1_gct when t + h is after gate closure. Positive: the price moved in the leg's favour.
 
 | Archetype | +5 min (95% CI) | +15 min (95% CI) | +30 min (95% CI) | Defined at +15 min | Buy legs +15 | Sell legs +15 |
 |---|---|---|---|---|---|---|
@@ -51,7 +51,7 @@ markout_h = side x (reference_h - price), side +1 for a buy and -1 for a sell; r
 | Units not in OMIE's register | -1.21 (-1.44 to -1.00) | -1.35 (-1.63 to -1.09) | -1.28 (-1.53 to -1.04) | 62.7% | -1.56 | -1.11 |
 | Counterparties outside MIBEL (via SIDC) | +0.86 (+0.80 to +0.92) | +0.84 (+0.76 to +0.92) | +0.73 (+0.63 to +0.84) | 68.9% | +0.86 | +0.82 |
 
-Markout at +15 min by minutes to gate closure at the trade (EUR/MWh; intervals in `reports/flow/markouts_by_bucket.csv`; '-' suppressed or no volume):
+Markout at +15 min by minutes to gate closure at the trade (EUR/MWh, intervals in `reports/flow/markouts_by_bucket.csv`, '-' suppressed or no volume):
 
 | Minutes to gate closure | Solar units | Wind units | Hydro and storage units | Thermal units | Retail and trading units | Other registered units | Units not in OMIE's register | Counterparties outside MIBEL (via SIDC) |
 |---|---|---|---|---|---|---|---|---|

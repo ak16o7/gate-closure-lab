@@ -1,7 +1,7 @@
 """reports/analytics.md: eight charts (ten with the e·sios series), each with a finding-style
 title, the window and N in its subtitle, and a one-sentence trading implication.
 
-Every number in the text is read from results.json (`Results`); chart data come from the
+Every number in the text is read from results.json (`Results`). Chart data come from the
 aggregate tables written next to it (reports/analytics/*.csv). Wording that depends on a
 sign or on whether an interval excludes zero is chosen from the numbers, so a re-run on new
 data cannot leave a stale claim behind.
@@ -65,6 +65,11 @@ class _Numbers:
     def negative(self, key: str) -> bool:
         ci = self.m(key).ci
         return ci is not None and ci.high < 0
+
+
+def _and_list(items: list[str]) -> str:
+    """'a', 'a and b', 'a, b and c'."""
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def _subtitle(n: _Numbers, key: str, extra: str = "") -> str:
@@ -142,8 +147,8 @@ def _outside_chart(n: _Numbers, tables: dict[str, pl.DataFrame], cfg: AnalyticsC
             )
             + f", most for a short position at {worst_short['hour_local']}:00 "
             f"({fmt(worst_short['short_cost_eur_mwh'], 1)} €/MWh) and for a long one at "
-            f"{worst_long['hour_local']}:00 ({fmt(worst_long['long_cost_eur_mwh'], 1)} €/MWh); "
-            "the tail, not the mean, is the risk of being caught open."
+            f"{worst_long['hour_local']}:00 ({fmt(worst_long['long_cost_eur_mwh'], 1)} €/MWh). "
+            "The tail, not the mean, is the risk of being caught open."
         ),
         build=lambda t, s: charts.outside_option(table, t, s, ref),
         rows=[
@@ -163,14 +168,14 @@ def _outside_chart(n: _Numbers, tables: dict[str, pl.DataFrame], cfg: AnalyticsC
         ],
         notes=[
             f"A position still open at gate closure is settled at REE's imbalance price for its "
-            f"15-minute settlement period (e·sios 686 for a long position, 687 for a short one; "
+            f"15-minute settlement period (e·sios 686 for a long position, 687 for a short one, "
             f"QA report, section 18). Closing it instead in the last hour before gate closure "
             f"is priced at {ref}, the VWAP of that hour.",
-            f"Staying short costs short price - {ref} per MWh; staying long costs {ref} - long "
+            f"Staying short costs short price - {ref} per MWh. Staying long costs {ref} - long "
             "price. The two add up to the gap between the short and the long price, zero when "
             "a single price applies. Quarter-hour contracts only, one per settlement period.",
             "Both are ex post: at gate closure the imbalance price is not yet known. Closing "
-            "late also pays the half-spread and any fee, left out here; the backtest's "
+            "late also pays the half-spread and any fee, left out here. The backtest's "
             "execution cost is in reports/backtest.md.",
         ],
     )
@@ -234,17 +239,17 @@ def _fundamentals_chart(
         ],
         notes=[
             "REE's forecasts for peninsular Spain (e·sios 1775 to 1780): D+1 is published "
-            "before 11:00 the day before, one hour before the day-ahead auction closes; H+3 is "
+            "before 11:00 the day before, one hour before the day-ahead auction closes. H+3 is "
             "made three hours before each hour. Revision = H+3 - D+1 of the contract's delivery "
-            "hour, in GW; residual load = demand - wind - solar PV.",
+            "hour, in GW. Residual load = demand - wind - solar PV.",
             "Timing: an hour's H+3 forecast is made while the ID3 window (the three hours "
-            "before gate closure) is open, so the revisions explain the late price; they are "
+            "before gate closure) is open, so the revisions explain the late price. They are "
             "not a signal available when the window opens.",
             f"Slopes: OLS of ID3_gct - DA on one revision at a time over the whole window. "
             f"R²: OLS on demand, wind and solar revisions, refitted for each month on all "
             f"earlier months (first test month after {k} training months), scored against a "
             "zero forecast (ID3_gct = DA) and against the training mean.",
-            "Bins in the chart group contracts by residual-load revision; each point is the "
+            "Bins in the chart group contracts by residual-load revision. Each point is the "
             "bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.",
         ],
     )
@@ -277,7 +282,7 @@ def build_charts(
             section="A. Term structure: liquidity and price variability against the clock",
             title=(
                 f"{n.pct('analytics.term.share_volume_last_60min_before_gct')} of volume "
-                "trades in the last hour before gate closure; "
+                "trades in the last hour before gate closure, against "
                 f"{n.pct('analytics.term.share_volume_last_60min_before_delivery')} in the last "
                 "hour before delivery"
             ),
@@ -340,13 +345,13 @@ def build_charts(
             ],
             notes=[
                 "Volume and trade counts use every trade with a known timestamp, each counted "
-                "once; trades with an ambiguous DST timestamp are left out.",
+                "once. Trades with an ambiguous DST timestamp are left out.",
                 "Price changes use trades with an ES leg: per contract, the VWAP of each "
                 "5-minute bucket minus the VWAP of the bucket before it, where both traded. "
                 "Changes are in EUR/MWh (never log returns: prices go negative).",
                 "The standard deviation near gate closure is driven by a few extreme prints "
-                "(hence its wide interval); the mean absolute change is the robust companion. "
-                "Values above the chart's range are written at the top of the panel.",
+                "(hence its wide interval). The mean absolute change is much less sensitive to "
+                "them. Values above the chart's range are written at the top of the panel.",
             ],
         )
     )
@@ -386,7 +391,7 @@ def build_charts(
                 for i in ("id3_gct", "id1_gct", "id3_del", "id1_del")
             ],
             notes=[
-                "ID3_gct = VWAP over [GC - 3 h, GC]; ID1_gct = VWAP over [GC - 1 h, GC]; "
+                "ID3_gct = VWAP over [GC - 3 h, GC]. ID1_gct = VWAP over [GC - 1 h, GC]. "
                 "ID3 and ID1 on the delivery clock = VWAP over [start - 3 h, start) and "
                 "[start - 1 h, start), as EPEX defines them.",
                 "Gate closure follows the 24 hourly rounds in "
@@ -413,14 +418,14 @@ def build_charts(
             title=(
                 "ID3_gct settles a median "
                 f"{n.eur('analytics.indices.median_abs_id3_gct_minus_da')} "
-                f"away from the day-ahead price; {n.pct(above)} of quarter-hours are more than "
-                f"{thr:g} €/MWh away"
+                f"away from the day-ahead price, and {n.pct(above)} of quarter-hours are more "
+                f"than {thr:g} €/MWh away"
             ),
             subtitle=_subtitle(
                 n,
                 "analytics.indices.median_abs_id3_gct_minus_da",
                 "15-minute day-ahead regime"
-                + ("; months before it shown in grey" if has_hourly else ""),
+                + (", months before it shown in grey" if has_hourly else ""),
             ),
             implication=(
                 "Day-ahead positions carried into the continuous market are re-priced routinely "
@@ -465,7 +470,7 @@ def build_charts(
                 f"(from {cfg.da_quarter_hour_start}), "
                 "where both prices are quarter-hourly. Before it, each quarter-hour is compared "
                 "with its hour's day-ahead price, which adds the intra-hour shape to the spread"
-                + ("; those months are reported separately." if has_hourly else "."),
+                + (". Those months are reported separately." if has_hourly else "."),
                 "Quantile intervals resample whole delivery days and recompute the pooled "
                 "quantile over all their contracts.",
             ],
@@ -502,17 +507,18 @@ def build_charts(
             title=eff_title,
             subtitle=_subtitle(n, r2_keys[0], "walk-forward by month, out of sample only"),
             implication=(
-                "The edge is not in the price path: the model calls the direction of the "
-                f"late move right {pct(hit_lo)} to {pct(hit_hi)} of the time "
+                "The price path on its own is a poor forecaster: the model calls the direction "
+                f"of the late move right {pct(hit_lo)} to {pct(hit_hi)} of the time "
                 + (
                     "(better than a constant-drift forecast at "
                     f"{', '.join(f'{t} min' for t in beats)} before gate closure) "
                     if beats
                     else "(no better than a constant-drift forecast) "
                 )
-                + "but does not reduce the forecast error, so desk effort belongs in "
-                "fundamentals, flow information and execution rather than in charting the "
-                "continuous price."
+                + "but does not reduce the forecast error. A weak signal can still pay when it is "
+                "traded often and cheaply (the backtest's fills are measured against ID1_gct in "
+                "reports/backtest.md), but a desk should look to fundamentals, flow information "
+                "and execution before charting the continuous price."
             ),
             build=lambda t, s: charts.efficiency(tables["efficiency"], t, s),
             rows=[
@@ -543,14 +549,14 @@ def build_charts(
             ],
             notes=[
                 f"Decision time t = GC - tau. Features use only trades before t: VWAP over the "
-                f"last {cfg.efficiency.vwap_window_minutes} min (VWAP_tau; contracts without "
+                f"last {cfg.efficiency.vwap_window_minutes} min (VWAP_tau, contracts without "
                 "such trades drop out), its drift against the "
                 f"{cfg.efficiency.drift_window_minutes} "
                 "min before, the day-ahead price minus VWAP_tau, log volume traded so far, the "
                 "delivery hour and whether a scheduled auction halt lies between t and gate "
                 "closure.",
                 "Target: ID1_gct - VWAP_tau. When tau is under an hour, part of the ID1 window "
-                "is already known at t, so the target uses only the part at or after t; a zero "
+                "is already known at t, so the target uses only the part at or after t. A zero "
                 "forecast is then the martingale benchmark at every tau.",
                 f"Ordinary least squares, refitted for each month on all earlier months (first "
                 f"test month after {cfg.efficiency.min_train_months} training months). R² = 1 - "
@@ -656,7 +662,7 @@ def build_charts(
             notes=[
                 "Timing (NEMO Committee, Information Package About Intraday Auction - IDA, "
                 "p. 4): SIDC halts cross-border allocation in continuous trading from 20 minutes "
-                "before each IDA gate closure for 40 minutes; final results are published, and "
+                "before each IDA gate closure for 40 minutes. Final results are published, and "
                 "cross-border continuous trading reopens, 20 minutes after gate closure. OMIE's "
                 "files show no trade at all in those last 20 minutes (the halt in "
                 f"config/markets/{spec.zone.lower()}.yaml).",
@@ -664,7 +670,7 @@ def build_charts(
                 "cross-border allocation, as it must if a blank side is a counterparty outside "
                 "MIBEL (reports/qa.md, section 17, checks that reading against OMIE's "
                 "published volumes).",
-                "Covered contracts: those with a clearing price for the auction; a cancelled "
+                "Covered contracts: those with a clearing price for the auction. A cancelled "
                 "auction publishes none and is left out. The placebo moves both windows "
                 f"{cfg.auctions.placebo_offset_minutes} min earlier.",
             ],
@@ -685,7 +691,7 @@ def build_charts(
                 n,
                 f"analytics.auctions.{first}.convergence_slope",
                 f"contracts traded in the {cfg.auctions.jump_window_minutes} min before and after "
-                "the halt; binned means",
+                "the halt. Binned means",
             ),
             implication=(
                 "Mark continuous positions to the auction price at the reopening: the clearing "
@@ -750,7 +756,7 @@ def build_charts(
                 "per covered contract "
                 "that traded in both windows. Few contracts trade right before the halt, so N "
                 "is small (see the notes in results.json).",
-                "The slope is descriptive (all data); the forecast is scored out of sample, "
+                "The slope is descriptive (all data). The forecast is scored out of sample, "
                 "walk-forward by month.",
             ],
         )
@@ -779,7 +785,7 @@ def build_charts(
             section="E. Coupling: cross-border share and direction",
             title=(
                 f"{n.pct(iso, 0)} of contracts trade almost only inside Iberia and "
-                f"{n.pct('analytics.coupling.share_contracts_coupled', 0)} mostly abroad; "
+                f"{n.pct('analytics.coupling.share_contracts_coupled', 0)} mostly abroad, and "
                 + (
                     "the cross-border flow reverses over the day"
                     if reverses
@@ -791,7 +797,7 @@ def build_charts(
             ),
             implication=(
                 "Continuous cross-border flow is "
-                + "; ".join(direction(b) for b in blocks)
+                + _and_list([direction(b) for b in blocks])
                 + ". This fits leftover cross-border capacity running against the day-ahead "
                 "flow, so a desk should expect foreign liquidity only in the direction the "
                 "day-ahead left open. Flows are not checked against ENTSO-E data."
@@ -869,10 +875,10 @@ def build_charts(
                 f"{edges[-1] // 60} hours out "
                 f"(HHI {n.num(last_b)})"
             ),
-            subtitle=_subtitle(n, first_b, "Iberian legs only; aggregate index, no agent named"),
+            subtitle=_subtitle(n, first_b, "Iberian legs only, aggregate index, no agent named"),
             implication=(
                 "Early prints come from a narrower set of agents, so they say more about those "
-                "agents' positions than about the market's view; near gate closure volume is "
+                "agents' positions than about the market's view. Near gate closure volume is "
                 "spread widely enough that no single agent sets the price."
             ),
             build=lambda t, s: charts.concentration(tables["concentration"], t, s),
@@ -886,7 +892,7 @@ def build_charts(
             ]
             + [(last_b, f"HHI, {edges[-1]}+ min before gate closure", False)],
             notes=[
-                "Each Iberian leg credits its energy to its agent; the foreign leg of a "
+                "Each Iberian leg credits its energy to its agent. The foreign leg of a "
                 "cross-border trade has no agent and is left out. HHI = 10,000 x the sum of "
                 "squared agent shares, per delivery day and bucket, then averaged over days.",
             ],
@@ -917,13 +923,13 @@ def render(
         "# Microstructure analytics (Phase 2)",
         "",
         f"Produced by `gateclosure analytics` on {generated_on}. Every number below is read "
-        "from `reports/results.json`; chart data are in `reports/analytics/*.csv`.",
+        "from `reports/results.json`. Chart data are in `reports/analytics/*.csv`.",
         "",
         f"- **Window:** complete delivery days {w.window.start} to {w.window.end} "
-        f"(N = {w.n:,} days); days left out by config: {date_list(excluded)}.",
+        f"(N = {w.n:,} days). Days left out by config: {date_list(excluded)}.",
         f"- **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics "
         f"use trades with an {cfg.reference_zone} leg, as OMIE's published {cfg.reference_zone} "
-        "prices do; volume and flow statistics use every trade once.",
+        "prices do. Volume and flow statistics use every trade once.",
         "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
         f"delivery days ({boot.n_resamples if boot else 'n/a'} resamples, seed "
         f"{boot.seed if boot else 'n/a'}). Fitted models are scored out of sample only, "

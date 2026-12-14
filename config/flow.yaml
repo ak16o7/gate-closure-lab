@@ -12,9 +12,9 @@ exclude_days: []
 exclude_self_trades: true
 
 # Archetypes come from OMIE's register of offering units (LISTA_UNIDADES, downloaded by
-# `make data` into data/raw/lista_unidades/; the newest copy is used). Each unit is
-# classified by its TECNOLOGIA value. A unit absent from the register is `unregistered`;
-# the blank side of a cross-border trade is `foreign`. A technology missing from every
+# `make data` into data/raw/lista_unidades/, the newest copy is used). Each unit is
+# classified by its TECNOLOGIA value. A unit absent from the register is `unregistered`.
+# The blank side of a cross-border trade is `foreign`. A technology missing from every
 # list below goes to `other`, and the report counts how much volume that is.
 register_dataset: lista_unidades
 archetypes:
@@ -83,7 +83,7 @@ solar_archetype: solar
 # Disclosure control. An archetype, or a cell of a table or chart (archetype x bucket,
 # archetype x delivery hour), is published only if at least `min_agents` agents trade in
 # it and no single agent holds more than `max_top_agent_share` of its volume over the
-# window. An archetype that fails is merged into `fallback`; a cell that fails is left
+# window. An archetype that fails is merged into `fallback`. A cell that fails is left
 # empty. The foreign group carries no agent identity and is exempt.
 disclosure:
   min_agents: 5
@@ -95,9 +95,9 @@ markouts:
   headline_horizon_minutes: 15
   # Reference price: VWAP of the contract's trades in [t + h - 2.5 min, t + h + 2.5 min].
   # If t + h is after gate closure, ID1_gct (config/analytics.yaml indices) instead. A window
-  # with no trade leaves the markout undefined; the report gives the defined share.
+  # with no trade leaves the markout undefined. The report gives the defined share.
   half_window_minutes: 2.5
-  # Minutes to gate closure at the trade, buckets [lo, hi); the last bucket is open-ended.
+  # Minutes to gate closure at the trade, buckets [lo, hi). The last bucket is open-ended.
   bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]
 
 liquidity:

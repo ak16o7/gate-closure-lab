@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: uv sync
 
-      # Tests run on synthetic fixtures only; tests/conftest.py blocks every
+      # Tests run on synthetic fixtures only. Tests/conftest.py blocks every
       # non-loopback connection and DNS lookup, so a test that reaches out fails.
       - name: make check
         run: make check

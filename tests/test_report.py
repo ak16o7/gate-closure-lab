@@ -28,7 +28,7 @@ def ctx() -> pages.PageContext:
 def test_committed_pages_are_generated_from_committed_results(ctx: pages.PageContext) -> None:
     for rel, text in pages.render_all(ctx).items():
         committed = (ROOT / rel).read_text(encoding="utf-8")
-        assert committed == text, f"{rel} differs from `gateclosure report`; rerun make report"
+        assert committed == text, f"{rel} differs from `gateclosure report`. Rerun make report"
 
 
 def test_scorecard_has_every_row_of_the_readme_contract(ctx: pages.PageContext) -> None:

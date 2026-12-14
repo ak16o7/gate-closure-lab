@@ -82,7 +82,7 @@ def latest_snapshot(raw_dir: Path, dataset: str) -> Path:
     ]
     if not dated:
         raise FileNotFoundError(
-            f"no snapshot of {dataset} under {raw_dir / dataset}; run "
+            f"no snapshot of {dataset} under {raw_dir / dataset}. Run "
             f"`gateclosure download --dataset {dataset}`"
         )
     return max(dated)[1]

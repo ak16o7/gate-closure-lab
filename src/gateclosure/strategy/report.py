@@ -1,6 +1,6 @@
 """reports/backtest.md, its charts, and the assumptions table shared with the README.
 
-Every number in the text comes from results.json; chart data come from the tables written to
+Every number in the text comes from results.json. Chart data come from the tables written to
 reports/backtest/*.csv. The assumptions table renders the configuration itself (SPEC rule 9).
 Wording that depends on a sign or an interval is chosen from the numbers.
 """
@@ -105,8 +105,8 @@ def imbalance_settlement_text(cfg: BacktestConfig) -> str:
     if cfg.settlement.imbalance_prices == "esios":
         return (
             "settled residual at REE's published imbalance prices per 15 min (e·sios: a long "
-            "position receives the up price, a short one pays the down price, P.O. 14.4); "
-            f"where none is published, a proxy: {proxy}"
+            "position receives the up price, a short one pays the down price, P.O. 14.4). "
+            f"Where none is published, a proxy: {proxy}"
         )
     return f"settled residual at a proxy: {proxy}"
 
@@ -119,9 +119,9 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         return " / ".join(f"{v:g}" for v in items) or "none"
 
     fee = operator_fee_text(asset) + (
-        f"; plus {asset.fee_eur_mwh_per_side:g} EUR/MWh per side, every market"
+        f". On top, {asset.fee_eur_mwh_per_side:g} EUR/MWh per side in every market"
         if asset.fee_eur_mwh_per_side
-        else "; no fee per MWh traded"
+        else ". No fee per MWh traded"
     )
     return [
         [
@@ -137,7 +137,7 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         ],
         [
             "State of charge",
-            f"{pct(asset.soc_min_share, 0)} to {pct(asset.soc_max_share, 0)}; starts and ends "
+            f"{pct(asset.soc_min_share, 0)} to {pct(asset.soc_max_share, 0)}. Starts and ends "
             f"each day at {pct(asset.initial_soc_share, 0)} / {pct(asset.terminal_soc_share, 0)}",
             "assets",
         ],
@@ -158,14 +158,14 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         [
             "Decision clock",
             f"every {cfg.replay.step_minutes} min (UTC grid) from contract opening to the last "
-            "gate closure; no orders during auction halts; a decision at t sees only trades "
+            "gate closure. No orders during auction halts. A decision at t sees only trades "
             "before t",
             "backtest:replay",
         ],
         [
             "Mark",
             f"VWAP of the last {cfg.mark.vwap_window_minutes} min before t, else the last "
-            "trade, else day-ahead; a contract whose last trade is older than "
+            "trade, else day-ahead. A contract whose last trade is older than "
             f"{cfg.mark.max_mark_age_minutes} min is not traded",
             "backtest:mark",
         ],
@@ -173,7 +173,7 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             "Half-spread",
             f"Roll estimator on trade-to-trade price changes over the last "
             f"{cfg.costs.roll_window_minutes} min (at least {cfg.costs.roll_min_pairs} pairs, "
-            "negative autocovariance); else the median |price change| of "
+            "negative autocovariance), otherwise the median |price change| of "
             + (
                 "price-changing pairs"
                 if cfg.costs.fallback_statistic == "median_nonzero_abs_change"
@@ -192,21 +192,21 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         [
             "Fill models",
             "M1 price = mark ± (half-spread + kappa sigma sqrt(q/V)), "
-            f"kappa = {cfg.fills.impact_kappa:g}; "
-            f"fills at most π = {pct(cfg.fills.participation_cap, 0)} of the volume V in "
-            f"(t, t + Δ]; M2 passive limit at mark ∓ half-spread; M3 switches to M1 "
+            f"kappa = {cfg.fills.impact_kappa:g}. "
+            f"Fills at most π = {pct(cfg.fills.participation_cap, 0)} of the volume V in "
+            f"(t, t + Δ], M2 passive limit at mark ∓ half-spread, M3 switches to M1 "
             f"{cfg.fills.hybrid_switch_minutes} min before gate closure",
             "backtest:fills",
         ],
         [
             "Order rule",
-            f"re-solve the LP each step; send the change only if it beats doing nothing by "
+            f"re-solve the LP each step. Send the change only if it beats doing nothing by "
             f"more than {cfg.strategy.hysteresis_eur:g} EUR after costs",
             "backtest:strategy",
         ],
         [
             "Imbalance",
-            f"LP penalty {cfg.strategy.imbalance_penalty_eur_mwh:,.0f} EUR/MWh; "
+            f"LP penalty {cfg.strategy.imbalance_penalty_eur_mwh:,.0f} EUR/MWh. "
             + imbalance_settlement_text(cfg),
             "backtest:strategy, settlement",
         ],
@@ -218,7 +218,7 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
                     f"imbalance premium against the late price ({exp.reference_index}), by "
                     f"local delivery hour, from the {exp.lookback_days} delivery days ending "
                     f"{exp.lag_days} days before the day traded, floored at "
-                    f"{exp.min_premium_eur_mwh:g} EUR/MWh; dispatch and settlement as B3",
+                    f"{exp.min_premium_eur_mwh:g} EUR/MWh. Dispatch and settlement as B3",
                     "backtest:sensitivities",
                 ]
             ]
@@ -227,9 +227,9 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         ),
         [
             "Sensitivities",
-            f"π {values(sens.participation_cap)}; Δ {values(sens.step_minutes)} min; duration "
-            f"{values(sens.duration_hours)} h; fee {values(sens.fee_eur_mwh_per_side)}; "
-            f"degradation {values(sens.degradation_eur_per_mwh_discharged)}; half-spread x "
+            f"π {values(sens.participation_cap)}. Δ {values(sens.step_minutes)} min. Duration "
+            f"{values(sens.duration_hours)} h. Fee {values(sens.fee_eur_mwh_per_side)}. "
+            f"Degradation {values(sens.degradation_eur_per_mwh_discharged)}. Half-spread x "
             f"{values(sens.half_spread_scale)}",
             "backtest:sensitivities",
         ],
@@ -247,7 +247,7 @@ def operator_fee_text(asset: AssetConfig) -> str:
         f"{100 * share:g}% availability)"
         for fee in asset.operator_fees
     ]
-    return "OMIE operator fee " + "; ".join(parts)
+    return "OMIE operator fee " + ", then ".join(parts)
 
 
 def assumptions_table(asset: AssetConfig, cfg: BacktestConfig) -> str:
@@ -393,12 +393,12 @@ def waterfall(n: _Numbers) -> Figure | None:
     )
     if n.has("inflation_b2_over_b3_share"):
         title += (
-            f"; naive fills would report {n.pct('inflation_b2_over_b3_share')} more than the "
+            f". Naive fills would report {n.pct('inflation_b2_over_b3_share')} more than the "
             "taker model"
         )
     subtitle = (
-        f"{_window(n, 'b3.eur_per_mw_year')} · bars: EUR per MW per year; whiskers: 95% "
-        "day-block bootstrap; hatched: not achievable"
+        f"{_window(n, 'b3.eur_per_mw_year')} · bars: EUR per MW per year. Whiskers: 95% "
+        "day-block bootstrap. Hatched: not achievable"
     )
     fig.update_layout(barmode="overlay", bargap=0.35)
     fig.update_yaxes(title_text="EUR per MW per year", rangemode="tozero")
@@ -614,7 +614,7 @@ def expected_imbalance_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
         "",
         f"B3_EXP leaves {fmt(n.v('b3_exp.imbalance_mwh_per_day'), 2)} MWh/day open against "
         f"{fmt(n.v('b3.imbalance_mwh_per_day'), 3)} for B3, and {verdict}: "
-        f"{n.k(diff)} EUR/MW/yr (95% CI {n.ci_k(diff)}; {n.m(diff).n} delivery days, "
+        f"{n.k(diff)} EUR/MW/yr (95% CI {n.ci_k(diff)}, {n.m(diff).n} delivery days, "
         f"{n.m(diff).window.start} to {n.m(diff).window.end}). {implication}",
         "",
     ]
@@ -688,7 +688,7 @@ def fill_markout_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
             )
             + " Trade data cannot split this into reversion of prices that overshot and "
             "bid-ask bounce (a mark sitting at the bid when the LP buys, so the true offer was "
-            "a full spread away); with no order book, the half-spread is the assumption to stress."
+            "a full spread away). With no order book, the half-spread is the assumption to stress."
         )
     doubled = doubled_spread_key(cfg)
     if doubled and n.has(doubled):
@@ -722,7 +722,7 @@ def _expected_split(n: _Numbers, ref: str) -> list[str]:
     expected = "b3_exp.imbalance_expected_premium_eur_per_mwh"
     text = (
         f"The difference splits in two. Imbalance prices beyond {ref} on the energy left open "
-        f"account for {n.k(PREMIUM_PART)} EUR/MW/yr (95% CI {n.ci_k(PREMIUM_PART)}); the "
+        f"account for {n.k(PREMIUM_PART)} EUR/MW/yr (95% CI {n.ci_k(PREMIUM_PART)}). The "
         f"trading itself, with open energy valued at {ref}, for {n.k(TRADING_PART)} "
         f"(95% CI {n.ci_k(TRADING_PART)})."
     )
@@ -754,7 +754,7 @@ def auction_gap_text(gaps: dict[str, list[str]]) -> str:
         "no zone prices": "the file has no price for the reference zone",
     }
     parts = [
-        f"{causes[cause]} for {len(items)}: {', '.join(items)}"
+        f"{causes[cause][0].upper()}{causes[cause][1:]} for {len(items)}: {', '.join(items)}"
         for cause, items in gaps.items()
         if items
     ]
@@ -762,8 +762,8 @@ def auction_gap_text(gaps: dict[str, list[str]]) -> str:
         return "Every intraday auction in the window has a price."
     total = sum(len(items) for items in gaps.values())
     return (
-        f"{total} auction-days have no price; "
-        + "; ".join(parts)
+        f"{total} auction-days have no price. "
+        + ". ".join(parts)
         + ". B1 skips that auction on those days."
     )
 
@@ -790,12 +790,12 @@ def render(
         "# BESS backtest (Phase 3)",
         "",
         f"Produced by `gateclosure backtest` on {generated_on}. Every number below is read from "
-        "`reports/results.json`; chart data are in `reports/backtest/*.csv`.",
+        "`reports/results.json`. Chart data are in `reports/backtest/*.csv`.",
         "",
         f"- **Window:** complete delivery days {head.window.start} to {head.window.end} "
-        f"(N = {head.n:,} days). Days left out by config: {date_list(list(excluded))}; "
-        f"for an incomplete day-ahead curve: {date_list(list(skipped))}.",
-        f"- **Asset:** {asset.name}; every day starts and ends at "
+        f"(N = {head.n:,} days). Days left out by config: {date_list(list(excluded))}. "
+        f"For an incomplete day-ahead curve: {date_list(list(skipped))}.",
+        f"- **Asset:** {asset.name}. Every day starts and ends at "
         f"{pct(asset.initial_soc_share, 0)} state of charge, so days are independent. "
         "Full assumptions at the end.",
         "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
@@ -803,7 +803,7 @@ def render(
         f"{boot.seed if boot else 'n/a'}). Benchmarks run on the same days, so differences "
         "are paired by day.",
         "- **What this cannot show:** OMIE publishes trades, not orders. Every fill model is an "
-        "assumption about how an order would have met the tape; none sees the order book.",
+        "assumption about how an order would have met the tape. None sees the order book.",
         "",
         "## Headline",
         "",
@@ -848,7 +848,7 @@ def render(
         elif n.has(key) and not n.below_zero(key):
             lines.append(
                 f"{gap}: the two are level within the interval, so B5 does not bound B3 from "
-                f"above as the SPEC expects; {why}"
+                f"above as the SPEC expects. {why[0].upper()}{why[1:]}"
             )
     lines += ["", _scorecard(n, benches), ""]
     for fig in figures:
@@ -915,7 +915,7 @@ def render(
         lines += [
             "## Sensitivities",
             "",
-            "One setting at a time around the defaults; everything else as in the assumptions "
+            "One setting at a time around the defaults. Everything else as in the assumptions "
             "table. B0 changes only with the asset settings (duration, fee, degradation).",
             "",
             _sensitivity(n, tables["sensitivity"]),
@@ -942,7 +942,7 @@ def render(
     if n.has("costs.roll_priced_share"):
         lines.append(
             f"The Roll estimator itself prices {n.pct('costs.roll_priced_share')} of the "
-            "tradable contract-steps; the rest use the fallback by minutes to gate closure "
+            "tradable contract-steps. The rest use the fallback by minutes to gate closure "
             "(`reports/backtest/ticks_by_bucket.csv`)."
         )
     lines += [
@@ -964,14 +964,14 @@ def render(
         "",
         "## Reading the benchmarks",
         "",
-        "- **Ex post benchmarks.** B0 trades the day-ahead price as a price taker; B1 then "
+        "- **Ex post benchmarks.** B0 trades the day-ahead price as a price taker. B1 then "
         "re-optimises at the realised IDA1-3 clearing prices. Neither could be executed "
         "exactly like this: a bid sets or meets a price it does not know in advance.",
         "- **One decision rule.** B2, B3 and both B4 variants place the same orders given the "
-        "same state; only fills differ. The rule prices trades with the taker cost (half-spread "
+        "same state. Only fills differ. The rule prices trades with the taker cost (half-spread "
         "+ fee), so the passive variants are not optimised for passive execution.",
         "- **Residual imbalance.** Partial fills can leave the schedule unbalanced at gate "
-        "closure. The LP keeps it near zero with a large penalty; whatever remains is settled "
+        "closure. The LP keeps it near zero with a large penalty. Whatever remains is settled "
         "as in the assumptions table and reported per benchmark in the scorecard. "
         + residual_imbalance_text(n),
         "- **Auction prices.** " + auction_gap_text(missing_auctions),

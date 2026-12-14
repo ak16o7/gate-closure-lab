@@ -1,6 +1,6 @@
 """e·sios inputs: token handling, requests, parsing, settlement prices and forecast revisions.
 
-Everything runs on mocked transports and synthetic files; no test reaches the network.
+Everything runs on mocked transports and synthetic files. No test reaches the network.
 """
 
 import datetime as dt

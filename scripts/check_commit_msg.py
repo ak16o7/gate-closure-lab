@@ -19,7 +19,7 @@ _EXEMPT_PREFIXES = ("Merge ", 'Revert "', "fixup! ", "squash! ")
 
 
 def check_message(message: str) -> list[str]:
-    """Return the problems with a commit message; an empty list means it is acceptable."""
+    """Return the problems with a commit message. An empty list means it is acceptable."""
     lines = [line for line in message.splitlines() if not line.startswith("#")]
     while lines and not lines[0].strip():
         lines.pop(0)
@@ -33,7 +33,7 @@ def check_message(message: str) -> list[str]:
             f"subject must look like '<type>[(scope)]: <summary>' with type in {ALLOWED_TYPES}"
         )
     if len(subject) > MAX_SUBJECT_LENGTH:
-        problems.append(f"subject is {len(subject)} characters; keep it to {MAX_SUBJECT_LENGTH}")
+        problems.append(f"subject is {len(subject)} characters, keep it to {MAX_SUBJECT_LENGTH}")
     body = "\n".join(lines)
     problems.extend(f"remove the {label}" for pattern, label in _FORBIDDEN if pattern.search(body))
     return problems

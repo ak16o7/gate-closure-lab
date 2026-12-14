@@ -1,6 +1,6 @@
 """A synthetic multi-month store for end-to-end analytics tests, written straight to parquet.
 
-Prices follow the day-ahead price plus a random walk; trades cluster near gate closure, none
+Prices follow the day-ahead price plus a random walk. Trades cluster near gate closure, none
 fall inside a scheduled halt, and no cross-border trade falls in the 20 minutes before one
 (as in OMIE's files). Agent codes are synthetic.
 """
@@ -111,7 +111,7 @@ def build_analytics_store(
                         "sell_area": None if blank_seller else "ES",
                         "buy_agent": None if blank_buyer else str(buyer),
                         "sell_agent": None if blank_seller else str(seller),
-                        # Two units per agent, alternating; no random draw, so the trade
+                        # Two units per agent, alternating. No random draw, so the trade
                         # stream of earlier fixtures is unchanged.
                         "buy_unit": None if blank_buyer else f"{buyer}U{len(trades) % 2}",
                         "sell_unit": None if blank_seller else f"{seller}U{(len(trades) + 1) % 2}",

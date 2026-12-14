@@ -1,7 +1,7 @@
 """Phase 4 statistics: archetype profiles, markouts and liquidity provision, with intervals.
 
 Every interval is a day-block bootstrap over the window (SPEC 6). Archetypes that fail the
-disclosure rule are merged first; table cells that fail it are left empty.
+disclosure rule are merged first. Table cells that fail it are left empty.
 """
 
 import datetime as dt

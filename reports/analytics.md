@@ -1,17 +1,17 @@
 # Microstructure analytics (Phase 2)
 
-Produced by `gateclosure analytics` on 2026-12-14. Every number below is read from `reports/results.json`; chart data are in `reports/analytics/*.csv`.
+Produced by `gateclosure analytics` on 2026-12-14. Every number below is read from `reports/results.json`. Chart data are in `reports/analytics/*.csv`.
 
-- **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days); days left out by config: none.
-- **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics use trades with an ES leg, as OMIE's published ES prices do; volume and flow statistics use every trade once.
+- **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days). Days left out by config: none.
+- **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics use trades with an ES leg, as OMIE's published ES prices do. Volume and flow statistics use every trade once.
 - **Intervals:** 95% percentile intervals from a bootstrap that resamples whole delivery days (2000 resamples, seed 20261209). Fitted models are scored out of sample only, walk-forward by month.
 - **What this cannot show:** OMIE publishes trades, not orders, so nothing here describes the order book, bid-ask spreads or depth.
 
 ## A. Term structure: liquidity and price variability against the clock
 
-### 1. 34.2% of volume trades in the last hour before gate closure; 0.0% in the last hour before delivery
+### 1. 34.2% of volume trades in the last hour before gate closure, against 0.0% in the last hour before delivery
 
-![34.2% of volume trades in the last hour before gate closure; 0.0% in the last hour before delivery](figures/term_structure.png)
+![34.2% of volume trades in the last hour before gate closure, against 0.0% in the last hour before delivery](figures/term_structure.png)
 
 *2025-03-19 to 2026-09-10 · N = 539 delivery days · 28,170,559 trades · 5-minute buckets · 95% day-block bootstrap band*
 
@@ -31,9 +31,9 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Mean absolute 5-min VWAP change, 0-30 min (EUR/MWh) | 5.27 | 5.11 to 5.45 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Mean absolute 5-min VWAP change, 240-360 min (EUR/MWh) | 2.97 | 2.87 to 3.06 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
-- Volume and trade counts use every trade with a known timestamp, each counted once; trades with an ambiguous DST timestamp are left out.
+- Volume and trade counts use every trade with a known timestamp, each counted once. Trades with an ambiguous DST timestamp are left out.
 - Price changes use trades with an ES leg: per contract, the VWAP of each 5-minute bucket minus the VWAP of the bucket before it, where both traded. Changes are in EUR/MWh (never log returns: prices go negative).
-- The standard deviation near gate closure is driven by a few extreme prints (hence its wide interval); the mean absolute change is the robust companion. Values above the chart's range are written at the top of the panel.
+- The standard deviation near gate closure is driven by a few extreme prints (hence its wide interval). The mean absolute change is much less sensitive to them. Values above the chart's range are written at the top of the panel.
 
 ## B. Indices: gate-closure-relative, and why delivery-relative ones break
 
@@ -57,14 +57,14 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Volume inside the delivery-clock ID3 window | 41.8% | 41.2% to 42.5% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Volume inside the delivery-clock ID1 window | 0.0% | 0.0% to 0.0% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
-- ID3_gct = VWAP over [GC - 3 h, GC]; ID1_gct = VWAP over [GC - 1 h, GC]; ID3 and ID1 on the delivery clock = VWAP over [start - 3 h, start) and [start - 1 h, start), as EPEX defines them.
+- ID3_gct = VWAP over [GC - 3 h, GC]. ID1_gct = VWAP over [GC - 1 h, GC]. ID3 and ID1 on the delivery clock = VWAP over [start - 3 h, start) and [start - 1 h, start), as EPEX defines them.
 - Gate closure follows the 24 hourly rounds in config/markets/es.yaml: every quarter-hour of a delivery hour closes together, before the hour starts.
 
-### 3. ID3_gct settles a median 8.2 €/MWh away from the day-ahead price; 21.4% of quarter-hours are more than 20 €/MWh away
+### 3. ID3_gct settles a median 8.2 €/MWh away from the day-ahead price, and 21.4% of quarter-hours are more than 20 €/MWh away
 
-![ID3_gct settles a median 8.2 €/MWh away from the day-ahead price; 21.4% of quarter-hours are more than 20 €/MWh away](figures/spread_to_day_ahead.png)
+![ID3_gct settles a median 8.2 €/MWh away from the day-ahead price, and 21.4% of quarter-hours are more than 20 €/MWh away](figures/spread_to_day_ahead.png)
 
-*2025-10-01 to 2026-09-10 · N = 345 delivery days · 15-minute day-ahead regime; months before it shown in grey*
+*2025-10-01 to 2026-09-10 · N = 345 delivery days · 15-minute day-ahead regime, months before it shown in grey*
 
 **Trading implication.** Day-ahead positions carried into the continuous market are re-priced routinely and with fat tails (1st and 99th percentiles -57.9 €/MWh and 49.7 €/MWh), and the continuous market has cleared below day-ahead on average (-1.9 €/MWh).
 
@@ -80,7 +80,7 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Median abs spread, hourly day-ahead regime, EUR/MWh | 9.96 | 9.34 to 10.49 | 194 delivery days | 2025-03-19 to 2025-09-30 |
 | Share > 20 EUR/MWh, hourly day-ahead regime | 26.6% | 24.9% to 28.4% | 194 delivery days | 2025-03-19 to 2025-09-30 |
 
-- Headline spreads use the 15-minute day-ahead regime (from 2025-10-01), where both prices are quarter-hourly. Before it, each quarter-hour is compared with its hour's day-ahead price, which adds the intra-hour shape to the spread; those months are reported separately.
+- Headline spreads use the 15-minute day-ahead regime (from 2025-10-01), where both prices are quarter-hourly. Before it, each quarter-hour is compared with its hour's day-ahead price, which adds the intra-hour shape to the spread. Those months are reported separately.
 - Quantile intervals resample whole delivery days and recompute the pooled quantile over all their contracts.
 
 ## C. Efficiency: does the price path predict the late price?
@@ -91,7 +91,7 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 
 *2025-05-01 to 2026-09-10 · N = 498 delivery days · walk-forward by month, out of sample only*
 
-**Trading implication.** The edge is not in the price path: the model calls the direction of the late move right 53.7% to 54.5% of the time (better than a constant-drift forecast at 360 min, 180 min, 120 min, 60 min, 30 min before gate closure) but does not reduce the forecast error, so desk effort belongs in fundamentals, flow information and execution rather than in charting the continuous price.
+**Trading implication.** The price path on its own is a poor forecaster: the model calls the direction of the late move right 53.7% to 54.5% of the time (better than a constant-drift forecast at 360 min, 180 min, 120 min, 60 min, 30 min before gate closure) but does not reduce the forecast error. A weak signal can still pay when it is traded often and cheaply (the backtest's fills are measured against ID1_gct in reports/backtest.md), but a desk should look to fundamentals, flow information and execution before charting the continuous price.
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
@@ -120,8 +120,8 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Hit rate of the constant-drift benchmark, GC - 15 min | 53.9% | 52.9% to 54.9% | 498 delivery days | 2025-05-01 to 2026-09-10 |
 | 1 - MAE / MAE(zero), GC - 15 min | -1.8% | -2.4% to -1.2% | 498 delivery days | 2025-05-01 to 2026-09-10 |
 
-- Decision time t = GC - tau. Features use only trades before t: VWAP over the last 15 min (VWAP_tau; contracts without such trades drop out), its drift against the 45 min before, the day-ahead price minus VWAP_tau, log volume traded so far, the delivery hour and whether a scheduled auction halt lies between t and gate closure.
-- Target: ID1_gct - VWAP_tau. When tau is under an hour, part of the ID1 window is already known at t, so the target uses only the part at or after t; a zero forecast is then the martingale benchmark at every tau.
+- Decision time t = GC - tau. Features use only trades before t: VWAP over the last 15 min (VWAP_tau, contracts without such trades drop out), its drift against the 45 min before, the day-ahead price minus VWAP_tau, log volume traded so far, the delivery hour and whether a scheduled auction halt lies between t and gate closure.
+- Target: ID1_gct - VWAP_tau. When tau is under an hour, part of the ID1 window is already known at t, so the target uses only the part at or after t. A zero forecast is then the martingale benchmark at every tau.
 - Ordinary least squares, refitted for each month on all earlier months (first test month after 2 training months). R² = 1 - SSE(model) / SSE(zero forecast). The constant-drift benchmark forecasts the training mean. No R² interval excludes zero.
 - A no-look-ahead test (tests/test_analytics.py) checks that the features are unchanged when every trade at or after t is deleted.
 
@@ -152,15 +152,15 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | IDA3: cross-border share an hour earlier | 68.4% | 63.3% to 73.4% | 537 delivery days | 2025-03-19 to 2026-09-10 |
 | IDA3: cross-border share after the halt | 55.8% | 52.3% to 59.3% | 537 delivery days | 2025-03-19 to 2026-09-10 |
 
-- Timing (NEMO Committee, Information Package About Intraday Auction - IDA, p. 4): SIDC halts cross-border allocation in continuous trading from 20 minutes before each IDA gate closure for 40 minutes; final results are published, and cross-border continuous trading reopens, 20 minutes after gate closure. OMIE's files show no trade at all in those last 20 minutes (the halt in config/markets/es.yaml).
+- Timing (NEMO Committee, Information Package About Intraday Auction - IDA, p. 4): SIDC halts cross-border allocation in continuous trading from 20 minutes before each IDA gate closure for 40 minutes. Final results are published, and cross-border continuous trading reopens, 20 minutes after gate closure. OMIE's files show no trade at all in those last 20 minutes (the halt in config/markets/es.yaml).
 - The cross-border share falls to exactly zero while SIDC has suspended cross-border allocation, as it must if a blank side is a counterparty outside MIBEL (reports/qa.md, section 17, checks that reading against OMIE's published volumes).
-- Covered contracts: those with a clearing price for the auction; a cancelled auction publishes none and is left out. The placebo moves both windows 60 min earlier.
+- Covered contracts: those with a clearing price for the auction. A cancelled auction publishes none and is left out. The placebo moves both windows 60 min earlier.
 
 ### 6. After the halt the continuous price moves to the auction price: slope 0.80 (IDA2) and 0.89 (IDA3)
 
 ![After the halt the continuous price moves to the auction price: slope 0.80 (IDA2) and 0.89 (IDA3)](figures/auction_convergence.png)
 
-*2025-03-19 to 2026-09-10 · N = 532 delivery days · contracts traded in the 10 min before and after the halt; binned means*
+*2025-03-19 to 2026-09-10 · N = 532 delivery days · contracts traded in the 10 min before and after the halt. Binned means*
 
 **Trading implication.** Mark continuous positions to the auction price at the reopening: the clearing price, public when trading resumes, explains 69% (IDA2) and 83% (IDA3) of the jump out of sample, but the pre-halt price can no longer be traded by then, so this is a valuation rule rather than a free trade.
 
@@ -184,17 +184,17 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | IDA3: its hit rate | 82.1% | 78.0% to 85.7% | 224 delivery days | 2025-05-02 to 2026-09-10 |
 
 - Jump = VWAP in the 10 min after the halt minus VWAP in the 10 min before it, per covered contract that traded in both windows. Few contracts trade right before the halt, so N is small (see the notes in results.json).
-- The slope is descriptive (all data); the forecast is scored out of sample, walk-forward by month.
+- The slope is descriptive (all data). The forecast is scored out of sample, walk-forward by month.
 
 ## E. Coupling: cross-border share and direction
 
-### 7. 35% of contracts trade almost only inside Iberia and 44% mostly abroad; the cross-border flow reverses over the day
+### 7. 35% of contracts trade almost only inside Iberia and 44% mostly abroad, and the cross-border flow reverses over the day
 
-![35% of contracts trade almost only inside Iberia and 44% mostly abroad; the cross-border flow reverses over the day](figures/coupling.png)
+![35% of contracts trade almost only inside Iberia and 44% mostly abroad, and the cross-border flow reverses over the day](figures/coupling.png)
 
 *2025-03-19 to 2026-09-10 · N = 539 delivery days · blank side = counterparty outside MIBEL (reports/qa.md, section 17)*
 
-**Trading implication.** Continuous cross-border flow is a net export in night hours (00-06 h, 12 MWh per hour); a net import in midday hours (11-16 h, 51 MWh per hour); a net export in evening hours (20-23 h, 108 MWh per hour). This fits leftover cross-border capacity running against the day-ahead flow, so a desk should expect foreign liquidity only in the direction the day-ahead left open. Flows are not checked against ENTSO-E data.
+**Trading implication.** Continuous cross-border flow is a net export in night hours (00-06 h, 12 MWh per hour), a net import in midday hours (11-16 h, 51 MWh per hour) and a net export in evening hours (20-23 h, 108 MWh per hour). This fits leftover cross-border capacity running against the day-ahead flow, so a desk should expect foreign liquidity only in the direction the day-ahead left open. Flows are not checked against ENTSO-E data.
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
@@ -220,9 +220,9 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 
 ![Volume is least concentrated in the last 15 minutes before gate closure (HHI 726) and most concentrated more than 8 hours out (HHI 1,410)](figures/concentration.png)
 
-*2025-03-19 to 2026-09-10 · N = 539 delivery days · Iberian legs only; aggregate index, no agent named*
+*2025-03-19 to 2026-09-10 · N = 539 delivery days · Iberian legs only, aggregate index, no agent named*
 
-**Trading implication.** Early prints come from a narrower set of agents, so they say more about those agents' positions than about the market's view; near gate closure volume is spread widely enough that no single agent sets the price.
+**Trading implication.** Early prints come from a narrower set of agents, so they say more about those agents' positions than about the market's view. Near gate closure volume is spread widely enough that no single agent sets the price.
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
@@ -234,7 +234,7 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | HHI, 240-480 min before gate closure | 1,117.87 | 1,067.13 to 1,171.82 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | HHI, 480+ min before gate closure | 1,410.08 | 1,346.94 to 1,472.25 | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
-- Each Iberian leg credits its energy to its agent; the foreign leg of a cross-border trade has no agent and is left out. HHI = 10,000 x the sum of squared agent shares, per delivery day and bucket, then averaged over days.
+- Each Iberian leg credits its energy to its agent. The foreign leg of a cross-border trade has no agent and is left out. HHI = 10,000 x the sum of squared agent shares, per delivery day and bucket, then averaged over days.
 
 ## G. Fundamentals: does forecast news explain the late price?
 
@@ -258,10 +258,10 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Mean ID3_gct - DA, €/MWh | -1.89 | -2.90 to -0.86 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Mean \|residual-load revision\|, GW | 0.97 | 0.92 to 1.02 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 
-- REE's forecasts for peninsular Spain (e·sios 1775 to 1780): D+1 is published before 11:00 the day before, one hour before the day-ahead auction closes; H+3 is made three hours before each hour. Revision = H+3 - D+1 of the contract's delivery hour, in GW; residual load = demand - wind - solar PV.
-- Timing: an hour's H+3 forecast is made while the ID3 window (the three hours before gate closure) is open, so the revisions explain the late price; they are not a signal available when the window opens.
+- REE's forecasts for peninsular Spain (e·sios 1775 to 1780): D+1 is published before 11:00 the day before, one hour before the day-ahead auction closes. H+3 is made three hours before each hour. Revision = H+3 - D+1 of the contract's delivery hour, in GW. Residual load = demand - wind - solar PV.
+- Timing: an hour's H+3 forecast is made while the ID3 window (the three hours before gate closure) is open, so the revisions explain the late price. They are not a signal available when the window opens.
 - Slopes: OLS of ID3_gct - DA on one revision at a time over the whole window. R²: OLS on demand, wind and solar revisions, refitted for each month on all earlier months (first test month after 2 training months), scored against a zero forecast (ID3_gct = DA) and against the training mean.
-- Bins in the chart group contracts by residual-load revision; each point is the bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.
+- Bins in the chart group contracts by residual-load revision. Each point is the bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.
 
 ## H. The outside option: imbalance settlement against closing late
 
@@ -271,7 +271,7 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 
 *2025-10-01 to 2026-09-10 · N = 345 delivery days · quarter-hours with ID1_gct and REE imbalance prices*
 
-**Trading implication.** Close the position before gate closure: on average the imbalance price is worse than the late continuous price in both directions, most for a short position at 16:00 (28.1 €/MWh) and for a long one at 19:00 (28.1 €/MWh); the tail, not the mean, is the risk of being caught open.
+**Trading implication.** Close the position before gate closure: on average the imbalance price is worse than the late continuous price in both directions, most for a short position at 16:00 (28.1 €/MWh) and for a long one at 19:00 (28.1 €/MWh). The tail, not the mean, is the risk of being caught open.
 
 | Statistic | Value | 95% CI | N | Window |
 |---|---|---|---|---|
@@ -289,9 +289,9 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Share of quarter-hours with one single price | 26.2% | 25.2% to 27.1% | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | Share of priced quarter-hours with ID1_gct | 99.6% | 99.4% to 99.8% | 345 delivery days | 2025-10-01 to 2026-09-10 |
 
-- A position still open at gate closure is settled at REE's imbalance price for its 15-minute settlement period (e·sios 686 for a long position, 687 for a short one; QA report, section 18). Closing it instead in the last hour before gate closure is priced at ID1_gct, the VWAP of that hour.
-- Staying short costs short price - ID1_gct per MWh; staying long costs ID1_gct - long price. The two add up to the gap between the short and the long price, zero when a single price applies. Quarter-hour contracts only, one per settlement period.
-- Both are ex post: at gate closure the imbalance price is not yet known. Closing late also pays the half-spread and any fee, left out here; the backtest's execution cost is in reports/backtest.md.
+- A position still open at gate closure is settled at REE's imbalance price for its 15-minute settlement period (e·sios 686 for a long position, 687 for a short one, QA report, section 18). Closing it instead in the last hour before gate closure is priced at ID1_gct, the VWAP of that hour.
+- Staying short costs short price - ID1_gct per MWh. Staying long costs ID1_gct - long price. The two add up to the gap between the short and the long price, zero when a single price applies. Quarter-hour contracts only, one per settlement period.
+- Both are ex post: at gate closure the imbalance price is not yet known. Closing late also pays the half-spread and any fee, left out here. The backtest's execution cost is in reports/backtest.md.
 
 ## Settings
 

@@ -2,7 +2,7 @@
 
 Every chart states its finding in the title and its window and N in the subtitle (SPEC 6).
 Colours follow one fixed categorical order (slots 1-3 of a palette validated for colour-vision
-deficiency across all pairs) and one diverging pair for signed quantities; text never wears a
+deficiency across all pairs) and one diverging pair for signed quantities. Text never wears a
 series colour. Charts are built from aggregate tables only.
 """
 
@@ -418,7 +418,7 @@ def fundamentals(table: pl.DataFrame, title: str, subtitle: str) -> go.Figure:
     fig.add_hline(y=0, line={"color": INK_2, "width": 1, "dash": "dash"})
     fig.add_vline(x=0, line={"color": INK_2, "width": 1, "dash": "dash"})
     fig.update_xaxes(
-        title_text="residual-load forecast revision H+3 - D+1, GW (bin mean; + = more load "
+        title_text="residual-load forecast revision H+3 - D+1, GW (bin mean, + = more load "
         "left for dispatchable plants)"
     )
     fig.update_yaxes(title_text="ID3_gct - day-ahead, EUR/MWh")
@@ -461,7 +461,7 @@ def outside_option(table: pl.DataFrame, title: str, subtitle: str, reference: st
         )
     fig.add_hline(y=0, line={"color": INK_2, "width": 1, "dash": "dash"})
     fig.update_xaxes(title_text="delivery hour (local time)", tickvals=list(range(0, 24, 2)))
-    fig.update_yaxes(title_text="EUR/MWh; above 0, closing late was cheaper")
+    fig.update_yaxes(title_text="EUR/MWh, above 0, closing late was cheaper")
     return styled(fig, title, subtitle)
 
 

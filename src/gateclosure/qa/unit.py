@@ -3,7 +3,7 @@
 PIBCIC_TOT (file model v1.37, 5.3.2.6) gives, per round, country and delivery period, the
 total bought ("Total Compras") and sold ("Total Ventas") in the continuous market, in MW.
 If `Cantidad` is MW, the sum of `Cantidad` over trades with a buy (sell) leg in a country
-reproduces those totals (ratio 1); if it were MWh of a 15-minute product, the totals would
+reproduces those totals (ratio 1). If it were MWh of a 15-minute product, the totals would
 be four times that sum (ratio 4). The file model does not say whether rounds are cumulative,
 so both readings are tested: the sum over rounds, and the last round listing the period.
 
@@ -102,7 +102,7 @@ def unit_evidence(
             f"Reading PIBCIC_TOT as `{best}`, OMIE's MW totals equal the sum of `Cantidad` with "
             f"a pooled ratio of {ratio:.5f} (MWh would give 4). **`Cantidad` is MW, confirmed.** "
             "Per quarter-hour the totals differ from the summed trades by a few tenths of a MW "
-            "in both directions (table above), so they do not reproduce exactly; the cause is "
+            "in both directions (table above), so they do not reproduce exactly. The cause is "
             "not documented. Dropping rows identical to an earlier row moves the ratio to "
             f"{without_identical:.4f}, so those rows are genuine trades and are kept."
         )

@@ -195,7 +195,7 @@ def test_vwap_changes_pair_only_adjacent_traded_buckets_on_both_clocks() -> None
     volume = ts.volume_by_bucket(trades, 5).filter(pl.col("axis") == "gct").sort("bucket")
     assert volume.select("bucket", "trades").rows() == [(0, 1), (1, 2), (3, 1)]
     changes = ts.bucket_vwap_changes(trades, 5).sort("axis")
-    # VWAP of bucket 1 is (40 + 3 x 44) / 4 = 43; bucket 3 has no traded neighbour.
+    # VWAP of bucket 1 is (40 + 3 x 44) / 4 = 43. Bucket 3 has no traded neighbour.
     assert changes.select("axis", "bucket", "change_eur_mwh").rows() == [
         ("delivery", 15, 7.0),
         ("gct", 0, 7.0),
@@ -258,7 +258,7 @@ def features(trades: pl.DataFrame, tau: int, *, prefilter: bool = True) -> pl.Da
     decisions = efficiency.decision_times(calendar_for(CONTRACTS), tau)
     if prefilter:
         past = efficiency.trades_before(trades, decisions)
-    else:  # hand every trade over; the function must ignore the future itself
+    else:  # hand every trade over. The function must ignore the future itself
         past = trades.join(
             decisions.select("delivery_start_utc", "decision_utc"), on="delivery_start_utc"
         )
@@ -598,7 +598,7 @@ def analytics_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def test_cli_writes_the_report_tables_and_metrics(analytics_run: Path) -> None:
     md = (analytics_run / "analytics.md").read_text(encoding="utf-8")
-    # Eight sections plus H (imbalance prices in the store); G needs forecasts, absent here.
+    # Eight sections plus H (imbalance prices in the store). G needs forecasts, absent here.
     assert md.count("![") == 9
     assert md.count("**Trading implication.**") == 9
     assert md.count("· N = ") == 9

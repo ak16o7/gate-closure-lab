@@ -131,7 +131,7 @@ def download(
             log=typer.echo,
         )
     counts = ", ".join(f"{o.value}={summary.count(o)}" for o in Outcome)
-    typer.echo(f"latest trades session: {summary.latest_session}; {counts}")
+    typer.echo(f"latest trades session: {summary.latest_session}, {counts}")
     if summary.count(Outcome.FAILED):
         raise typer.Exit(code=1)
 
@@ -289,9 +289,9 @@ def backtest(
     images: Annotated[
         bool, typer.Option("--images/--no-images", help="Render the PNG charts (needs a browser).")
     ] = True,
-    workers: Annotated[int, typer.Option(help="Worker processes; 0 uses one per CPU.", min=0)] = 0,
+    workers: Annotated[int, typer.Option(help="Worker processes, 0 uses one per CPU.", min=0)] = 0,
 ) -> None:
-    """Replay the continuous market and run the BESS benchmarks; write reports/backtest.md."""
+    """Replay the continuous market and run the BESS benchmarks. Write reports/backtest.md."""
     try:
         chosen = select_benchmarks(bench)
     except ValueError as error:
@@ -368,7 +368,7 @@ def backtest(
     typer.echo(
         f"wrote {reports_dir / 'backtest.md'} ({len(figures)} charts), "
         f"{len(run.summary.tables)} tables, {len(run.summary.metrics)} metrics, "
-        f"{len(run.days)} days; replay: {replay_file or 'none'}"
+        f"{len(run.days)} days. Replay: {replay_file or 'none'}"
     )
 
 
@@ -381,9 +381,9 @@ def flow(
     images: Annotated[
         bool, typer.Option("--images/--no-images", help="Render the PNG charts (needs a browser).")
     ] = True,
-    workers: Annotated[int, typer.Option(help="Worker processes; 0 uses one per CPU.", min=0)] = 0,
+    workers: Annotated[int, typer.Option(help="Worker processes, 0 uses one per CPU.", min=0)] = 0,
 ) -> None:
-    """Build participant archetypes, markouts and liquidity provision; write reports/flow.md."""
+    """Build participant archetypes, markouts and liquidity provision. Write reports/flow.md."""
     data_cfg = load_data_config(config_dir)
     cfg = load_flow_config(config_dir)
     spec = load_market_spec(cfg.reference_zone, config_dir)
@@ -458,7 +458,7 @@ def report(
         written = pages.write_pages(ctx, root)
     except pages.MissingMetricError as error:
         typer.echo(
-            f"report: results.json lacks {error}; run the phase that produces it first.", err=True
+            f"report: results.json lacks {error}. Run the phase that produces it first.", err=True
         )
         raise typer.Exit(code=1) from error
     typer.echo("wrote " + ", ".join(str(p) for p in written))

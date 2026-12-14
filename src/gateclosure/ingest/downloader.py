@@ -123,7 +123,7 @@ class PoliteDownloader:
         if not force and self.is_cached(request):
             return Outcome.CACHED
         if os.environ.get(OFFLINE_ENV):
-            raise OfflineError(f"{OFFLINE_ENV} is set; refusing to fetch {request.url}")
+            raise OfflineError(f"{OFFLINE_ENV} is set, refusing to fetch {request.url}")
 
         response, error = self._get_with_retries(request.url)
         if response is None:

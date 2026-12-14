@@ -1,12 +1,12 @@
 # REE's e·sios API (https://api.esios.ree.es/, read 2026-12-14). Optional input (SPEC 2.7):
 # every request sends the personal token in the `x-api-key` header, read from ESIOS_TOKEN in
-# the environment or the gitignored .env; it is never stored, logged or committed.
+# the environment or the gitignored .env. It is never stored, logged or committed.
 name: esios
 base_url: https://api.esios.ree.es
-user_agent: gate-closure-lab/0.1 (research; at most one request per second)
+user_agent: gate-closure-lab/0.1 (research, at most one request per second)
 token_env: ESIOS_TOKEN
 token_header: x-api-key
-accept: application/json; application/vnd.esios-api-v1+json
+accept: application/json; application/vnd.esios-api-v1+json  # as REE documents it
 min_interval_seconds: 1.0
 timeout_seconds: 120.0
 max_retries: 4
@@ -16,13 +16,13 @@ backoff_base_seconds: 2.0
 # descriptions in the catalogue (data/raw/esios_catalogue/, fetched 2026-12-13).
 #
 # Imbalance prices (P.O. 14.4, BOE-A-2026-17285, sections 11 and 12.4): the settlement period
-# is 15 minutes; a "desvío a subir" (more generation or less consumption than programmed, a
+# is 15 minutes. A "desvío a subir" (more generation or less consumption than programmed, a
 # long position) is paid the up price, a "desvío a bajar" (a short position) pays the down
 # price. REE publishes a provisional price hourly on the day and revises it at each
 # settlement, so a month is fetched again until settle_days after its end.
 #
 # Forecasts (CNMC Circular 4/2019 incentives): D+1 is published before 11:00 the day before,
-# one hour before the day-ahead auction closes; H+3 is "realizada tres horas antes de cada
+# one hour before the day-ahead auction closes. H+3 is "realizada tres horas antes de cada
 # hora". Both are hourly energy, i.e. mean MW over the hour.
 indicators:
   imbalance_long:

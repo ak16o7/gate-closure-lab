@@ -1,6 +1,6 @@
-"""Parser for OMIE continuous-trade files `trades_YYYYMMDD.v` (SPEC 2.2; OMIE file model 5.3.2.7).
+"""Parser for OMIE continuous-trade files `trades_YYYYMMDD.v` (SPEC 2.2, OMIE file model 5.3.2.7).
 
-The parser only reads and validates; it converts no time zones and assigns no gate
+The parser only reads and validates. It converts no time zones and assigns no gate
 closures (that is the adapter's job). Every row keeps a stable `trade_id`.
 """
 

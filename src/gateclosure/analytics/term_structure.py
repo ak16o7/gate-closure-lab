@@ -5,8 +5,8 @@ bucketed by the time left on each clock (bucket 0 holds the last `width` minutes
 
 * Volume and trade counts use every timed trade once (the whole Iberian market).
 * Price variability uses trades with a leg in the reference zone. Per contract, the VWAP of
-  each bucket is compared with the VWAP of the bucket just before it (both must trade);
-  the change, in EUR/MWh, is attributed to the later bucket. No log returns: prices go
+  each bucket is compared with the VWAP of the bucket just before it (both must trade),
+  and the change, in EUR/MWh, is attributed to the later bucket. No log returns: prices go
   negative.
 
 Outputs are per-day sums (counts, energy, moments of the changes), so every statistic can be

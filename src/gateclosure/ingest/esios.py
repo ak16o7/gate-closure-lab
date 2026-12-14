@@ -1,13 +1,13 @@
 """REE's e·sios API: indicator values for Spain, fetched month by month.
 
 API reference: https://api.esios.ree.es/ (read 2026-12-14). `GET /indicators/{id}` with
-`start_date` and `end_date` in ISO 8601 returns `{"indicator": {..., "values": [...]}}`;
-each value carries `value`, `datetime`, `datetime_utc`, `geo_id` and `geo_name`. Every
+`start_date` and `end_date` in ISO 8601 returns `{"indicator": {..., "values": [...]}}`.
+Each value carries `value`, `datetime`, `datetime_utc`, `geo_id` and `geo_name`. Every
 request sends the personal token in the `x-api-key` header. The token is read from the
 environment (or the gitignored `.env`), passed only to the HTTP client and never stored,
 logged or committed: the manifest records URLs, which carry no token.
 
-The API keeps one value per timestamp, not earlier versions; see reports/qa.md.
+The API keeps one value per timestamp, not earlier versions. See reports/qa.md.
 """
 
 import datetime as dt
@@ -52,7 +52,7 @@ class EsiosIndicator(BaseModel):
     # Length of one value as REE publishes it (15 for quarter-hours, 60 for hours).
     period_minutes: int = Field(gt=0)
     meaning: str
-    # Keep only this geography (REE's geo_id); None keeps every geography returned.
+    # Keep only this geography (REE's geo_id). None keeps every geography returned.
     geo_id: int | None = None
     # A month is fetched again until this many days after its end (REE revises values).
     settle_days: int = Field(default=0, ge=0)
@@ -195,7 +195,7 @@ def download_indicators(
     end: dt.date,
     log: Callable[[str], None] = lambda _: None,
 ) -> EsiosSummary:
-    """Fetch every configured indicator month by month; settled months stay cached."""
+    """Fetch every configured indicator month by month. Settled months stay cached."""
     summary = EsiosSummary()
     for name, indicator in spec.indicators.items():
         for request in indicator_requests(spec, name, start, end):

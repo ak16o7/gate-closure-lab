@@ -75,7 +75,7 @@ def empty_marginal_file(kind: str) -> bytes:
 
 
 def pibcic_file(day: dt.date, rows: list[tuple[int, float, float, float]]) -> bytes:
-    """rows: (period, max ES, min ES, avg ES); PT and MO are written as 0 (no trades)."""
+    """rows: (period, max ES, min ES, avg ES). PT and MO are written as 0 (no trades)."""
     body = [
         f"{day.year};{day.month};{day.day};{p};{comma(mx)};0;0;{comma(mn)};0;0;{comma(avg)};0;0;"
         for p, mx, mn, avg in rows
@@ -95,7 +95,7 @@ def pibcic_file(day: dt.date, rows: list[tuple[int, float, float, float]]) -> by
 def pibcic_tot_file(
     day: dt.date, rows: list[tuple[int, str, str, dict[int, float]]], *, periods: int = 96
 ) -> bytes:
-    """rows: (round, 'Total Compras'|'Total Ventas', country, {period: MW}); blanks elsewhere.
+    """rows: (round, 'Total Compras'|'Total Ventas', country, {period: MW}). Blanks elsewhere.
 
     Layout of OMIE's file model 5.3.2.6, including the stray space before the first period.
     """

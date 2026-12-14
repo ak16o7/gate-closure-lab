@@ -119,7 +119,7 @@ class DayWindow:
         )
 
     def interval(self, statistic: Statistic) -> tuple[float | None, float | None, float | None]:
-        """Point and interval for chart tables; all None where the statistic is undefined.
+        """Point and interval for chart tables. All None where the statistic is undefined.
 
         A sparse cell (say, a bucket far from gate closure that trades on few days) keeps its
         band as long as at least half of the resamples define it.
@@ -187,10 +187,10 @@ def term_structure(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summa
     std_early = std_from_moments(early[0], early[1], early[2])
     lo_l, hi_l = cfg.term_structure.late_window_minutes
     lo_e, hi_e = cfg.term_structure.early_window_minutes
-    vol_note = "All timed trades, each counted once; ambiguous DST stamps excluded."
+    vol_note = "All timed trades, each counted once. Ambiguous DST stamps excluded."
     chg_note = (
         f"Change of the {width}-minute VWAP of a contract between adjacent traded buckets, "
-        "trades with an ES leg; std over all changes in the window."
+        "trades with an ES leg. Std over all changes in the window."
     )
     metrics = {
         "analytics.term.trades_in_window": Metric(
@@ -333,7 +333,7 @@ def index_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summar
         cov = d.metric(
             ratio_of_sums(defined, contracts),
             unit="share of contracts",
-            note=f"Contracts with at least one trade in the {name} window; {c.height:,} contracts.",
+            note=f"Contracts with at least one trade in the {name} window. {c.height:,} contracts.",
         )
         share = d.interval(ratio_of_sums(energy, full_energy))
         metrics[f"analytics.indices.coverage_{name}"] = cov
@@ -362,7 +362,7 @@ def index_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summar
         threshold,
         "analytics.indices.",
         "",
-        "15-minute day-ahead regime; ES contracts with an ID3_gct and a day-ahead price.",
+        "15-minute day-ahead regime. ES contracts with an ID3_gct and a day-ahead price.",
     )
     if hourly.height:
         metrics |= spread_metrics(
@@ -417,7 +417,7 @@ def efficiency_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> S
             scores, "sse_model", "sse_zero", "sae_model", "sae_zero", "hits", "signed"
         )
         note = (
-            f"Decision at GC - {tau} min; {predicted.height:,} contracts out of sample, "
+            f"Decision at GC - {tau} min. {predicted.height:,} contracts out of sample, "
             f"walk-forward by month after {cfg.efficiency.min_train_months} training months."
         )
         r2 = dt_.metric(skill(sse_m, sse_0), unit="R^2 vs zero forecast", note=note)
@@ -491,7 +491,7 @@ def fundamentals_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) ->
         (sse_c,) = dt_.sums(mean_only, "sse_model")
         what = ", ".join(FUNDAMENTAL_LABELS[f] for f in features)
         note = (
-            f"ID3_gct - DA on forecast revisions H+3 - D+1 ({what}); {predicted.height:,} "
+            f"ID3_gct - DA on forecast revisions H+3 - D+1 ({what}). {predicted.height:,} "
             f"contracts out of sample, walk-forward by month after {k} training months."
         )
         metrics[f"analytics.fundamentals.oos_r2_{name}"] = dt_.metric(
@@ -511,7 +511,7 @@ def fundamentals_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) ->
             unit="EUR/MWh per GW",
             note=(
                 f"OLS slope of ID3_gct - DA on the {FUNDAMENTAL_LABELS[column]} forecast "
-                f"revision H+3 - D+1 alone; {obs.height:,} contracts."
+                f"revision H+3 - D+1 alone. {obs.height:,} contracts."
             ),
         )
     (n_all,) = dw.sums(sums, "one")
@@ -519,7 +519,7 @@ def fundamentals_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) ->
     metrics["analytics.fundamentals.mean_id3_gct_minus_da_eur_mwh"] = dw.metric(
         ratio_of_sums(spread, n_all),
         unit="EUR/MWh",
-        note=f"Mean ID3_gct - DA over the contracts with forecast revisions; {obs.height:,}.",
+        note=f"Mean ID3_gct - DA over the {obs.height:,} contracts with forecast revisions.",
     )
     abs_rev = sums.with_columns(pl.col(fundamentals.RESIDUAL).abs().alias("abs_rev"))
     (abs_sum,) = dw.sums(abs_rev, "abs_rev")
@@ -577,18 +577,18 @@ def outside_option_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) 
     metrics[p + "late_price_defined_share"] = da.metric(
         ratio_of_sums(defined, one),
         unit="share of contracts",
-        note=f"Contracts with {ref} defined; {base}",
+        note=f"Contracts with {ref} defined. {base}",
     )
     metrics[p + "mean_dual_spread_eur_mwh"] = da.metric(
         ratio_of_sums(dual, one),
         unit="EUR/MWh",
-        note=f"Mean short price - long price; {base}",
+        note=f"Mean short price - long price. {base}",
     )
     metrics[p + "share_single_price"] = da.metric(
         ratio_of_sums(single, one),
         unit="share of contracts",
         note=(
-            f"Short and long price within {o_cfg.single_price_tolerance_eur_mwh:g} EUR/MWh; {base}"
+            f"Short and long price within {o_cfg.single_price_tolerance_eur_mwh:g} EUR/MWh. {base}"
         ),
     )
     n_l, short, long_, cheaper, better = dl.sums(
@@ -603,20 +603,20 @@ def outside_option_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) 
             f"short imbalance price - {ref}" if side == "short" else f"{ref} - long imbalance price"
         )
         metrics[f"{p}mean_{side}_cost_eur_mwh"] = dl.metric(
-            ratio_of_sums(total, n_l), unit="EUR/MWh", note=f"Mean {meaning}; {what}"
+            ratio_of_sums(total, n_l), unit="EUR/MWh", note=f"Mean {meaning}. {what}"
         )
         values = late.get_column(column).to_numpy()
         for q in (0.05, 0.5, 0.95):
             metrics[f"{p}p{round(q * 100):02d}_{side}_cost_eur_mwh"] = dl.metric(
                 pooled_quantile(values, dl.positions(late), q),
                 unit="EUR/MWh",
-                note=f"Pooled {q:.0%} quantile of {meaning}; {what}",
+                note=f"Pooled {q:.0%} quantile of {meaning}. {what}",
             )
         label = "short_cheaper" if side == "short" else "long_better"
         metrics[f"{p}share_{label}"] = dl.metric(
             ratio_of_sums(count, n_l),
             unit="share of contracts",
-            note=f"Share with {meaning} < 0, where staying {side} beat closing late; {what}",
+            note=f"Share with {meaning} < 0, where staying {side} beat closing late. {what}",
         )
     rows = []
     for hour in sorted(late.get_column("hour_local").unique().to_list()):
@@ -675,7 +675,7 @@ def auction_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summ
             "xb_energy_after_mwh",
             "placebo_xb_energy_before_mwh",
         )
-        per_halt = f"Covered contracts of one halt; {da.n} halts with a published clearing price."
+        per_halt = f"Covered contracts of one halt. {da.n} halts with a published clearing price."
         metrics |= {
             key + "energy_before_mwh": da.metric(
                 mean_of_days(e_b),
@@ -725,7 +725,7 @@ def auction_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summ
         std_j = std_from_moments(n_j, s_j, q_j)
         std_p = std_from_moments(n_p, s_p, q_p)
         jump_note = (
-            f"VWAP in the {j} min after the halt minus VWAP in the {j} min before; "
+            f"VWAP in the {j} min after the halt minus VWAP in the {j} min before. "
             f"{jumps.height:,} contracts traded in both windows."
         )
         conv = jumps.filter(pl.col("gap_before_eur_mwh").is_not_null()).with_columns(
@@ -749,7 +749,7 @@ def auction_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summ
             key + "std_placebo_jump_eur_mwh": da.metric(
                 std_p,
                 unit="EUR/MWh",
-                note=f"Same windows {a_cfg.placebo_offset_minutes} min earlier, no halt between; "
+                note=f"Same windows {a_cfg.placebo_offset_minutes} min earlier, no halt between. "
                 f"{placebo.height:,} contracts.",
             ),
             key + "jump_std_ratio_to_placebo": da.metric(
@@ -777,7 +777,7 @@ def auction_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summ
             dp = d.of(scores)
             sse_m, sse_0, hits, signed = dp.sums(scores, "sse_model", "sse_zero", "hits", "signed")
             oos = (
-                f"Jump predicted from (IDA price - VWAP before), known when trading resumes; "
+                f"Jump predicted from (IDA price - VWAP before), known when trading resumes. "
                 f"{predicted.height:,} contracts out of sample, walk-forward by month."
             )
             metrics[key + "convergence_oos_r2"] = dp.metric(
@@ -841,7 +841,7 @@ def coupling_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Sum
     (n,) = df.sums(f, "one")
     note = (
         f"Per contract, share of its volume with one blank side (a counterparty outside "
-        f"MIBEL); {f.height:,} traded contracts."
+        f"MIBEL). {f.height:,} traded contracts."
     )
     thresholds = {
         "isolated": f"below {c_cfg.isolated_below:g}",
@@ -907,7 +907,7 @@ def coupling_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Sum
             m = ds.metric(
                 pooled_quantile(np.abs(sub.get_column(SPREAD).to_numpy()), ds.positions(sub), 0.5),
                 unit="EUR/MWh",
-                note=f"|ID3_gct - DA|, 15-minute day-ahead regime; {sub.height:,} contracts.",
+                note=f"|ID3_gct - DA|, 15-minute day-ahead regime. {sub.height:,} contracts.",
             )
             metrics[f"analytics.coupling.median_abs_id3_gct_minus_da_{r}"] = m
             row |= {f"median_abs_spread_{k}": v for k, v in _triple(m).items()}
@@ -918,7 +918,7 @@ def coupling_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Sum
                 std_from_moments(cnt, tot, sq),
                 unit="EUR/MWh",
                 note=f"Std of 5-minute VWAP changes in the last {cfg.indices.id3_minutes} min "
-                f"before GC; {int(cnt.sum()):,} changes.",
+                f"before GC. {int(cnt.sum()):,} changes.",
             )
             metrics[f"analytics.coupling.std_5min_change_{r}"] = m
             row |= {f"std_change_{k}": v for k, v in _triple(m).items()}
@@ -957,7 +957,7 @@ def concentration_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -
         m = dh.metric(
             ratio_of_sums(values[:, i], present[:, i]),
             unit="HHI (0-10,000)",
-            note=f"Mean over days of the daily HHI of agent volume traded {label} min before GC; "
+            note=f"Mean over days of the daily HHI of agent volume traded {label} min before GC. "
             "Iberian legs only, no agent named.",
         )
         metrics[f"analytics.concentration.hhi_{name}min"] = m

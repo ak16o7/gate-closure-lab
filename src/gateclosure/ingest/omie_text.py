@@ -11,7 +11,7 @@ ENCODING = "latin-1"
 # trades of session 2025-07-22). Grouping must be exact, so a stray "." is never guessed at.
 DECIMAL_COMMA = r"^-?(\d{1,3}(\.\d{3})+|\d+)(,\d+)?$"
 # Decimal point. Intraday auction files drop the leading zero below 1 in absolute value
-# (".00", "-.24"; first seen in marginalpibc_2025031901.1); day-ahead files write "0.xx".
+# (".00", "-.24", first seen in marginalpibc_2025031901.1). Day-ahead files write "0.xx".
 DECIMAL_POINT = r"^-?(\d+(\.\d+)?|\.\d+)$"
 
 

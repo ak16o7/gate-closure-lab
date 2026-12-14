@@ -15,7 +15,7 @@ products:
   - minutes: 15
     effective_from: 2025-03-19
 
-# Resolution of published price series by delivery date; QA checks the period counts
+# Resolution of published price series by delivery date. QA checks the period counts
 # (92/96/100 for quarter-hours, 23/24/25 for hours).
 price_resolution:
   day_ahead:
@@ -40,7 +40,7 @@ price_resolution:
 # Versioned gate-closure rules (SPEC 2.3). "hour_round": every product inside a delivery hour
 # closes together, offset_minutes before the start of that hour ("24 rounds"). "per_product":
 # each product closes offset_minutes before its own start. CNMC approved 96 rounds on
-# 2026-08-31; add a per_product rule with its effective date once the switch is detected.
+# 2026-08-31. Add a per_product rule with its effective date once the switch is detected.
 gate_closure:
   - name: 24 hourly rounds
     kind: hour_round
@@ -60,7 +60,7 @@ contract_opening:
 # continuous market halts for the products an auction covers. QA detects halts empirically:
 # 10:00-10:20 (IDA3) and 22:00-22:20 (IDA2). IDA1 (15:00 on day X) auctions day X+1, whose
 # contracts open only after it, while day X keeps trading: no continuous halt at IDA1.
-# delivery_day_offset: the auction is held on day X for delivery X + offset; OMIE names
+# delivery_day_offset: the auction is held on day X for delivery X + offset. OMIE names
 # the marginalpibc file after the delivery day.
 auction_halts:
   - name: IDA1

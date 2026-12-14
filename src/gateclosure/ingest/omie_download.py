@@ -148,7 +148,7 @@ def download_window(
     )
     daily = [d for d in DAILY_DATASETS if d in wanted]
     if daily and last is None:
-        log("no trades session found and no --end given; skipping daily files")
+        log("no trades session found and no --end given, skipping daily files")
     elif last is not None:
         for dataset in daily:
             plan = [(r, False) for r in plan_requests(source, dataset, start, last)]
@@ -162,7 +162,7 @@ def download_window(
                 for r in plan_requests(source, dataset, d, d)
             ]
             _fetch_all(downloader, plan, summary, log, source.datasets[dataset].max_version)
-    # Snapshots: at most one fetch per day; earlier copies are kept.
+    # Snapshots: at most one fetch per day. Earlier copies are kept.
     for dataset in SNAPSHOT_DATASETS:
         if dataset in wanted:
             _fetch_all(

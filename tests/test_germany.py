@@ -108,7 +108,7 @@ def test_epex_legs_become_canonical_trades(canonical: pl.DataFrame) -> None:
     assert across["is_cross_border"] is False
     assert across["minutes_to_gct"] == pytest.approx(77 + 56.75 / 60)
 
-    within = rows["EPEX:1002"]  # one control area: 5-min deadline; MWh over half an hour
+    within = rows["EPEX:1002"]  # one control area: 5-min deadline. MWh over half an hour
     assert within["scope"] == "control_area"
     assert within["gate_closure_utc"] == utc("2026-06-15T09:55:00")
     assert within["qty_mw"] == pytest.approx(4.0)

@@ -294,7 +294,7 @@ def _expected_imbalance(b: _Builder) -> None:
         "b3_exp_minus_b3_eur_per_mw_year",
         b.annual(diff),
         EUR_MW_YR,
-        "B3 deciding with expected imbalance costs minus B3 with the penalty; both settled "
+        "B3 deciding with expected imbalance costs minus B3 with the penalty. Both settled "
         "at the published imbalance prices.",
     )
     premium = b.per_day("B3", "imbalance_vs_late_eur") - b.per_day(
@@ -312,7 +312,7 @@ def _expected_imbalance(b: _Builder) -> None:
         b.annual(diff - premium),
         EUR_MW_YR,
         "The rest of B3_EXP - B3: trades, degradation and open energy valued at the late "
-        "price; it holds the price moves between a decision to leave energy open and gate "
+        "price. It holds the price moves between a decision to leave energy open and gate "
         "closure.",
     )
     for variant in ("B3", "B3_EXP"):

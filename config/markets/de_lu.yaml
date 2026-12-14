@@ -1,6 +1,6 @@
 # MarketSpec: German-Luxembourg bidding zone, continuous intraday via SIDC. EPEX SPOT is one of
 # several NEMOs in the zone. Sources for every rule: reports/qa.md, section 16, and
-# docs/porting_to_germany.md. No German trade data is in this repository; the EPEX adapter runs
+# docs/porting_to_germany.md. No German trade data is in this repository. The EPEX adapter runs
 # on a synthetic fixture only.
 zone: DE_LU
 name: Germany-Luxembourg
@@ -13,9 +13,9 @@ eic: 10Y1001A1001A82H
 control_areas: [DE1, DE2, DE3, DE4]
 
 # Single 60-, 30- and 15-minute products, plus user-defined blocks (EPEX file: Product Hour,
-# Half Hour, Quarter Hour; UserDefinedBlock). The file does not define how a block is composed;
-# the ledger books any block as quarter-hour legs. Rules start at the pan-European IDA go-live
-# (2024-06-13); earlier German product history is not modelled.
+# Half Hour, Quarter Hour, UserDefinedBlock). The file does not define how a block is composed.
+# The ledger books any block as quarter-hour legs. Rules start at the pan-European IDA go-live
+# (2024-06-13). Earlier German product history is not modelled.
 products:
   - minutes: 60
     effective_from: 2024-06-13
@@ -28,7 +28,7 @@ products:
     effective_from: 2024-06-13
 
 # Each product closes on its own (per_product). EPEX file specification, TradePhase: continuous
-# trading across Germany runs until 30 min before delivery; from 30 to 5 min before delivery
+# trading across Germany runs until 30 min before delivery. From 30 to 5 min before delivery
 # only trades within one control area match (phase SDAT).
 # Cross-zonal: 60 min, kept as a parameter (SPEC Phase 5). ACER Decision 11/2025 moves the
 # intraday cross-zonal gate closure to 30 min from 2026-01-01 (Regulation (EU) 2019/943,
@@ -52,7 +52,7 @@ gate_closure:
     effective_from: 2024-06-13
 
 # No primary source found for the time next-day contracts open. It is needed only to
-# disambiguate local timestamps; EPEX timestamps are UTC, so it is left out.
+# disambiguate local timestamps. EPEX timestamps are UTC, so it is left out.
 # contract_opening:
 
 # Pan-European IDAs (gate closures 15:00 and 22:00 on D-1, 10:00 on D). With several NEMOs,

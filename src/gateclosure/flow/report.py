@@ -121,7 +121,7 @@ def markout_figure(s: FlowSummary, cfg: FlowConfig) -> FlowFigure:
     worst, best = order[0], order[-1]
     title = (
         f"{labels[best]} gain {n.v(f'{best}.markout_h{h0}_eur_mwh'):+.2f} EUR/MWh within "
-        f"{h0} min of trading; {labels[worst].lower()} lose "
+        f"{h0} min of trading, while {labels[worst].lower()} lose "
         f"{abs(n.v(f'{worst}.markout_h{h0}_eur_mwh')):.2f}"
     )
     subtitle = (
@@ -325,18 +325,18 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
             out.append(
                 f"**{labels[solar]} sell ahead of a price rise.** {h} min after a solar unit "
                 f"sells, the contract trades higher: the sell legs' markout is {size}."
-                f"{buys} *Implication:* solar flow is not informed flow; the side that "
+                f"{buys} *Implication:* solar flow is not informed flow. The side that "
                 "buys from solar sellers gains that much before spread and fees, so a desk "
                 "can quote tighter to it than to the market as a whole. "
                 f"*Caveat:* defined for {defined} of solar volume (a trade in the reference "
-                "window, or ID1_gct); the undefined rest is not known to behave the same."
+                "window, or ID1_gct). The undefined rest is not known to behave the same."
             )
         elif n.sign(key) > 0:
             out.append(
                 f"**{labels[solar]} sell before the price falls.** Their sell legs' {h}-min "
-                f"markout is {size}. *Implication:* solar selling carries information; "
-                "bidding against it loses on average. "
-                f"*Caveat:* defined for {defined} of solar volume; gross of costs."
+                f"markout is {size}. *Implication:* solar selling carries information. "
+                "Bidding against it loses on average. "
+                f"*Caveat:* defined for {defined} of solar volume. Gross of costs."
             )
         else:
             out.append(
@@ -358,7 +358,7 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
                 "the two legs of a trade, so Iberian participants as a whole pay this. "
                 "*Implication:* a local desk quoting into cross-border flow near gate "
                 "closure should widen or skew its quotes. *Caveat:* markouts are gross of "
-                "costs; foreign means a blank side in OMIE's file, a counterparty outside "
+                "costs. Foreign means a blank side in OMIE's file, a counterparty outside "
                 "MIBEL (reports/qa.md, section 17)."
             )
         else:
@@ -377,7 +377,7 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
             out.append(
                 f"**Solar units sell midday energy intraday.** For delivery at {lo}:00-{hi}:59 "
                 f"they are net sellers in the continuous market: {size}. *Implication:* "
-                "midday intraday supply has a predictable seller; a battery that charges "
+                "midday intraday supply has a predictable seller. A battery that charges "
                 "midday can buy into that flow rather than in the day-ahead auction. "
                 "*Caveat:* the register is a snapshot, and units tagged solar can belong to "
                 "portfolios that also hold other assets."
@@ -387,7 +387,7 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
                 f"**Solar units buy back midday energy intraday.** For delivery at "
                 f"{lo}:00-{hi}:59 they are net buyers: {size}, consistent with buying back "
                 "day-ahead sales that their updated forecasts no longer support. "
-                "*Implication:* midday shortfalls are bought intraday; a seller of midday "
+                "*Implication:* midday shortfalls are bought intraday. A seller of midday "
                 "energy, such as a battery discharging, meets a predictable buyer. "
                 "*Caveat:* the register is a snapshot, and units tagged solar can belong "
                 "to portfolios that also hold other assets."
@@ -396,7 +396,7 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
             out.append(
                 f"**Solar units' midday intraday position has no consistent sign.** Net "
                 f"bought for delivery at {lo}:00-{hi}:59: {size}. *Implication:* solar "
-                "intraday flow is not a one-way bet across days; it follows each day's "
+                "intraday flow is not a one-way bet across days. It follows each day's "
                 "forecast error. *Caveat:* the register is a snapshot."
             )
     return out
@@ -515,24 +515,24 @@ def render(
     head = n.m(key) if n.has(key) else next(iter(s.metrics.values()))
     rule = cfg.disclosure
     merged = (
-        "; ".join(f"{labels[a]} into {labels[t]}" for a, t in sorted(s.merged.items())) or "none"
+        ", ".join(f"{labels[a]} into {labels[t]}" for a, t in sorted(s.merged.items())) or "none"
     )
     issued = register.issued_on.isoformat() if register.issued_on else "not printed"
     lines = [
         "# Participant flow (Phase 4)",
         "",
         f"Produced by `gateclosure flow` on {generated_on}. Every number below is read from "
-        "`reports/results.json`; tables are in `reports/flow/*.csv`. Results are published "
+        "`reports/results.json`. Tables are in `reports/flow/*.csv`. Results are published "
         "by archetype only: no firm, agent or unit appears.",
         "",
         f"- **Window:** complete delivery days {head.window.start} to {head.window.end} "
-        f"(N = {head.n:,} days); trades with a leg in {cfg.reference_zone} and a known "
+        f"(N = {head.n:,} days). Trades with a leg in {cfg.reference_zone} and a known "
         "timestamp.",
         f"- **Archetypes** come from OMIE's register of offering units "
         '(LISTA_UNIDADES, https://www.omie.es/en/list-agents, "List of units"), issued '
         f"{issued} and fetched {register.fetched_on}, {register.units:,} units. Each unit "
         "is classified by its technology column (`config/flow.yaml`). The register covers "
-        f"{pct(n.v('register.registered_share'))} of the volume traded by Iberian agents; "
+        f"{pct(n.v('register.registered_share'))} of the volume traded by Iberian agents, and "
         f'the rest is "{labels["unregistered"]}". The blank side of a cross-border trade '
         f'is "{labels[FOREIGN]}".',
         f"- **Disclosure rule:** a group or table cell is shown only if at least "
@@ -540,7 +540,7 @@ def render(
         f"{pct(rule.max_top_agent_share, 0)} of its volume. Archetypes merged: {merged}. "
         f"Cells left empty: {s.suppressed_cells}.",
         "- **Self-trades** (same agent on both sides) move energy between one firm's "
-        "units; they are "
+        "units. They are "
         + ("left out of every flow statistic" if cfg.exclude_self_trades else "included")
         + ", and their share is reported per archetype.",
         "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
@@ -573,14 +573,14 @@ def render(
             hw = cfg.markouts.half_window_minutes
             lines += [
                 "markout_h = side x (reference_h - price), side +1 for a buy and -1 for a "
-                f"sell; reference_h is the contract's VWAP in [t + h - {hw:g} min, t + h + "
+                f"sell. Here reference_h is the contract's VWAP in [t + h - {hw:g} min, t + h + "
                 f"{hw:g} min], or ID1_gct when t + h is after gate closure. Positive: the "
                 "price moved in the leg's favour.",
                 "",
                 _markout_rows(s, cfg),
                 "",
-                f"Markout at +{h0} min by minutes to gate closure at the trade (EUR/MWh; "
-                "intervals in `reports/flow/markouts_by_bucket.csv`; '-' suppressed or no "
+                f"Markout at +{h0} min by minutes to gate closure at the trade (EUR/MWh, "
+                "intervals in `reports/flow/markouts_by_bucket.csv`, '-' suppressed or no "
                 "volume):",
                 "",
                 _bucket_rows(s, cfg),

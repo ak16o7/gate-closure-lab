@@ -3,10 +3,10 @@
 # Daily files carry a version suffix (.1, .2, ...). OMIE publishes some days only under a
 # later version: marginalpdbc_20251030 exists as .3 and marginalpdbc_20251127 as .2, while
 # .1 answers 404 (checked 2026-12-09). When .1 is missing the downloader tries .2 up to
-# max_version; the build reads the highest version present for each file.
+# max_version. The build reads the highest version present for each file.
 name: omie
 download_url: https://www.omie.es/en/file-download
-user_agent: gate-closure-lab/0.1 (research; at most one request per second)
+user_agent: gate-closure-lab/0.1 (research, at most one request per second)
 min_interval_seconds: 1.0
 timeout_seconds: 120.0
 max_retries: 4
@@ -34,7 +34,7 @@ datasets:
     filename: marginalpibc_{yyyymmdd}{session:02d}.1
     max_version: 5
   # Totals traded in the continuous market per round, country and period, in MW (5.3.2.6).
-  # Used to confirm the unit of `Cantidad`; fetched for a sample of days only.
+  # Used to confirm the unit of `Cantidad`. Fetched for a sample of days only.
   pibcic_tot:
     parents: pibcic_tot
     granularity: day
@@ -54,8 +54,8 @@ datasets:
     filename: LISTA_AGENTES_{yyyymmdd}.XLS
 
 # Unit of `Cantidad` in trades files. The trades section of OMIE's file model (v1.37,
-# 5.3.2.7) gives no unit; the orders file of the same market (5.3.3.1) defines its quantity
+# 5.3.2.7) gives no unit. The orders file of the same market (5.3.3.1) defines its quantity
 # as "Potencia insertada MW", and continuous-market totals (5.3.2.5, 5.3.2.6) are in MW per
 # period. Confirmed empirically: on the validation days the PIBCIC_TOT totals equal the sum
-# of Cantidad (pooled ratio 1, not 4); see reports/qa.md, section 11.
+# of Cantidad (pooled ratio 1, not 4). See reports/qa.md, section 11.
 trades_quantity_unit: MW

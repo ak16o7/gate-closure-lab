@@ -213,5 +213,5 @@ def test_per_product_rule_from_config_changes_gate_closure(specs: dict[str, Mark
         dt.date(2026, 10, 2),
         [Trade("20261002 11:45-20261002 12:00", A, B, 1.0, 1.0, "02/10/2026 08:00:00")],
     )
-    # 11:45 CEST is 09:45 UTC; the per-product rule closes it 60 minutes earlier
+    # 11:45 CEST is 09:45 UTC. The per-product rule closes it 60 minutes earlier
     assert out.item(0, "gate_closure_utc") == utc(2026, 10, 2, 8, 45)

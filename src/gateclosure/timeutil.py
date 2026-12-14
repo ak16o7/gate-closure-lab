@@ -1,7 +1,7 @@
-"""Time handling. Everything is UTC internally; local time appears only at parsing.
+"""Time handling. Everything is UTC internally. Local time appears only at parsing.
 
 Period k of a delivery day starts at local midnight (converted to UTC) plus (k - 1) times
-the period length in absolute time. This is correct on 92-, 96- and 100-period days;
+the period length in absolute time. This is correct on 92-, 96- and 100-period days, and
 wall-clock arithmetic is never used.
 """
 

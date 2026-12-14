@@ -2,8 +2,8 @@
 
 Per contract, from trades with a leg in the reference zone:
 
-* `idfull`: VWAP of every timed trade of the contract;
-* `id3_gct`, `id1_gct`: VWAP over [GC - 3h, GC] and [GC - 1h, GC];
+* `idfull`: VWAP of every timed trade of the contract
+* `id3_gct`, `id1_gct`: VWAP over [GC - 3h, GC] and [GC - 1h, GC]
 * `id3_del`, `id1_del`: the delivery-relative windows [start - 3h, start) and
   [start - 1h, start), as defined for EPEX's ID3 and ID1.
 

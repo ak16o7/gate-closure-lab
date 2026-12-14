@@ -1,7 +1,7 @@
 """Everything the replay of one delivery day needs, as plain arrays (cheap to send to workers).
 
 Times are int64 microseconds since the Unix epoch, UTC. Trades are those with a leg in the
-reference zone and a known timestamp, sorted by contract and time; contract j owns rows
+reference zone and a known timestamp, sorted by contract and time. Contract j owns rows
 offsets[j]:offsets[j + 1].
 """
 
@@ -45,11 +45,11 @@ class DayInput:
     fallback_half_spread: FloatArray  # (B,) EUR/MWh by bucket of minutes to gate closure
     fallback_sigma: FloatArray  # (B,)
     bucket_edges_minutes: tuple[int, ...] = field(default=())
-    # Published imbalance prices per contract (EUR/MWh), NaN where none; None without them.
+    # Published imbalance prices per contract (EUR/MWh), NaN where none. None without them.
     imbalance_long_price: FloatArray | None = None
     imbalance_short_price: FloatArray | None = None
     # Expected cost of staying short (short price - late price) and long (late price - long
-    # price) per contract, EUR/MWh, estimated from earlier days only; None without them.
+    # price) per contract, EUR/MWh, estimated from earlier days only. None without them.
     imbalance_short_premium: FloatArray | None = None
     imbalance_long_premium: FloatArray | None = None
 

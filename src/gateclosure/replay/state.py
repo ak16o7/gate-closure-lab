@@ -2,11 +2,11 @@
 
 For every step t and contract j (arrays of shape (steps, contracts)):
 
-* mark: VWAP of the trades in [t - w, t); else the last trade before t; else day-ahead;
-* mark_age_min: minutes since the last trade before t (inf if none);
+* mark: VWAP of the trades in [t - w, t). Else the last trade before t. Else day-ahead
+* mark_age_min: minutes since the last trade before t (inf if none)
 * half_spread: Roll estimator sqrt(-cov(dp_i, dp_{i-1})) on the trade-to-trade price changes
-  in [t - r, t), if there are enough pairs and the autocovariance is negative; else the
-  fallback for the bucket of minutes to gate closure (from earlier delivery days);
+  in [t - r, t), if there are enough pairs and the autocovariance is negative. Else the
+  fallback for the bucket of minutes to gate closure (from earlier delivery days)
 * sigma: std of the same price changes, with the same kind of fallback.
 
 These use `searchsorted(..., side="left")` at t, so a trade stamped exactly t is unseen. The
@@ -52,7 +52,7 @@ def decision_steps(day: DayInput, step_minutes: int) -> IntArray:
 
 
 def bucket_index(minutes: FloatArray, edges: tuple[int, ...]) -> IntArray:
-    """Bucket of minutes to gate closure: [edge_i, edge_{i+1}); the last bucket is open."""
+    """Bucket of minutes to gate closure: [edge_i, edge_{i+1}). The last bucket is open."""
     idx = np.searchsorted(np.asarray(edges, dtype=np.float64), minutes, side="right") - 1
     return np.clip(idx, 0, len(edges) - 1).astype(np.int64)
 
@@ -107,7 +107,7 @@ def market_state(
         if n:
             age[:, j] = np.where(hi > 0, (t - ts[np.maximum(hi - 1, 0)]) / US_PER_MINUTE, np.inf)
 
-        # Trade-to-trade changes: change i is p_i - p_{i-1} (i >= 1); pair i is
+        # Trade-to-trade changes: change i is p_i - p_{i-1} (i >= 1). Pair i is
         # (change i, change i-1) (i >= 2). Window trades are [lo_r, hi).
         lo_r = np.searchsorted(ts, t - roll_back, side="left")
         change = np.zeros(n)

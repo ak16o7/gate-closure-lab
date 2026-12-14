@@ -21,7 +21,7 @@ ALL_BUCKETS = -1
 
 
 def bucket_expr(edges: Sequence[int]) -> pl.Expr:
-    """Index of the bucket [edge_i, edge_{i+1}) of minutes to gate closure; the last is open."""
+    """Index of the bucket [edge_i, edge_{i+1}) of minutes to gate closure. The last is open."""
     left = minutes(GCT - TS)
     expr: pl.Expr = pl.lit(len(edges) - 1)
     for i in reversed(range(len(edges) - 1)):

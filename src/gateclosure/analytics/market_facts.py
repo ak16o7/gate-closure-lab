@@ -2,7 +2,7 @@
 
 Every statistic covers complete delivery days only (both sessions D-1 and D built). Shares of
 volume near gate closure use trades whose timestamp is known (ambiguous DST stamps excluded).
-Agent counts are aggregates; no agent is ever named.
+Agent counts are aggregates. No agent is ever named.
 """
 
 import datetime as dt
@@ -143,13 +143,13 @@ def market_fact_metrics(
             share("energy_last60_mwh", "energy_known_ts_mwh"),
             unit="share of volume",
             window=window,
-            note="Trades with a known timestamp; minutes_to_gct <= 60.",
+            note="Trades with a known timestamp and minutes_to_gct <= 60.",
         ),
         "market.share_volume_last_120min_before_gct": _metric(
             share("energy_last120_mwh", "energy_known_ts_mwh"),
             unit="share of volume",
             window=window,
-            note="Trades with a known timestamp; minutes_to_gct <= 120.",
+            note="Trades with a known timestamp and minutes_to_gct <= 120.",
         ),
         "market.cross_border_share_volume": _metric(
             share("energy_cross_border_mwh", "energy_mwh"),

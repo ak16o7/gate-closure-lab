@@ -1,10 +1,10 @@
-"""Parsers for OMIE price files (SPEC 2.4, 2.5; OMIE file model 5.1.1.1, 5.2.1.1, 5.3.1.1).
+"""Parsers for OMIE price files (SPEC 2.4, 2.5, OMIE file model 5.1.1.1, 5.2.1.1, 5.3.1.1).
 
 * marginalpdbc / marginalpibc: `KIND;` line, rows `Y;M;D;period;PT;ES;`, last line `*`,
   decimal POINT. Column 5 is Portugal and column 6 is Spain (file model 5.1.1.1).
   A file holding only `KIND;` and `*` means the session produced no result.
 * precios_pibcic: metadata line, blank line, header, rows with decimal COMMA, final `;` line.
-  Morocco (MO) columns are missing in some re-issued files; they are then null.
+  Morocco (MO) columns are missing in some re-issued files. They are then null.
 * pibcic_tot (5.3.2.6): metadata line, header `Ronda;Total;Pais;H1Q1;...`, one row per round,
   total (buys/sells) and country with the power traded per period in MW, decimal COMMA.
 """

@@ -60,7 +60,7 @@ class Estimate:
 def day_weights(n_days: int, n_resamples: int, seed: int) -> FloatArray:
     """(n_resamples, n_days) multiplicities of each day in each resample.
 
-    Cached (one draw per window and seed); the returned array is read-only.
+    Cached (one draw per window and seed). The returned array is read-only.
     """
     if n_days < 1:
         raise ValueError("bootstrap needs at least one day")
@@ -82,7 +82,7 @@ def bootstrap(
     """Point estimate (all weights 1) and percentile interval over day resamples.
 
     `statistic` maps a (k, n_days) weight matrix to k values. A resample can draw no day
-    with an observation, which leaves a ratio undefined there; such resamples are dropped
+    with an observation, which leaves a ratio undefined there. Such resamples are dropped
     from the interval, and the statistic is refused when the point estimate is undefined
     or more than 1 - min_defined_share of resamples are (1% by default).
     """

@@ -31,14 +31,14 @@ SESSIONS: dict[dt.date, list[Trade]] = {
         Trade("20260902 11:30-20260902 11:45", A1, B, 50.0, 2.0, "01/09/2026 16:00:00"),
     ],
     dt.date(2026, 9, 2): [
-        # 30 min before the 10:00 gate closure of hour 11; foreign buyer (export).
+        # 30 min before the 10:00 gate closure of hour 11. Foreign buyer (export).
         Trade("20260902 11:30-20260902 11:45", None, B, 60.0, 1.0, "02/09/2026 09:30:00"),
         # same agent on both sides
         Trade("20260902 20:00-20260902 20:15", A1, A2, 70.0, 3.0, "02/09/2026 12:00:00"),
         Trade("20260903 08:00-20260903 08:15", B, C, 40.0, 5.0, "02/09/2026 18:00:00"),
     ],
     dt.date(2026, 9, 3): [
-        # 15 min before the 07:00 gate closure; foreign seller (import).
+        # 15 min before the 07:00 gate closure. Foreign seller (import).
         Trade("20260903 08:00-20260903 08:15", C, None, 45.0, 1.0, "03/09/2026 06:45:00"),
         # 120 min before the 21:00 gate closure of hour 22
         Trade("20260903 22:45-20260903 23:00", B, C, -5.0, 0.5, "03/09/2026 19:00:00"),

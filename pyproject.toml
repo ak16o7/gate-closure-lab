@@ -80,5 +80,5 @@ addopts = ["-ra", "--strict-markers", "--strict-config"]
 xfail_strict = true
 filterwarnings = ["error"]
 markers = [
-    "golden: regression tests on real OMIE samples under data/; skipped when the files are absent, which is always the case in CI",
+    "golden: regression tests on real OMIE samples under data/. Skipped when the files are absent, which is always the case in CI",
 ]

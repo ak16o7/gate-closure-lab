@@ -33,7 +33,7 @@ def _records(result: DayResult) -> list[dict[str, float | int | str]]:
 
 
 def pick_contracts(replay: ReplayDay, n: int = N_CONTRACTS) -> list[int]:
-    """Contracts where B3 filled the most energy; ties and gaps by |ID3_gct - DA|."""
+    """Contracts where B3 filled the most energy. Ties and gaps by |ID3_gct - DA|."""
     day = replay.day
     filled = np.zeros(day.n_contracts)
     for r in _records(replay.b3):

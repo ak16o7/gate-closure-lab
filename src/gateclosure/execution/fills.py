@@ -1,11 +1,11 @@
 """Fill models M0..M3 (SPEC Phase 3). An order placed at t fills against the contract's trades
-in (t, min(t + step, GC)]; OMIE publishes trades, not orders, so every model is an assumption
+in (t, min(t + step, GC)], OMIE publishes trades, not orders, so every model is an assumption
 about how the order would have interacted with that tape.
 
 * M0, naive ("what most backtests do"): the full quantity at the window VWAP, or at the mark
   if nothing traded. No size limit.
 * M1, aggressive / taker (headline): price = mark +/- (half_spread + kappa sigma sqrt(q / V)),
-  q <= cap x V, where V is the window volume; no fill if V = 0.
+  q <= cap x V, where V is the window volume. No fill if V = 0.
 * M2, passive / maker: a limit at mark -/+ half_spread fills only against trades printing
   strictly through it (below for a buy, above for a sell), q <= cap x their volume, at the
   limit. The rest is cancelled at the end of the window.
@@ -85,4 +85,4 @@ def execute(
         if order.minutes_to_gct <= switch_minutes:
             return fill_m1(order, energies, cap, kappa)
         return fill_m2(order, prices, energies, cap)
-    raise ValueError(f"unknown fill model {model!r}; expected one of {MODELS}")
+    raise ValueError(f"unknown fill model {model!r}, expected one of {MODELS}")

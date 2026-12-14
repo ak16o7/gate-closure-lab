@@ -2,7 +2,7 @@
 
 Trades for delivery day D sit in partition D only, so per-month chunks never split a day and
 per-day sums from different chunks simply concatenate. Agent codes are used only inside
-`concentration.daily_hhi`; no aggregate kept here carries them.
+`concentration.daily_hhi`. No aggregate kept here carries them.
 """
 
 import datetime as dt
@@ -66,9 +66,9 @@ class Aggregates:
     auction_profile: pl.DataFrame
     flows: pl.DataFrame
     hhi: pl.DataFrame
-    # Hourly forecast revisions (e·sios); None when the store has no e·sios series.
+    # Hourly forecast revisions (e·sios). None when the store has no e·sios series.
     revisions: pl.DataFrame | None = None
-    # Quarter-hour contracts with published imbalance prices (section H); None without them.
+    # Quarter-hour contracts with published imbalance prices (section H). None without them.
     outside: pl.DataFrame | None = None
 
 

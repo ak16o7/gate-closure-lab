@@ -2,18 +2,18 @@
 
 Per quarter-hour k (length dt hours), with committed net sold position P_k (MWh):
 
-* charge_k, discharge_k in [0, power] (MW, grid side), soc_k in [soc_min, soc_max] (MWh);
+* charge_k, discharge_k in [0, power] (MW, grid side), soc_k in [soc_min, soc_max] (MWh)
 * soc_k = soc_{k-1} + sqrt(eta) dt charge_k - dt discharge_k / sqrt(eta), soc_0 = initial,
-  soc_K = terminal;
-* sum_k dt discharge_k / sqrt(eta) <= cycles x energy (energy drawn from the cells);
-* new trades buy_k, sell_k in [0, limit_k] (limit 0 where the contract cannot be traded now);
+  soc_K = terminal
+* sum_k dt discharge_k / sqrt(eta) <= cycles x energy (energy drawn from the cells)
+* new trades buy_k, sell_k in [0, limit_k] (limit 0 where the contract cannot be traded now)
 * delivered energy minus market position is imbalance:
   dt (discharge_k - charge_k) - (P_k + sell_k - buy_k) = long_k - short_k.
 
 Objective (minimised, EUR): sum_k buy_price_k buy_k - sell_price_k sell_k
 + degradation dt discharge_k + penalty (long_k + short_k). Its negative is the plan's value net
 of degradation. `set_imbalance_prices` replaces the penalty by prices: short_k then costs
-short_price_k per MWh and long_k earns long_price_k. The model is built once per day; each
+short_price_k per MWh and long_k earns long_price_k. The model is built once per day. Each
 solve only changes costs and bounds, so HiGHS warm-starts from the previous basis.
 """
 

@@ -574,7 +574,7 @@ def test_auction_gaps_separate_no_result_from_missing_files(tmp_path: Path) -> N
 
 
 def test_assumptions_table_keeps_three_cells_per_row() -> None:
-    # The half-spread row quotes |price change|; unescaped pipes would split its cell.
+    # The half-spread row quotes |price change|. Unescaped pipes would split its cell.
     text = assumptions_table(load_asset_config(CONFIG), load_backtest_config(CONFIG))
     for line in text.splitlines():
         assert len(re.findall(r"(?<!\\)\|", line)) == 4, line

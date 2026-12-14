@@ -2,18 +2,18 @@
 
 Field mapping from EPEX SPOT's public *sFTP server file specifications* (March 2026 release,
 section 2.4.3, file Continuous_Trades-MA-yyyymmdd-yyyymmddThhmmsssssZ.csv). The files are sold
-by subscription; this repository holds no EPEX data, and the adapter runs on a synthetic
+by subscription. This repository holds no EPEX data, and the adapter runs on a synthetic
 fixture only.
 
 * The file has one row per trade leg (Side BUY or SELL). The two legs of a trade share a
-  TradeId; a leg whose counterparty is outside the file (another market area or another NEMO)
+  TradeId. A leg whose counterparty is outside the file (another market area or another NEMO)
   appears alone.
 * All timestamps are UTC (DeliveryStart, DeliveryEnd, ExecutionTime), so no DST fold has to be
   resolved: ts_ambiguous is always False.
 * "All volumes are in MWh", so the power of a trade is Volume divided by the product length.
 * No agent or unit is published: those columns are null.
 * Scope, which sets the gate closure, comes from the legs' delivery areas: both legs in one
-  control area -> control_area; both in the zone -> intrazonal. A lone leg cannot say whether
+  control area -> control_area. Both in the zone -> intrazonal. A lone leg cannot say whether
   the trade crossed a border or another NEMO's book: is_cross_border is null and the
   intrazonal deadline, the later of the two possible ones, is used.
 """
@@ -218,7 +218,7 @@ class EpexTradesAdapter:
         )
 
     def _check_products(self, frame: pl.DataFrame) -> None:
-        """Single products must have a configured length; blocks a whole number of legs."""
+        """Single products must have a configured length. Blocks a whole number of legs."""
         rows = frame.select("delivery_date", "product_minutes", "_block").unique().iter_rows()
         unknown = []
         for day, minutes, block in rows:

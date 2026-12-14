@@ -4,7 +4,7 @@
 
 Gate Closure Lab replays every trade of the Iberian continuous intraday market (OMIE, SIDC) to measure what a 10 MW / 20 MWh battery earns there after realistic execution: with taker fills it earns 89.6k €/MW/yr, while naive fills (all at the window VWAP, no size limit) would report 145.2k.
 
-The thesis: continuous intraday is not a forecasting problem. It is a sequential decision problem with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is market-agnostic: German EPEX trades map onto the same schema through an adapter.
+The idea behind it: continuous intraday is less a forecasting problem than a sequential decision problem with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is market-agnostic: German EPEX trades map onto the same schema through an adapter.
 
 ## Headline scorecard
 
@@ -34,7 +34,7 @@ B5 trades every contract at its ID3_gct with perfect foresight and no costs. B3 
 
 ![Liquidity and price variability against the clock](reports/figures/term_structure.png)
 
-34.2% of volume trades in the last hour before gate closure, and 5-minute price moves average 5.27 €/MWh in the last 30 minutes against 2.97 €/MWh 4-6 hours out. *Implication:* liquidity and price risk arrive together; size and urgency of orders should follow the clock to gate closure.
+34.2% of volume trades in the last hour before gate closure, and 5-minute price moves average 5.27 €/MWh in the last 30 minutes against 2.97 €/MWh 4-6 hours out. *Implication:* liquidity and price risk arrive together. Size and urgency of orders should follow the clock to gate closure.
 
 Details: [reports/analytics.md](reports/analytics.md).
 
@@ -44,7 +44,7 @@ Details: [reports/analytics.md](reports/analytics.md).
 
 [Interactive version](reports/figures/backtest_waterfall.html)
 
-Continuous trading with taker fills adds 23.4k €/MW/yr (95% CI 21.9k to 24.8k; N = 345 delivery days, 2025-10-01 to 2026-09-10) over day-ahead alone. Naive fills would add 55.6k €/MW/yr more. *Implication:* ask how fills were modelled before trusting any intraday battery business case.
+Continuous trading with taker fills adds 23.4k €/MW/yr (95% CI 21.9k to 24.8k, N = 345 delivery days, 2025-10-01 to 2026-09-10) over day-ahead alone. Naive fills would add 55.6k €/MW/yr more. *Implication:* ask how fills were modelled before trusting any intraday battery business case.
 
 Details: [reports/backtest.md](reports/backtest.md).
 
@@ -54,7 +54,7 @@ Details: [reports/backtest.md](reports/backtest.md).
 
 [Interactive version](reports/figures/flow_markouts.html)
 
-Counterparties outside MIBEL (via SIDC): +0.84 €/MWh at +15 min; solar units selling: -0.86 €/MWh. *Implication:* who is on the other side matters more than the chart.
+Counterparties outside MIBEL (via SIDC): +0.84 €/MWh at +15 min. Solar units selling: -0.86 €/MWh. *Implication:* it matters who is on the other side. Quote tighter to solar sellers and more carefully to cross-border flow.
 
 Details: [reports/flow.md](reports/flow.md).
 
@@ -104,28 +104,28 @@ flowchart LR
 
 ## Backtest assumptions
 
-Rendered from `config/assets/` and `config/backtest/`; edit the configuration, not this table.
+Rendered from `config/assets/` and `config/backtest/`. Edit the configuration, not this table.
 
 <!-- backtest-assumptions:begin -->
 | Assumption | Value | Config |
 |---|---|---|
 | Asset | 10 MW / 20 MWh battery (2 h at full power) | `config/assets/bess_default.yaml` |
 | Round-trip efficiency | 88%, split as sqrt = 93.8% each way | `config/assets/bess_default.yaml` |
-| State of charge | 5% to 95%; starts and ends each day at 50% / 50% | `config/assets/bess_default.yaml` |
+| State of charge | 5% to 95%. Starts and ends each day at 50% / 50% | `config/assets/bess_default.yaml` |
 | Cycles | at most 2 per day (energy drawn from the cells / capacity) | `config/assets/bess_default.yaml` |
 | Degradation | 4 EUR/MWh discharged | `config/assets/bess_default.yaml` |
-| Fees | OMIE operator fee 13.31 EUR per MW of available power per month from 2025-01-01 (117 EUR/MW/yr at 73% availability); 14.36 EUR per MW of available power per month from 2026-01-01 (126 EUR/MW/yr at 73% availability); no fee per MWh traded | `config/assets/bess_default.yaml` |
+| Fees | OMIE operator fee 13.31 EUR per MW of available power per month from 2025-01-01 (117 EUR/MW/yr at 73% availability), then 14.36 EUR per MW of available power per month from 2026-01-01 (126 EUR/MW/yr at 73% availability). No fee per MWh traded | `config/assets/bess_default.yaml` |
 | Minimum order | 0.1 MW (orders are rounded down) | `config/assets/bess_default.yaml` |
 | Reference zone | ES | `config/backtest/default.yaml` (`reference_zone`) |
-| Decision clock | every 15 min (UTC grid) from contract opening to the last gate closure; no orders during auction halts; a decision at t sees only trades before t | `config/backtest/default.yaml` (`replay`) |
-| Mark | VWAP of the last 15 min before t, else the last trade, else day-ahead; a contract whose last trade is older than 60 min is not traded | `config/backtest/default.yaml` (`mark`) |
-| Half-spread | Roll estimator on trade-to-trade price changes over the last 60 min (at least 10 pairs, negative autocovariance); else the median \|price change\| of price-changing pairs under 60 s apart, by minutes to gate closure, from the 14 previous delivery days | `config/backtest/default.yaml` (`costs`) |
+| Decision clock | every 15 min (UTC grid) from contract opening to the last gate closure. No orders during auction halts. A decision at t sees only trades before t | `config/backtest/default.yaml` (`replay`) |
+| Mark | VWAP of the last 15 min before t, else the last trade, else day-ahead. A contract whose last trade is older than 60 min is not traded | `config/backtest/default.yaml` (`mark`) |
+| Half-spread | Roll estimator on trade-to-trade price changes over the last 60 min (at least 10 pairs, negative autocovariance), otherwise the median \|price change\| of price-changing pairs under 60 s apart, by minutes to gate closure, from the 14 previous delivery days | `config/backtest/default.yaml` (`costs`) |
 | Volatility sigma | std of trade-to-trade price changes over the same window (at least 10), else the same kind of fallback | `config/backtest/default.yaml` (`costs`) |
-| Fill models | M1 price = mark ± (half-spread + kappa sigma sqrt(q/V)), kappa = 1; fills at most π = 10% of the volume V in (t, t + Δ]; M2 passive limit at mark ∓ half-spread; M3 switches to M1 30 min before gate closure | `config/backtest/default.yaml` (`fills`) |
-| Order rule | re-solve the LP each step; send the change only if it beats doing nothing by more than 2 EUR after costs | `config/backtest/default.yaml` (`strategy`) |
-| Imbalance | LP penalty 10,000 EUR/MWh; settled residual at REE's published imbalance prices per 15 min (e·sios: a long position receives the up price, a short one pays the down price, P.O. 14.4); where none is published, a proxy: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh | `config/backtest/default.yaml` (`strategy`, `settlement`) |
-| Expected-imbalance variant (B3_EXP) | B3 whose decisions price an open position at the mark ± its expected imbalance premium against the late price (id1_gct), by local delivery hour, from the 90 delivery days ending 2 days before the day traded, floored at 0 EUR/MWh; dispatch and settlement as B3 | `config/backtest/default.yaml` (`sensitivities`) |
-| Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8; half-spread x 1 / 1.5 / 2 | `config/backtest/default.yaml` (`sensitivities`) |
+| Fill models | M1 price = mark ± (half-spread + kappa sigma sqrt(q/V)), kappa = 1. Fills at most π = 10% of the volume V in (t, t + Δ], M2 passive limit at mark ∓ half-spread, M3 switches to M1 30 min before gate closure | `config/backtest/default.yaml` (`fills`) |
+| Order rule | re-solve the LP each step. Send the change only if it beats doing nothing by more than 2 EUR after costs | `config/backtest/default.yaml` (`strategy`) |
+| Imbalance | LP penalty 10,000 EUR/MWh. settled residual at REE's published imbalance prices per 15 min (e·sios: a long position receives the up price, a short one pays the down price, P.O. 14.4). Where none is published, a proxy: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh | `config/backtest/default.yaml` (`strategy`, `settlement`) |
+| Expected-imbalance variant (B3_EXP) | B3 whose decisions price an open position at the mark ± its expected imbalance premium against the late price (id1_gct), by local delivery hour, from the 90 delivery days ending 2 days before the day traded, floored at 0 EUR/MWh. Dispatch and settlement as B3 | `config/backtest/default.yaml` (`sensitivities`) |
+| Sensitivities | π 0.05 / 0.1 / 0.25. Δ 5 / 15 / 60 min. Duration 1 / 2 / 4 h. Fee 0 / 0.1 / 0.3. Degradation 0 / 4 / 8. Half-spread x 1 / 1.5 / 2 | `config/backtest/default.yaml` (`sensitivities`) |
 <!-- backtest-assumptions:end -->
 
 ## Documents
@@ -152,19 +152,19 @@ Rendered from `config/assets/` and `config/backtest/`; edit the configuration, n
 
 Optional input: `ESIOS_TOKEN`, a personal token for REE's e·sios API, set in the environment or in a gitignored `.env` file and never committed. With it, `make data` also fetches Spanish imbalance prices, which settle the backtest's residual imbalance, and REE's demand, wind and solar forecasts, which feed the forecast-revision analysis. Without it both fall back as described in [docs/limitations.md](docs/limitations.md).
 
-Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU make (on Windows: `winget install ezwinports.make`). Static charts need a Chromium-based browser: Chrome is found by default; for another, set `BROWSER_PATH` to its executable.
+Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU make (on Windows: `winget install ezwinports.make`). Static charts need a Chromium-based browser: Chrome is found by default. For another, set `BROWSER_PATH` to its executable.
 
 ## Ground rules
 
-- No look-ahead: a decision at time t sees only trades with `trade_ts_utc < t`; a truncation-invariance test enforces it.
-- UTC everywhere internally; local time only at parsing and in plot labels.
-- Units in column names; price changes in €/MWh, never log returns.
+- No look-ahead: a decision at time t sees only trades with `trade_ts_utc < t`. A truncation-invariance test enforces it.
+- UTC everywhere internally. Local time only at parsing and in plot labels.
+- Units in column names. Price changes in €/MWh, never log returns.
 - Every published number comes from `reports/results.json`, with its N, its window and a block-bootstrap confidence interval by delivery day.
-- Public outputs are aggregated by archetype; no firm names, agent codes or unit codes.
-- Network access only through the polite downloader; tests and CI never touch the network.
+- Public outputs are aggregated by archetype. No firm names, agent codes or unit codes.
+- Network access only through the polite downloader. Tests and CI never touch the network.
 
 ## Data and terms of use
 
 Code: [MIT](LICENSE).
 
-Data: source OMIE (www.omie.es). OMIE's [legal notice](https://www.omie.es/en/legal-warning) allows free use of the public information on its website provided its original content is fully respected, requires citing the source when the information is used in its original format, and disclaims liability for any use, manipulation or alteration. It grants no redistribution licence. This repository therefore never commits or redistributes raw OMIE files (they stay under the gitignored `data/`) and publishes only aggregated statistics derived from them, citing OMIE as the source ([reports/qa.md](reports/qa.md), section 13). REE's e·sios series are fetched with a personal token, kept under `data/` like OMIE's files, and appear here only as derived statistics. EPEX SPOT trade files are sold by subscription; none is in this repository.
+Data: source OMIE (www.omie.es). OMIE's [legal notice](https://www.omie.es/en/legal-warning) allows free use of the public information on its website provided its original content is fully respected, requires citing the source when the information is used in its original format, and disclaims liability for any use, manipulation or alteration. It grants no redistribution licence. This repository therefore never commits or redistributes raw OMIE files (they stay under the gitignored `data/`) and publishes only aggregated statistics derived from them, citing OMIE as the source ([reports/qa.md](reports/qa.md), section 13). REE's e·sios series are fetched with a personal token, kept under `data/` like OMIE's files, and appear here only as derived statistics. EPEX SPOT trade files are sold by subscription. None is in this repository.

@@ -1,7 +1,7 @@
 """Phase 3 entry point: benchmarks, day inputs from the store, and the day-parallel run.
 
 Delivery days are independent (each starts and ends at the configured state of charge), so
-they run in worker processes; at most a few days are held in memory at once.
+they run in worker processes. At most a few days are held in memory at once.
 """
 
 import datetime as dt
@@ -74,7 +74,7 @@ def select_benchmarks(bench: str) -> tuple[str, ...]:
     wanted = ("B4_M2", "B4_M3") if bench == "B4" else (bench,)
     unknown = [b for b in wanted if b not in BENCHMARKS]
     if unknown:
-        raise ValueError(f"unknown benchmark {bench!r}; expected one of {BENCHMARKS}, B4 or all")
+        raise ValueError(f"unknown benchmark {bench!r}, expected one of {BENCHMARKS}, B4 or all")
     return tuple(dict.fromkeys(("B0", *wanted)))
 
 
@@ -230,7 +230,7 @@ def expected_premiums(
     daily: pl.DataFrame, day: dt.date, cfg: ExpectedImbalanceConfig
 ) -> tuple[FloatArray, FloatArray] | None:
     """(short, long) premium by local hour 0-23 for `day`, from the `lookback_days` delivery
-    days ending `lag_days` before it; an hour without data takes the window's mean. None if
+    days ending `lag_days` before it. An hour without data takes the window's mean. None if
     the window holds no data. Floored at `min_premium_eur_mwh`."""
     last = day - dt.timedelta(days=cfg.lag_days)
     first = last - dt.timedelta(days=cfg.lookback_days - 1)
@@ -338,7 +338,7 @@ def day_inputs(
 ) -> Iterator[DayInput]:
     """Inputs for `days`, month by month. Cost fallbacks use only earlier delivery days.
 
-    The per-day trade-pair statistics of `days` themselves are appended to `stats_out`; days
+    The per-day trade-pair statistics of `days` themselves are appended to `stats_out`. Days
     without a complete day-ahead curve are skipped and appended to `skipped_out`. With
     `expected` and published imbalance prices, each day also carries expected imbalance
     premiums from the days ending `expected.lag_days` before it.
@@ -426,7 +426,7 @@ def day_inputs(
                 day, calendar, zone_trades, ids, ida, stats, spec, cfg, imbalance, premiums
             )
             if not np.isfinite(item.da_price).all():
-                # Every benchmark starts from the day-ahead schedule; without a full
+                # Every benchmark starts from the day-ahead schedule. Without a full
                 # day-ahead curve the day cannot be scored.
                 log(f"backtest: {day} skipped, incomplete day-ahead prices")
                 if skipped_out is not None:
@@ -476,7 +476,7 @@ def run_days(
     workers: int,
     on_day: Callable[[DayInput], None] = lambda _: None,
 ) -> list[DayResult]:
-    """Run every variant on every day; `workers` <= 1 runs in this process."""
+    """Run every variant on every day. `workers` <= 1 runs in this process."""
     results: list[DayResult] = []
     if workers <= 1:
         for day in inputs:

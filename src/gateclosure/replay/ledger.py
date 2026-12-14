@@ -1,7 +1,7 @@
 """Position ledger at a fixed resolution: every product is booked as its quarter-hour legs.
 
 A trade's power (MW) applies to each leg it covers, so an hourly product is four quarter-hour
-legs, a half-hour product two and a block as many as it spans; a leg's energy is power times
+legs, a half-hour product two and a block as many as it spans. A leg's energy is power times
 leg length. Positions are read as of a time t from fills with trade_ts_utc < t only, the same
 no-look-ahead rule as the replay. Gate closure comes from the MarketSpec: a fill at or after
 its product's gate closure is rejected, and `tradable` says which products are still open.
@@ -103,13 +103,13 @@ def book(
     *,
     resolution_minutes: int = RESOLUTION_MINUTES,
 ) -> pl.DataFrame:
-    """Legs of fills that all trade before their gate closure; raises on any late fill."""
+    """Legs of fills that all trade before their gate closure. Raises on any late fill."""
     closed = with_gate_closure(fills, spec, scope)
     late = closed.filter(pl.col("trade_ts_utc") >= pl.col("gate_closure_utc"))
     if late.height:
         first = late.sort("trade_ts_utc").row(0, named=True)
         raise LedgerError(
-            f"{late.height} fills at or after gate closure ({scope}); first: product starting "
+            f"{late.height} fills at or after gate closure ({scope}). First: product starting "
             f"{first['delivery_start_utc']} closed {first['gate_closure_utc']}, traded "
             f"{first['trade_ts_utc']}"
         )

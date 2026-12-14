@@ -11,8 +11,8 @@ replay:
   step_minutes: 15
 
 mark:
-  # Mark = VWAP of the contract's trades in the last vwap_window_minutes before t; else the last
-  # trade; else the day-ahead price. The strategy never trades a contract whose last trade is
+  # Mark = VWAP of the contract's trades in the last vwap_window_minutes before t. Else the last
+  # trade. Else the day-ahead price. The strategy never trades a contract whose last trade is
   # older than max_mark_age_minutes (a day-ahead-only mark is never traded).
   vwap_window_minutes: 15
   max_mark_age_minutes: 60
@@ -29,7 +29,7 @@ costs:
   # Which |price change| the fallback takes the median of. SPEC: all pairs
   # (median_abs_change). On OMIE more than half of consecutive trades print at the same
   # price (one aggressive order filling several resting ones within a second), so that
-  # median is 0 and would make trading free; the default takes the median over the
+  # median is 0 and would make trading free. The default takes the median over the
   # pairs whose price changed (median_nonzero_abs_change). reports/backtest.md shows both.
   fallback_statistic: median_nonzero_abs_change
   fallback_lookback_days: 14
@@ -39,7 +39,7 @@ costs:
   sigma_min_changes: 10
 
 fills:
-  # M1: price = mark +/- (half_spread + kappa x sigma x sqrt(q / V)); q <= participation x V.
+  # M1: price = mark +/- (half_spread + kappa x sigma x sqrt(q / V)), with q <= participation x V.
   participation_cap: 0.10
   impact_kappa: 1.0
   # M3: passive (M2) until hybrid_switch_minutes before gate closure, then aggressive (M1).
@@ -54,7 +54,7 @@ strategy:
 
 settlement:
   # Residual imbalance is settled at REE's published imbalance prices for the reference zone
-  # (e·sios, config/markets/es.yaml; `gateclosure esios` needs ESIOS_TOKEN): a long position
+  # (e·sios, config/markets/es.yaml, `gateclosure esios` needs ESIOS_TOKEN): a long position
   # receives the up price, a short one pays the down price, per 15-minute settlement period.
   # Where no price is published (or with imbalance_prices: proxy) a conservative proxy applies:
   # a short pays max(day-ahead, ID1_gct) + premium, a long receives min(day-ahead, ID1_gct)

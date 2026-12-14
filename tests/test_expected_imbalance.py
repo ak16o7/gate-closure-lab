@@ -68,7 +68,7 @@ def test_imbalance_prices_must_not_make_the_lp_a_money_pump() -> None:
 def test_an_open_position_is_left_open_when_closing_costs_more_than_staying_open() -> None:
     lp = _lp()
     position = np.zeros(K)
-    position[3] = -0.05  # bought 0.05 MWh too many; the battery is full and idle
+    position[3] = -0.05  # bought 0.05 MWh too many. The battery is full and idle
     mark = np.full(K, 80.0)
     limit = np.full(K, 10.0)
     cost = 3.0  # half-spread + fee per side

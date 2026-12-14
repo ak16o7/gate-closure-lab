@@ -4,13 +4,13 @@ in the last hour before gate closure.
 For each quarter-hour contract with a late price and published imbalance prices:
 
 - a short position either buys late, at about ID1_gct, or pays the short imbalance price:
-  `short_cost = short price - ID1_gct`, what staying short cost per MWh;
+  `short_cost = short price - ID1_gct`, what staying short cost per MWh
 - a long position either sells late or receives the long imbalance price:
   `long_cost = ID1_gct - long price`, what staying long cost per MWh.
 
 Positive means closing the position late was the better choice. The two add up to the gap
 between the short and long prices (zero when one single price applies). Both are ex post: at
-gate closure the imbalance price is not known yet. ID1_gct is a VWAP; closing late also pays
+gate closure the imbalance price is not known yet. ID1_gct is a VWAP. Closing late also pays
 the half-spread and any fee, which this comparison leaves out.
 """
 
@@ -37,8 +37,8 @@ def observations(
     period_minutes: int,
     single_tolerance_eur_mwh: float,
 ) -> pl.DataFrame:
-    """One row per contract of one settlement period with both imbalance prices, from `start`;
-    the cost columns are null where the contract has no `reference` price."""
+    """One row per contract of one settlement period with both imbalance prices, from `start`.
+    The cost columns are null where the contract has no `reference` price."""
     minutes = (pl.col("delivery_end_utc") - pl.col("delivery_start_utc")).dt.total_minutes()
     late = pl.col(reference)
     return (

@@ -44,7 +44,7 @@ def zone_leg(zone: str) -> pl.Expr:
 
 
 def timed(trades: pl.DataFrame) -> pl.DataFrame:
-    """Trades whose UTC timestamp is known; ambiguous DST stamps are excluded (SPEC 3.3)."""
+    """Trades whose UTC timestamp is known. Ambiguous DST stamps are excluded (SPEC 3.3)."""
     return trades.filter(TS.is_not_null())
 
 
@@ -54,7 +54,7 @@ def minutes(delta: pl.Expr) -> pl.Expr:
 
 
 def vwap_where(condition: pl.Expr) -> pl.Expr:
-    """Volume-weighted average price of the rows meeting `condition`; null when none do."""
+    """Volume-weighted average price of the rows meeting `condition`. Null when none do."""
     energy = ENERGY.filter(condition).sum()
     value = (PRICE * ENERGY).filter(condition).sum()
     return pl.when(energy > 0).then(value / energy)

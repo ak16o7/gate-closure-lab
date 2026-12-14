@@ -136,7 +136,7 @@ def run_qa(
             n_days,
             "delivery days",
             window,
-            "Trades with trade_ts_utc > gate_closure_utc; must be 0.",
+            "Trades with trade_ts_utc > gate_closure_utc. Must be 0.",
         ),
         "qa.trades_in_window": _count_metric(
             float(integrity["rows"]), "trades", n_days, "delivery days", window
@@ -151,7 +151,7 @@ def run_qa(
             n_days,
             "delivery days",
             window,
-            "DST-fold stamps with two feasible folds; excluded from time-sensitive analytics.",
+            "DST-fold stamps with two feasible folds. Excluded from time-sensitive analytics.",
         ),
     }
     if units is not None:
@@ -162,7 +162,7 @@ def run_qa(
             units.periods,
             "quarter-hours",
             unit_window,
-            "PIBCIC_TOT summed over rounds vs trades; 1 means Cantidad is MW, 4 would mean MWh.",
+            "PIBCIC_TOT summed over rounds vs trades. 1 means Cantidad is MW, 4 would mean MWh.",
         )
         metrics["qa.cantidad_unit_pooled_ratio_without_identical_rows"] = _count_metric(
             units.pooled_ratio_without_identical_rows,
@@ -218,8 +218,8 @@ def run_qa(
             n_days,
             "delivery days",
             window,
-            "e·sios values (imbalance prices, forecasts) missing on their grid over the window; "
-            "section 18.",
+            "e·sios values (imbalance prices, forecasts) missing on their grid over the window. "
+            "Section 18.",
         )
 
     markdown = _render(
@@ -326,7 +326,7 @@ def _render(**ctx: Any) -> str:
         f"(N = {cov['complete_days']} days, Europe/Madrid market time, all timestamps UTC "
         "internally). "
         "A delivery day is complete when both session files that trade it (D-1 and D) are built. "
-        "Only aggregates appear here; agent and unit codes never leave `data/`.\n"
+        "Only aggregates appear here. Agent and unit codes never leave `data/`.\n"
     )
 
     add("## Market facts (Phase 1 checkpoint)\n")
@@ -403,7 +403,7 @@ def _render(**ctx: Any) -> str:
                     date_list(cov["missing_delivery_days"]),
                 ],
                 ["All session files CRLF", cov["all_crlf"]],
-                ["File titles", "; ".join(cov["titles"])],
+                ["File titles", " / ".join(cov["titles"])],
                 ["Day-ahead days missing", date_list(da["missing_days"])],
                 ["precios_pibcic days missing", date_list(ctx["cont_missing"])],
                 [
@@ -547,7 +547,7 @@ def _render(**ctx: Any) -> str:
         {c: f"min lead Q{c} (min)" for c in pivot.columns if c not in ("month", "regime")}
     )
     add(frame_table(pivot))
-    configured = "; ".join(
+    configured = ". ".join(
         f"{r.name}: {r.kind.value}, {r.offset_minutes} min, from {r.effective_from}"
         for r in es.gate_closure
     )
@@ -583,9 +583,9 @@ def _render(**ctx: Any) -> str:
     add(frame_table(ctx["halt_exceptions"]))
     add(
         "\nWhen the auction file for that slot holds no result, continuous trading was "
-        "not halted; `auction_file_empty = no` marks an exception without that explanation.\n"
+        "not halted. `auction_file_empty = no` marks an exception without that explanation.\n"
     )
-    configured_halts = "; ".join(
+    configured_halts = ", ".join(
         f"{h.name} {h.start_local:%H:%M}-{h.end_local:%H:%M} halts={h.halts_continuous}"
         for h in es.auction_halts
     )
@@ -594,9 +594,9 @@ def _render(**ctx: Any) -> str:
         "\nPrimary source for the halt timing: NEMO Committee, *Information Package About "
         f"Intraday Auction - IDA*, p. 4 (<{NEMO_IDA_PACKAGE_URL}>). From 20 minutes before each "
         "IDA gate closure, SIDC halts cross-border allocation in continuous trading for 40 "
-        "minutes; final results are published, and cross-border continuous trading reopens, no "
+        "minutes. Final results are published, and cross-border continuous trading reopens, no "
         "later than 20 minutes after gate closure. OMIE's files show no trade at all in the 20 "
-        "minutes after gate closure, the halt window configured above; the 20 minutes before "
+        "minutes after gate closure, the halt window configured above. The 20 minutes before "
         "it stay open to domestic trades only (reports/analytics.md, section D).\n"
     )
 
@@ -612,7 +612,7 @@ def _render(**ctx: Any) -> str:
     add(
         "**PT/ES column order.** Primary source: OMIE's file model (v1.37, 30/09/2025, "
         "section 5.1.1.1) defines field 5 as `MarginalPT` (Portuguese zone) and field 6 as "
-        "`MarginalES` (Spanish zone); the parser maps them so. Internal cross-check on "
+        "`MarginalES` (Spanish zone). The parser maps them so. Internal cross-check on "
         "quarter-hours where the two day-ahead columns differ: OMIE's own continuous ES and PT "
         "averages (precios_pibcic, a different file) split in the same direction more often "
         "than not, and their spread correlates positively with the day-ahead spread. Swapped "
@@ -624,7 +624,7 @@ def _render(**ctx: Any) -> str:
 
     add("## 9. Intraday auctions (marginalpibc)\n")
     add(
-        "OMIE's file model (5.2.1.1) calls the date in the file name the session date; in "
+        "OMIE's file model (5.2.1.1) calls the date in the file name the session date. In "
         "practice it equals the delivery date of every row (`rows_dated_off_file_name` counts "
         "the exceptions). A file holding only `MARGINALPIBC;` and `*` means the auction "
         "produced no result. Coverage is shown in local time, so DST days compare directly.\n"
@@ -637,8 +637,8 @@ def _render(**ctx: Any) -> str:
         f"Per delivery quarter-hour, the VWAP of trades with at least one leg in the zone against "
         f"`Medio<zone>` in precios_pibcic (tolerance {checks.VWAP_TOLERANCE_EUR_MWH} EUR/MWh), "
         "and the "
-        "maximum and minimum trade price against `Máximo`/`Mínimo`. precios_pibcic publishes 0 "
-        "for a "
+        "maximum and minimum trade price against `Máximo`/`Mínimo`. The precios_pibcic file "
+        "publishes 0 for a "
         "period without trades, so a genuine 0.00 average cannot be told apart from no trading.\n"
     )
     rec = pl.DataFrame(ctx["reconcile"])
@@ -654,7 +654,7 @@ def _render(**ctx: Any) -> str:
     add(
         "\n`high_above_published` / `low_below_published`: the trades file holds a "
         "price above OMIE's published maximum (below its minimum), i.e. trades that OMIE's "
-        "statistics leave out. These trades are kept in the store unchanged; the days are "
+        "statistics leave out. These trades are kept in the store unchanged. The days are "
         "listed so that later phases can decide whether to exclude them.\n"
     )
 
@@ -677,7 +677,7 @@ def _render(**ctx: Any) -> str:
         'that its original content is fully respected", and "in the event that the information in '
         "the "
         'OMIE website is used in its original format, you must cite the source". It contains no '
-        "redistribution licence and no clause on derived statistics; OMIE disclaims liability for "
+        "redistribution licence and no clause on derived statistics. OMIE disclaims liability for "
         "any "
         "use, manipulation or alteration. This repository therefore publishes only aggregated "
         "derived "
@@ -689,7 +689,7 @@ def _render(**ctx: Any) -> str:
         "- **Exchange fee.** OMIE charges no fee per MWh traded. Its regulated remuneration, "
         "including the costs of the day-ahead and intraday couplings (SDAC, SIDC), is financed "
         "by a fixed monthly payment per MW of available power from producers and a price per "
-        "MWh of final hourly programme from retailers and direct consumers; for the available "
+        "MWh of final hourly programme from retailers and direct consumers. For the available "
         "power, batteries count as pumped storage (availability coefficient 73%). Orden "
         "TED/1487/2024 of 26 December 2024 (BOE-A-2024-27289, in force from 1 January 2025), "
         "eighth provision, BOE pp. 184868-184869: 13.31 EUR/MW per month for producers, 0.04096 "
@@ -698,16 +698,16 @@ def _render(**ctx: Any) -> str:
         "176256-176258: 14.36 EUR/MW per month and 0.04070 EUR/MWh "
         f"(<{ORDER_2026_URL}>, OMIE's copy). Both are provisional until the remuneration "
         "methodology of Article 14.11 of Law 24/2013 is approved. The backtest charges the "
-        "battery as a producer (`operator_fees` in `config/assets/`) and no fee per MWh; a "
+        "battery as a producer (`operator_fees` in `config/assets/`) and no fee per MWh. A "
         "per-MWh fee, as a representative or clearing member might charge, is a sensitivity "
         "(reports/backtest.md). The system operator's own charges (REE) are not modelled.\n"
         "- **Imbalance prices.** Spanish imbalance prices come from REE's ESIOS API, which needs "
         "a token this project does not have. Residual imbalance is settled at the proxy in "
         "`config/backtest/default.yaml` (`settlement`), not at real imbalance prices.\n"
         "- **Spread fallback.** Most consecutive trades of a contract print at the same price, "
-        "so the SPEC's fallback (median |price change| of trades under 60 s apart) is zero; "
-        "reports/backtest.md, section *Spread estimates and the fallback*, gives the numbers and "
-        "the statistic used instead.\n"
+        "so the SPEC's fallback (median |price change| of trades under 60 s apart) is zero. "
+        "The section *Spread estimates and the fallback* in reports/backtest.md gives the numbers "
+        "and the statistic used instead.\n"
     )
 
     add("## 15. Unit register for participant archetypes\n")
@@ -722,11 +722,11 @@ def _render(**ctx: Any) -> str:
         "technology. Owner names and descriptions are never read into the pipeline.\n"
         "- **Snapshot, not history.** The page does not say how often the list is updated or "
         "whether it keeps units that have left, and the file carries only its issue date. "
-        "Units retired before the snapshot therefore count as unregistered; "
-        "reports/flow.md gives the volume coverage by month (metric "
+        "Units retired before the snapshot therefore count as unregistered. "
+        "The volume coverage by month is in reports/flow.md (metric "
         "`flow.register.registered_share`).\n"
         "- **Mapping:** each technology value maps to exactly one archetype in "
-        "`config/flow.yaml`; values in no list fall into the fallback and are counted "
+        "`config/flow.yaml`. Values in no list fall into the fallback and are counted "
         "(`flow.register.unmapped_share`). Behavioural clustering was not needed.\n"
         "- **Disclosure:** groups and cells with fewer than the configured number of agents, "
         "or with one agent above the configured share, are merged or left empty "
@@ -737,23 +737,23 @@ def _render(**ctx: Any) -> str:
     add(
         f"Read on {GERMAN_SOURCES_READ_ON} for `config/markets/de_lu.yaml` and "
         "`src/gateclosure/adapters/epex.py` (SPEC Phase 5). No German trade data was "
-        "used; the adapter runs on a synthetic fixture.\n\n"
+        "used. The adapter runs on a synthetic fixture.\n\n"
         f"- **EPEX trade file and German gate closures.** EPEX SPOT, *sFTP server file "
         f"specifications*, March 2026 release, section 2.4.3, Continuous_Trades file "
-        f"(<{EPEX_SPEC_URL}>). One row per trade leg; all timestamps UTC; all volumes MWh; "
+        f"(<{EPEX_SPEC_URL}>). One row per trade leg. All timestamps UTC. All volumes MWh. "
         "DeliveryArea DE1-DE4 are the four German TSO control areas. Column TradePhase: "
         "continuous trading across Germany until 30 minutes before delivery, then only "
         "within one control area until 5 minutes before (phase SDAT). The codes of the "
         "SelfTrade flag are not given, only its three states (self-trade, not, not "
-        "determinable); Y/N are read as yes/no and anything else as unknown. "
+        "determinable). Y/N are read as yes/no and anything else as unknown. "
         "UserDefinedBlock takes the values Y and N in EPEX's specification of the same "
-        f"column in its historical continuous-orders file (<{EPEX_ORDERS_SPEC_URL}>); the "
+        f"column in its historical continuous-orders file (<{EPEX_ORDERS_SPEC_URL}>). The "
         "adapter rejects any other value.\n"
         f"- **Cross-zonal gate closure.** ACER Decision 11/2025 of 19 December 2025 "
         f"(<{ACER_GCT_URL}>): 30 minutes from 1 January 2026 under Article 8(1) of "
         "Regulation (EU) 2019/943 as amended by Regulation (EU) 2024/1747, subject to "
         "derogations per border (Articles 8(1a), 8(1b)). The spec keeps 60 minutes as "
-        "the SPEC's parameter; the status of each German border was not found.\n"
+        "the SPEC's parameter. The status of each German border was not found.\n"
         f"- **IDA halts.** NEMO Committee IDA information package, p. 4 "
         f"(<{NEMO_IDA_PACKAGE_URL}>), as in section 7: cross-border allocation stops for "
         "40 minutes around each IDA gate closure. With several NEMOs, intrazonal "
@@ -762,7 +762,7 @@ def _render(**ctx: Any) -> str:
         f"(<{REBAP_URL}>).\n"
         f"- **Bidding-zone EIC.** DE-LU, ENTSO-E Transparency Platform (<{EIC_URL}>).\n"
         "- **Not found:** when German next-day contracts open. It is left out of the "
-        "spec, which needs it only to resolve local timestamps; EPEX's are UTC.\n"
+        "spec, which needs it only to resolve local timestamps. EPEX's are UTC.\n"
     )
     add("## 17. Cross-border reading against OMIE's published volumes\n")
     published: pl.DataFrame = ctx["published"]
@@ -807,7 +807,7 @@ def _render(**ctx: Any) -> str:
         )
         add(
             "Sources: "
-            + "; ".join(f"{ref.source} (<{ref.url}>)" for ref in refs.published_zone_volumes)
+            + " and ".join(f"{ref.source} (<{ref.url}>)" for ref in refs.published_zone_volumes)
             + ".\n"
         )
 
@@ -847,30 +847,30 @@ def _esios_section(coverage: pl.DataFrame | None, spec: EsiosSpec | None) -> str
         + "\n\n",
         "**What the series mean**, from REE's own indicator descriptions (e·sios catalogue) and "
         "the system operator's procedure P.O. 14.4 in the version of CNMC's resolution of 30 "
-        "July 2026 (BOE-A-2026-17285, <https://www.boe.es/buscar/doc.php?id=BOE-A-2026-17285>; "
+        "July 2026 (BOE-A-2026-17285, <https://www.boe.es/buscar/doc.php?id=BOE-A-2026-17285>, "
         "its sections 11 and 12.4 are quoted for definitions only, the prices themselves come "
         "from REE):\n",
         '- **Imbalance settlement period: 15 minutes** (P.O. 14.4, section 11: "El periodo de '
-        'liquidación de los desvíos (ISP) es de quince minutos"; in force since 1 December '
+        'liquidación de los desvíos (ISP) es de quince minutos". In force since 1 December '
         "2024 according to the resolution's recitals). The series are quarter-hourly over the "
         "whole window.\n",
         '- **Direction** (section 12.4): a "desvío a subir" is "de mayor generación o menor '
         'consumo" (a long position), a "desvío a bajar" "de menor generación o mayor consumo" '
-        "(a short one). Section 11.1: a long imbalance is paid the up price (PDESVS); 11.2: a "
+        "(a short one). Section 11.1: a long imbalance is paid the up price (PDESVS). 11.2: a "
         "short imbalance pays the down price (PDESVB). The backtest uses e·sios 686 "
         '"Precio de cobro desvíos a subir" for a long position and 687 "Precio de pago '
         'desvíos a bajar" for a short one (config/markets/es.yaml).\n',
         "- **Single or dual price** per settlement period, depending on the balancing energy "
-        "activated in it (section 13); the published series already carry the result. REE "
+        "activated in it (section 13). The published series already carry the result. REE "
         "publishes a provisional price on the day and revises it at each settlement, so a "
         f"month is fetched again until {spec.indicators['imbalance_long'].settle_days} days "
         "after its end.\n"
         if "imbalance_long" in spec.indicators
         else "",
         "- **Forecasts** (CNMC Circular 4/2019 incentives): D+1 is published before 11:00 the "
-        "day before, one hour before the day-ahead auction closes; H+3 is made three hours "
+        "day before, one hour before the day-ahead auction closes. H+3 is made three hours "
         "before each hour. Both are hourly energy (mean MW over the hour). REE keeps one value "
-        "per hour and horizon, not earlier versions; the two horizons are what makes the "
+        "per hour and horizon, not earlier versions. The two horizons are what makes the "
         "revision point-in-time (reports/analytics.md, section G).\n",
     ]
     return "".join(lines)
@@ -879,7 +879,7 @@ def _esios_section(coverage: pl.DataFrame | None, spec: EsiosSpec | None) -> str
 def _unit_section(units: UnitEvidence | None) -> str:
     decided = units is not None and units.confirmed_mw
     lines = [
-        "**Decision: `Cantidad` is power in MW** (column `qty_mw`; energy is "
+        "**Decision: `Cantidad` is power in MW** (column `qty_mw`, energy is "
         "`energy_mwh = qty_mw x product length in hours`). "
         + ("Confirmed empirically below." if decided else "Not yet confirmed empirically.")
         + "\n\n",
@@ -890,7 +890,7 @@ def _unit_section(units: UnitEvidence | None) -> str:
         "- Same document, section 5.3.3.1 (orders file of the same continuous market): "
         '`Cantidad` is "Potencia insertada MW".\n',
         "- Same document, sections 5.3.2.5 and 5.3.2.6 (PIBCIC_STOT, PIBCIC_TOT): "
-        'continuous-market totals per period are "Total, potencia en el periodo ... (MW)"; '
+        'continuous-market totals per period are "Total, potencia en el periodo ... (MW)". '
         "section 3.1: power in MW, energy in MWh.\n",
     ]
     if units is None:

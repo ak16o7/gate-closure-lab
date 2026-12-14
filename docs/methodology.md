@@ -1,13 +1,13 @@
 # Methodology
 
-How every number in this repository is produced. Parameters are read from `config/`; results are in `reports/results.json` and the reports.
+How every number in this repository is produced. Parameters are read from `config/`. Results are in `reports/results.json` and the reports.
 
 ## Data
 
 - **Source:** OMIE's public trade files (every continuous trade with contract, both sides' agent, unit and zone, price, quantity and match time), day-ahead and IDA prices, and OMIE's per-period continuous statistics, fetched by one polite downloader (rate-limited, cached, with a SHA-256 manifest).
 - **REE e·sios (optional):** peninsular imbalance prices per 15-minute settlement period and REE's hourly demand, wind and solar forecasts at two horizons (D+1, H+3), fetched by the same downloader with a personal token (QA report, section 18).
 - **Canonical schema:** each trade gets UTC delivery times, its gate closure from `config/markets/*.yaml`, minutes to gate closure, and flags for cross-border, ES-PT and same-agent trades ([SPEC](SPEC.md), section 3.1). Units are in column names.
-- **Time:** OMIE prints local times without a fold marker. In the repeated autumn hour a timestamp is resolved by feasibility (contract opening ≤ t ≤ gate closure); if both folds are feasible the trade is flagged ambiguous and left out of time-sensitive statistics. Counts are in [reports/qa.md](../reports/qa.md).
+- **Time:** OMIE prints local times without a fold marker. In the repeated autumn hour a timestamp is resolved by feasibility (contract opening ≤ t ≤ gate closure). If both folds are feasible the trade is flagged ambiguous and left out of time-sensitive statistics. Counts are in [reports/qa.md](../reports/qa.md).
 - **Unit of `Cantidad`:** MW, confirmed against OMIE's published continuous totals (QA report, section 11).
 - **Validation anchor:** golden tests rebuild OMIE's published per-period VWAP, maximum and minimum from the trades. They need OMIE's raw files, which are never committed, so they run after `make data` and are skipped on a fresh clone and in CI.
 
@@ -20,30 +20,39 @@ How every number in this repository is produced. Parameters are read from `confi
 
 - **Intervals:** 95% percentile intervals from a block bootstrap that resamples whole delivery days (2,000 resamples, seed 20261209), because trades within a day are dependent.
 - **N and window** accompany every statistic in `results.json`.
-- **Fitted models** are evaluated walk-forward by month (expanding window, first test month after 2 months); in-sample fits are never reported as performance.
-- **Price changes** are in €/MWh; prices can be negative, so no log returns.
+- **Fitted models** are evaluated walk-forward by month (expanding window, first test month after 2 months). In-sample fits are never reported as performance.
+- **Price changes** are in €/MWh. Prices can be negative, so no log returns.
 
 ## Microstructure analytics
 
-Term structure of volume and price variability against minutes to gate closure; gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); the continuous market around the IDA halts; cross-border coupling; concentration of agent volume (HHI, published only as aggregates); with e·sios, how far REE's forecast revisions (H+3 - D+1, residual load = demand - wind - solar) explain ID3_gct - DA, walk-forward like the efficiency model, and the outside option: per quarter-hour, the short imbalance price - ID1_gct (what staying short cost against buying late) and ID1_gct - the long imbalance price (what staying long cost against selling late). Details: [reports/analytics.md](../reports/analytics.md).
+The analytics report ([reports/analytics.md](../reports/analytics.md)) covers:
+
+- volume and price variability against minutes to gate closure
+- indices measured from gate closure (ID3_gct, ID1_gct)
+- efficiency: does the price path predict ID3_gct?
+- the continuous market around the IDA halts
+- cross-border coupling
+- concentration of agent volume (HHI, published only as aggregates)
+- with e·sios data, how much REE's forecast revisions (H+3 - D+1, residual load = demand - wind - solar) explain of ID3_gct - DA, scored walk-forward like the efficiency model
+- with e·sios data, the outside option per quarter-hour: short imbalance price - ID1_gct (what staying short cost against buying late) and ID1_gct - long imbalance price (what staying long cost against selling late)
 
 ## Backtest
 
-- **Asset:** 10 MW / 20 MWh, round-trip efficiency 88%; each day starts and ends at 50% state of charge, so days are independent.
-- **Replay:** a decision clock every 15 minutes from the contracts' opening to the last gate closure. A decision at t sees only trades before t; a truncation-invariance test (deleting every trade after t changes nothing before t) enforces it.
-- **Mark:** VWAP of the last 15 minutes, else the last trade; contracts whose last trade is older than 60 minutes are not traded.
-- **Costs:** half-spread from the Roll estimator over 60 minutes, with a fallback by minutes-to-gate-closure bucket from earlier days; impact κσ√(q/V); OMIE's fixed operator fee per MW of available power (it charges no fee per MWh; QA report, section 14).
-- **Fill models:** M0 naive (all at the window VWAP, no size limit); M1 taker (mark ± half-spread + impact, at most 10% of window volume); M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it); M3 hybrid (M2 until 30 minutes before gate closure, then M1).
+- **Asset:** 10 MW / 20 MWh, round-trip efficiency 88%. Each day starts and ends at 50% state of charge, so days are independent.
+- **Replay:** a decision clock every 15 minutes from the contracts' opening to the last gate closure. A decision at t sees only trades before t. A truncation-invariance test (deleting every trade after t changes nothing before t) enforces it.
+- **Mark:** VWAP of the last 15 minutes, else the last trade. Contracts whose last trade is older than 60 minutes are not traded.
+- **Costs:** half-spread from the Roll estimator over 60 minutes, with a fallback by minutes-to-gate-closure bucket from earlier days. Impact κσ√(q/V). OMIE's fixed operator fee per MW of available power (it charges no fee per MWh, QA report, section 14).
+- **Fill models:** M0 naive (all at the window VWAP, no size limit). M1 taker (mark ± half-spread + impact, at most 10% of window volume). M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it). M3 hybrid (M2 until 30 minutes before gate closure, then M1).
 - **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts (rolling intrinsic) and sends orders only if the plan beats holding by more than 2 € after estimated costs.
-- **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and M2/M3; B5 perfect foresight at ID3_gct with no costs.
-- **B3_EXP (sensitivity):** B3 whose decisions price a position left open at the mark ± its expected imbalance premium (by local delivery hour, from earlier days only) instead of the penalty; dispatch and settlement as B3 ([reports/backtest.md](../reports/backtest.md)).
-- **Settlement:** residual imbalance at REE's published imbalance prices (e·sios, 15-minute settlement periods); a long position receives the up price, a short one pays the down price (P.O. 14.4; QA report, section 18).
+- **Benchmarks:** B0 day-ahead only (ex post, price taker). B1 adds the IDAs at their realised prices. B2, B3 and B4 add the continuous market under M0, M1, and M2/M3. B5 perfect foresight at ID3_gct with no costs.
+- **B3_EXP (sensitivity):** B3 whose decisions price a position left open at the mark ± its expected imbalance premium (by local delivery hour, from earlier days only) instead of the penalty. Dispatch and settlement as B3 ([reports/backtest.md](../reports/backtest.md)).
+- **Settlement:** residual imbalance at REE's published imbalance prices (e·sios, 15-minute settlement periods). A long position receives the up price, a short one pays the down price (P.O. 14.4, QA report, section 18).
 - **Accounting:** cash recomputed from the fills must equal the running total, and the physical schedule must equal the net position plus imbalance, every day.
 
 ## Participant flow
 
-- **Archetypes** from OMIE's register of offering units (technology of each unit), mapped in `config/flow.yaml`; the blank side of a cross-border trade is its own group.
-- **Markouts:** side x (VWAP of the contract in t + h ± 2.5 min - price) for h in 5, 15, 30 minutes; ID1_gct when t + h is after gate closure. Volume-weighted, by archetype and minutes-to-gate-closure bucket.
+- **Archetypes** from OMIE's register of offering units (technology of each unit), mapped in `config/flow.yaml`. The blank side of a cross-border trade is its own group.
+- **Markouts:** side x (VWAP of the contract in t + h ± 2.5 min - price) for h in 5, 15, 30 minutes. ID1_gct when t + h is after gate closure. Volume-weighted, by archetype and minutes-to-gate-closure bucket.
 - **Disclosure rule:** a group or cell is published only with at least 5 agents and no agent above 50% of its volume.
 
 ## Portability

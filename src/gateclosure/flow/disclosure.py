@@ -56,7 +56,7 @@ def merge_archetypes(
             raise DisclosureError(
                 f"the fallback archetype {rule.fallback!r} fails the disclosure rule "
                 f"(at least {rule.min_agents} agents, top agent at most "
-                f"{rule.max_top_agent_share:.0%}); widen it in config/flow.yaml"
+                f"{rule.max_top_agent_share:.0%}). Widen it in config/flow.yaml"
             )
         mapping = {
             a: rule.fallback if target in failing else target for a, target in mapping.items()
@@ -77,7 +77,7 @@ def keep_allowed(
     keys: Sequence[str],
     values: Sequence[str],
 ) -> tuple[pl.DataFrame, int]:
-    """`table` with `values` nulled where the key fails the rule; and how many cells were."""
+    """`table` with `values` nulled where the key fails the rule. And how many cells were."""
     ok = allowed.with_columns(pl.lit(value=True).alias("_ok"))
     joined = table.join(ok, on=list(keys), how="left").with_columns(
         (pl.col("_ok").fill_null(value=False) | (pl.col("archetype") == FOREIGN)).alias("_ok")

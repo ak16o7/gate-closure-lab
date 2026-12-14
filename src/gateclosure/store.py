@@ -33,7 +33,7 @@ def session_file_name(session: dt.date) -> str:
 def write_session_trades(
     canonical: pl.DataFrame, store_dir: Path, session: dt.date, *, start: dt.date
 ) -> list[dt.date]:
-    """Replace every partition file of `session`; returns the delivery dates written."""
+    """Replace every partition file of `session`. Returns the delivery dates written."""
     root = store_dir / TRADES_DIR
     name = session_file_name(session)
     for old in root.glob(f"{_PARTITION_PREFIX}*/{name}"):

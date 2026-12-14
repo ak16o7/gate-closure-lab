@@ -1,6 +1,6 @@
 """A synthetic delivery day built straight into a DayInput, dense enough for the Roll estimator.
 
-Each contract trades around a random-walk mid with a bid-ask bounce; trades cluster in the
+Each contract trades around a random-walk mid with a bid-ask bounce. Trades cluster in the
 hours before gate closure, some share a timestamp (one aggressor, several fills), and none
 fall inside the two halts.
 """

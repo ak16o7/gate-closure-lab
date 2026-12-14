@@ -1,4 +1,4 @@
-"""Canonical schemas (SPEC 3.1). Units are in column names; timestamps are UTC."""
+"""Canonical schemas (SPEC 3.1). Units are in column names. Timestamps are UTC."""
 
 import polars as pl
 

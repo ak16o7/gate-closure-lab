@@ -1,10 +1,10 @@
 """OMIE trades -> canonical schema.
 
-* Contract labels are local market time; a trailing A/B marks the first/second occurrence of
+* Contract labels are local market time. A trailing A/B marks the first/second occurrence of
   the repeated autumn hour. Delivery start and end are converted to UTC from the label.
 * Trade timestamps are local with no fold marker. Inside the repeated hour both folds are
-  tried; a fold is feasible if contract_open <= ts <= gate_closure (SPEC 3.3). One feasible
-  fold resolves the timestamp; two leave it null with ts_ambiguous = True.
+  tried. A fold is feasible if contract_open <= ts <= gate_closure (SPEC 3.3). One feasible
+  fold resolves the timestamp. Two leave it null with ts_ambiguous = True.
 * Gate closure comes from the MarketSpec rule in force for the delivery date and the trade's
   scope (cross-zonal if one side is blank or the legs are in different zones).
 * A blank side (agent, unit and zone all empty) is a counterparty outside MIBEL, matched
@@ -82,7 +82,7 @@ class OmieTradesAdapter:
         )
 
     def _gate_closure(self) -> pl.Expr:
-        """Gate closure of the zone(s) on each leg; the earlier one binds."""
+        """Gate closure of the zone(s) on each leg. The earlier one binds."""
         per_leg = [
             pl.when(pl.col(side) == zone).then(spec_gate_closure_expr(spec))
             for side in ("buy_area", "sell_area")

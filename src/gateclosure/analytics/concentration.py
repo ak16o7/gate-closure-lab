@@ -1,9 +1,9 @@
 """F. Concentration: Herfindahl-Hirschman index of agent volume by time to gate closure.
 
-Each Iberian leg of a trade credits its energy to that leg's agent; the foreign leg of a
+Each Iberian leg of a trade credits its energy to that leg's agent. The foreign leg of a
 cross-border trade has no agent and is left out. Per delivery day and bucket of minutes to
 gate closure, HHI = 10,000 x sum of squared agent shares. Only the index and the number of
-agents leave this module; agent codes never do.
+agents leave this module. Agent codes never do.
 """
 
 import itertools
@@ -20,7 +20,7 @@ def bucket_labels(edges: Sequence[int]) -> list[str]:
 
 
 def bucket_expr(edges: Sequence[int]) -> pl.Expr:
-    """Label of the minutes-to-gate-closure bucket [lo, hi); the last bucket is open."""
+    """Label of the minutes-to-gate-closure bucket [lo, hi). The last bucket is open."""
     left = minutes(GCT - TS)
     labels = bucket_labels(edges)
     expr: pl.Expr = pl.lit(labels[-1])

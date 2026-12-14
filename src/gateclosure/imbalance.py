@@ -2,7 +2,7 @@
 
 The market spec names the e·sios series (`imbalance.esios_long`, `imbalance.esios_short`):
 a long imbalance receives the first, a short one pays the second (P.O. 14.4, sections 11.1
-and 11.2; reports/qa.md, section 18).
+and 11.2, reports/qa.md, section 18).
 """
 
 from pathlib import Path

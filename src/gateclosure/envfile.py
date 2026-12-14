@@ -24,7 +24,7 @@ def load_env_file(
 ) -> tuple[str, ...]:
     """Set each `NAME=value` line of `path` that `environ` does not define yet.
 
-    Blank lines, `#` comments and lines without `=` are skipped; a UTF-8 byte-order mark and
+    Blank lines, `#` comments and lines without `=` are skipped. A UTF-8 byte-order mark and
     one pair of surrounding quotes are dropped. Returns the names set, never the values.
     """
     target = os.environ if environ is None else environ

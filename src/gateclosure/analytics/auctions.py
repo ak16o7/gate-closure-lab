@@ -2,19 +2,19 @@
 
 Timing (NEMO Committee, "Information Package About Intraday Auction - IDA", p. 4): SIDC
 halts cross-border allocation in continuous trading from 20 minutes before each IDA gate
-closure for 40 minutes; final results are published, and continuous cross-border trading
+closure for 40 minutes. Final results are published, and continuous cross-border trading
 reopens, 20 minutes after gate closure. OMIE's trades show no trade at all in the 20 minutes
 after gate closure (the halt [s, e] in config/markets), so the clearing price is public when
 continuous trading resumes at e.
 
-Covered contracts are those with a clearing price in the auction's marginalpibc file; a
+Covered contracts are those with a clearing price in the auction's marginalpibc file. A
 cancelled auction publishes none, and continuous trading then did not halt (reports/qa.md).
 Per covered contract, from trades with a leg in the reference zone:
 
 * energy and cross-border energy in the `liquidity` minutes before s and after e, and
-  energy per minute (the profile);
-* vwap_before over [s - j, s), vwap_after over [e, e + j), jump = after - before;
-* a placebo jump with both windows moved `placebo_offset` earlier, with no halt between;
+  energy per minute (the profile)
+* vwap_before over [s - j, s), vwap_after over [e, e + j), jump = after - before
+* a placebo jump with both windows moved `placebo_offset` earlier, with no halt between
 * the clearing price: gap_before = IDA - vwap_before, gap_after = IDA - vwap_after.
 
 Convergence: OLS of the jump on gap_before, walk-forward by month, scored out of sample
@@ -100,7 +100,7 @@ def minute_profile(
 ) -> pl.DataFrame:
     """Energy and cross-border energy per auction, delivery day and minute.
 
-    Minutes before the halt are negative (minute -1 is [s - 1 min, s)); minutes after it
+    Minutes before the halt are negative (minute -1 is [s - 1 min, s)). Minutes after it
     count from e (minute 0 is [e, e + 1 min)).
     """
     liq = config.liquidity_window_minutes

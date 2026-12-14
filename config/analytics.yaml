@@ -11,18 +11,18 @@ reference_zone: ES
 exclude_days: []
 
 # Spreads to the day-ahead price are headline numbers only where both are 15-minute
-# (SPEC 2.6); the earlier hourly day-ahead regime is reported separately.
+# (SPEC 2.6). The earlier hourly day-ahead regime is reported separately.
 da_quarter_hour_start: 2025-10-01
 
 term_structure:
   bucket_minutes: 5         # minutes-to-gate-closure (and to-delivery) bucket width
-  horizon_minutes: 720      # chart range; trades further out are kept in the totals
+  horizon_minutes: 720      # chart range. Trades further out are kept in the totals
   # Headline windows for the std of 5-minute VWAP changes, in minutes before gate closure.
   late_window_minutes: [0, 30]
   early_window_minutes: [240, 360]
 
 indices:
-  id3_minutes: 180          # ID3_gct: VWAP over [GC - 3h, GC]; ID3_del: [start - 3h, start)
+  id3_minutes: 180          # ID3_gct: VWAP over [GC - 3h, GC], ID3_del: [start - 3h, start)
   id1_minutes: 60
   spread_threshold_eur_mwh: 20
 

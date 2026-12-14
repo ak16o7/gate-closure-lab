@@ -1,5 +1,5 @@
 # Window of the local data store. SPEC 2.6: microstructure analytics run from the start of
-# 15-minute intraday products; backtests use the later 15-minute day-ahead start.
+# 15-minute intraday products. Backtests use the later 15-minute day-ahead start.
 store_start: 2025-03-19
 backtest_start: 2025-10-01
 raw_dir: data/raw
