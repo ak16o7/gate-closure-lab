@@ -17,6 +17,7 @@ from gateclosure.analytics import fundamentals
 from gateclosure.analytics.config import load_analytics_config
 from gateclosure.cli import app
 from gateclosure.envfile import load_env_file
+from gateclosure.imbalance import LONG_PRICE, SHORT_PRICE, contract_imbalance_prices
 from gateclosure.ingest.downloader import Outcome, PoliteDownloader, load_manifest
 from gateclosure.ingest.esios import (
     EsiosSpec,
@@ -34,7 +35,6 @@ from gateclosure.spec import load_market_spec
 from gateclosure.store import ESIOS, read_table
 from gateclosure.strategy.config import load_backtest_config
 from gateclosure.strategy.rolling import imbalance_prices
-from gateclosure.strategy.runner import LONG_PRICE, SHORT_PRICE, contract_imbalance_prices
 from synthetic_day import synthetic_day
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"

@@ -425,6 +425,46 @@ def fundamentals(table: pl.DataFrame, title: str, subtitle: str) -> go.Figure:
     return styled(fig, title, subtitle, legend=False)
 
 
+def outside_option(table: pl.DataFrame, title: str, subtitle: str, reference: str) -> go.Figure:
+    """Mean cost of staying short and staying long against closing late, by delivery hour."""
+    fig = go.Figure()
+    x = table["hour_local"].to_list()
+    for offset, prefix, name, color, symbol in (
+        (-0.12, "short", f"staying short: short price - {reference}", SERIES[0], "circle"),
+        (0.12, "long", f"staying long: {reference} - long price", SERIES[1], "diamond"),
+    ):
+        v, lo, hi = (
+            table[c] for c in (f"{prefix}_cost_eur_mwh", f"{prefix}_low", f"{prefix}_high")
+        )
+        fig.add_scatter(
+            x=[h + offset for h in x],
+            y=v.to_list(),
+            error_y={
+                "type": "data",
+                "symmetric": False,
+                "array": (hi - v).to_list(),
+                "arrayminus": (v - lo).to_list(),
+                "thickness": 1.5,
+                "width": 3,
+            },
+            mode="lines+markers",
+            line={"color": color, "width": 2},
+            marker={"color": color, "size": 8, "symbol": symbol},
+            name=name,
+            customdata=(
+                table[f"share_{'short_cheaper' if prefix == 'short' else 'long_better'}"] * 100
+            ).to_list(),
+            hovertemplate=(
+                "hour %{x:.0f}<br>%{y:.1f} EUR/MWh<br>staying open was better in "
+                "%{customdata:.0f}% of quarter-hours<extra></extra>"
+            ),
+        )
+    fig.add_hline(y=0, line={"color": INK_2, "width": 1, "dash": "dash"})
+    fig.update_xaxes(title_text="delivery hour (local time)", tickvals=list(range(0, 24, 2)))
+    fig.update_yaxes(title_text="EUR/MWh; above 0, closing late was cheaper")
+    return styled(fig, title, subtitle)
+
+
 def auction_profile(
     table: pl.DataFrame, halt_minutes: int, liq_minutes: int, title: str, subtitle: str
 ) -> go.Figure:

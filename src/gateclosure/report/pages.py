@@ -37,6 +37,7 @@ from gateclosure.strategy.config import (
 DOCS = ("desk_memo.md", "methodology.md", "limitations.md", "porting_to_germany.md")
 ESIOS_TOKEN = "ESIOS_TOKEN"
 FUNDAMENTALS = "analytics.fundamentals.oos_r2_components"
+OUTSIDE = "analytics.outside."
 PROXY_SHARE = ("backtest.b3.imbalance_proxy_mwh_per_day", "backtest.b3.imbalance_mwh_per_day")
 
 
@@ -147,6 +148,10 @@ def _imbalance_settlement(r: _R, premium: float) -> str:
         "at REE's published imbalance prices (e·sios) where published and at "
         f"{proxy} for the remaining {share:.1%} of residual imbalance"
     )
+
+
+def _memo_findings(r: _R) -> str:
+    return "six" if _has(r, OUTSIDE + "mean_short_cost_eur_mwh") else "five"
 
 
 def _count(m: Metric) -> str:
@@ -425,7 +430,8 @@ def readme(ctx: PageContext) -> str:
         "",
         "## Documents",
         "",
-        "- [Desk memo](docs/desk_memo.md): five findings, each with its trading implication, "
+        f"- [Desk memo](docs/desk_memo.md): {_memo_findings(r)} findings, each with its "
+        "trading implication, "
         "size and caveat.",
         "- [Methodology](docs/methodology.md): data, indices, statistics, backtest and flow.",
         "- [Limitations](docs/limitations.md): what the data and models cannot show.",
@@ -520,7 +526,7 @@ def desk_memo(ctx: PageContext) -> str:
     solar = ctx.flow.solar_archetype
     fills = ctx.backtest.fills
     lines = [
-        "# Desk memo: five findings",
+        f"# Desk memo: {_memo_findings(r)} findings",
         "",
         "For heads of intraday desks and battery optimisers. Each finding gives the trading "
         "implication, its size with a 95% day-block bootstrap interval, N and window, and the "
@@ -642,7 +648,36 @@ def desk_memo(ctx: PageContext) -> str:
         "Markouts are gross of costs and defined only where the contract trades near t + h; "
         "they say who gained, not why.",
     )
+    if _has(r, OUTSIDE + "mean_short_cost_eur_mwh"):
+        lines += _outside_finding(r)
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _outside_finding(r: _R) -> list[str]:
+    short, long_ = OUTSIDE + "mean_short_cost_eur_mwh", OUTSIDE + "mean_long_cost_eur_mwh"
+    cheaper, better = OUTSIDE + "share_short_cheaper", OUTSIDE + "share_long_better"
+    costly = r.sign(short) > 0 and r.sign(long_) > 0
+    cost = "backtest.b3.execution_cost_eur_per_mwh"
+    return _finding(
+        "6. Missing gate closure is expensive on average, but not always"
+        if costly
+        else "6. The imbalance price is not worse than the late price in both directions",
+        "Against closing in the last hour before gate closure (ID1_gct), a position left open "
+        "into imbalance settlement paid "
+        + ("more whether it was short or long" if costly else "more in one direction only")
+        + f"; staying open was still the cheaper choice in {r.fmt(cheaper, 'share')[0]} "
+        f"(short) and {r.fmt(better, 'share')[0]} (long) of quarter-hours.",
+        "Treat imbalance settlement as a costly outside option, not a free fallback: the "
+        "deadline is hard, and the risk of being caught open sits in the tail "
+        f"(95th percentile {r.fmt(OUTSIDE + 'p95_short_cost_eur_mwh', 'eur')[0]} €/MWh short, "
+        f"{r.fmt(OUTSIDE + 'p95_long_cost_eur_mwh', 'eur')[0]} €/MWh long).",
+        f"Staying short: {r.text(short, 'eur', '€/MWh')}. Staying long: "
+        f"{r.text(long_, 'eur', '€/MWh')}.",
+        "Ex post: the imbalance price is not known at gate closure. Closing late also pays the "
+        "half-spread and fees"
+        + (f" (B3 paid {r.fmt(cost, 'eur')[0]} €/MWh)" if _has(r, cost) else "")
+        + "; recent months' imbalance prices are still provisional.",
+    )
 
 
 # Methodology -----------------------------------------------------------------------------------
@@ -704,7 +739,10 @@ def methodology(ctx: PageContext) -> str:
         "the continuous market around the IDA halts; cross-border coupling; concentration of "
         "agent volume (HHI, published only as aggregates); with e·sios, how far REE's forecast "
         "revisions (H+3 - D+1, residual load = demand - wind - solar) explain ID3_gct - DA, "
-        "walk-forward like the efficiency model. Details: "
+        "walk-forward like the efficiency model, and the outside option: per quarter-hour, the "
+        "short imbalance price - ID1_gct (what staying short cost against buying late) and "
+        "ID1_gct - the long imbalance price (what staying long cost against selling late). "
+        "Details: "
         "[reports/analytics.md](../reports/analytics.md).",
         "",
         "## Backtest",
@@ -772,6 +810,12 @@ def limitations(ctx: PageContext) -> str:
     solar = ctx.flow.solar_archetype
     end = r.m("market.volume_per_day").window.end
     premium = ctx.backtest.settlement.imbalance_premium_eur_mwh
+    provisional = (
+        " REE revises its imbalance prices at each settlement; recent months are provisional "
+        "and are fetched again until they settle (`config/sources/esios.yaml`)."
+        if _has(r, PROXY_SHARE[0])
+        else ""
+    )
     lines = [
         "# Limitations",
         "",
@@ -806,7 +850,8 @@ def limitations(ctx: PageContext) -> str:
         "representative's or clearing fee per MWh is only a sensitivity, and the system "
         "operator's charges are left out. Residual imbalance is settled "
         + _imbalance_settlement(r, premium)
-        + ".",
+        + "."
+        + provisional,
         "7. **B5 is not a bound.** Perfect foresight at ID3_gct ignores that trades print "
         "around ID3_gct; B3 captures "
         f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of it (95% CI "

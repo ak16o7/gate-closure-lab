@@ -20,6 +20,7 @@ from gateclosure.analytics import (
     efficiency,
     fundamentals,
     indices,
+    outside_option,
 )
 from gateclosure.analytics import term_structure as ts
 from gateclosure.analytics.config import AnalyticsConfig
@@ -30,6 +31,7 @@ from gateclosure.analytics.prepare import (
     timed,
     zone_leg,
 )
+from gateclosure.imbalance import contract_imbalance_prices, imbalance_price_table
 from gateclosure.spec import MarketSpec
 from gateclosure.store import (
     CONT_PRICES,
@@ -66,6 +68,8 @@ class Aggregates:
     hhi: pl.DataFrame
     # Hourly forecast revisions (e·sios); None when the store has no e·sios series.
     revisions: pl.DataFrame | None = None
+    # Quarter-hour contracts with published imbalance prices (section H); None without them.
+    outside: pl.DataFrame | None = None
 
 
 def month_chunks(days: Sequence[dt.date]) -> list[list[dt.date]]:
@@ -171,10 +175,36 @@ def collect_aggregates(
         flows=coupling.classify(pl.concat(parts["flows"]), calendar, config.coupling),
         hhi=pl.concat(parts["hhi"]),
         revisions=_revisions(store_dir, config),
+        outside=_outside(store_dir, spec, config, contracts),
+    )
+
+
+def _outside(
+    store_dir: Path, spec: MarketSpec, config: AnalyticsConfig, contracts: pl.DataFrame
+) -> pl.DataFrame | None:
+    o_cfg = config.outside_option
+    if o_cfg is None:
+        return None
+    table = imbalance_price_table(store_dir, spec)
+    if table is None:
+        return None
+    period = spec.imbalance.settlement_period_minutes
+    return outside_option.observations(
+        contracts,
+        contract_imbalance_prices(contracts, table, period),
+        reference=f"{o_cfg.reference_index}_eur_mwh",
+        start=config.da_quarter_hour_start,
+        period_minutes=period,
+        single_tolerance_eur_mwh=o_cfg.single_price_tolerance_eur_mwh,
     )
 
 
 def _revisions(store_dir: Path, config: AnalyticsConfig) -> pl.DataFrame | None:
     if config.fundamentals is None or not (store_dir / ESIOS).exists():
         return None
-    return fundamentals.hourly_revisions(read_table(store_dir, ESIOS), config.fundamentals)
+    table = read_table(store_dir, ESIOS)
+    f = config.fundamentals
+    wanted = {*f.demand, *f.wind, *f.solar}
+    if wanted.isdisjoint(table.get_column("indicator").unique().to_list()):
+        return None  # imbalance prices only: section G is skipped, a partial set still fails
+    return fundamentals.hourly_revisions(table, f)

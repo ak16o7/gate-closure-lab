@@ -14,7 +14,7 @@ import numpy as np
 import polars as pl
 from numpy.typing import NDArray
 
-from gateclosure.analytics import auctions, efficiency, fundamentals
+from gateclosure.analytics import auctions, efficiency, fundamentals, outside_option
 from gateclosure.analytics.collect import Aggregates
 from gateclosure.analytics.concentration import bucket_labels
 from gateclosure.analytics.config import AnalyticsConfig
@@ -554,6 +554,97 @@ def fundamentals_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) ->
     return Summary(metrics, {"fundamentals": pl.DataFrame(rows)})
 
 
+# H. Outside option ---------------------------------------------------------------------------
+
+
+def outside_option_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) -> Summary:
+    """What staying short or long into imbalance settlement cost against closing late."""
+    o_cfg = cfg.outside_option
+    if o_cfg is None or agg.outside is None or agg.outside.is_empty():
+        return Summary({}, {})
+    o = outside_option
+    ref = o_cfg.reference_index.upper().replace("_GCT", "_gct")
+    p = "analytics.outside."
+    priced = agg.outside.with_columns(pl.lit(1.0).alias("one"))
+    late = priced.filter(pl.col(o.DEFINED) > 0).with_columns(
+        (pl.col(o.SHORT_COST) < 0).cast(pl.Float64).alias("short_cheaper"),
+        (pl.col(o.LONG_COST) < 0).cast(pl.Float64).alias("long_better"),
+    )
+    da, dl = d.of(priced), d.of(late)
+    metrics: dict[str, Metric] = {}
+    one, defined, dual, single = da.sums(priced, "one", o.DEFINED, o.DUAL, o.SINGLE)
+    base = f"{priced.height:,} quarter-hour contracts with both imbalance prices."
+    metrics[p + "late_price_defined_share"] = da.metric(
+        ratio_of_sums(defined, one),
+        unit="share of contracts",
+        note=f"Contracts with {ref} defined; {base}",
+    )
+    metrics[p + "mean_dual_spread_eur_mwh"] = da.metric(
+        ratio_of_sums(dual, one),
+        unit="EUR/MWh",
+        note=f"Mean short price - long price; {base}",
+    )
+    metrics[p + "share_single_price"] = da.metric(
+        ratio_of_sums(single, one),
+        unit="share of contracts",
+        note=(
+            f"Short and long price within {o_cfg.single_price_tolerance_eur_mwh:g} EUR/MWh; {base}"
+        ),
+    )
+    n_l, short, long_, cheaper, better = dl.sums(
+        late, "one", o.SHORT_COST, o.LONG_COST, "short_cheaper", "long_better"
+    )
+    what = f"{late.height:,} quarter-hour contracts with {ref} and both imbalance prices."
+    for side, column, total, count in (
+        ("short", o.SHORT_COST, short, cheaper),
+        ("long", o.LONG_COST, long_, better),
+    ):
+        meaning = (
+            f"short imbalance price - {ref}" if side == "short" else f"{ref} - long imbalance price"
+        )
+        metrics[f"{p}mean_{side}_cost_eur_mwh"] = dl.metric(
+            ratio_of_sums(total, n_l), unit="EUR/MWh", note=f"Mean {meaning}; {what}"
+        )
+        values = late.get_column(column).to_numpy()
+        for q in (0.05, 0.5, 0.95):
+            metrics[f"{p}p{round(q * 100):02d}_{side}_cost_eur_mwh"] = dl.metric(
+                pooled_quantile(values, dl.positions(late), q),
+                unit="EUR/MWh",
+                note=f"Pooled {q:.0%} quantile of {meaning}; {what}",
+            )
+        label = "short_cheaper" if side == "short" else "long_better"
+        metrics[f"{p}share_{label}"] = dl.metric(
+            ratio_of_sums(count, n_l),
+            unit="share of contracts",
+            note=f"Share with {meaning} < 0, where staying {side} beat closing late; {what}",
+        )
+    rows = []
+    for hour in sorted(late.get_column("hour_local").unique().to_list()):
+        g = late.filter(pl.col("hour_local") == hour)
+        dh = dl.of(g)
+        cnt, s_tot, l_tot, s_ch, l_be = dh.sums(
+            g, "one", o.SHORT_COST, o.LONG_COST, "short_cheaper", "long_better"
+        )
+        s_v, s_lo, s_hi = dh.interval(ratio_of_sums(s_tot, cnt))
+        l_v, l_lo, l_hi = dh.interval(ratio_of_sums(l_tot, cnt))
+        rows.append(
+            {
+                "hour_local": hour,
+                "contracts": g.height,
+                "days": dh.n,
+                "short_cost_eur_mwh": s_v,
+                "short_low": s_lo,
+                "short_high": s_hi,
+                "long_cost_eur_mwh": l_v,
+                "long_low": l_lo,
+                "long_high": l_hi,
+                "share_short_cheaper": float(s_ch.sum() / cnt.sum()),
+                "share_long_better": float(l_be.sum() / cnt.sum()),
+            }
+        )
+    return Summary(metrics, {"outside_option": pl.DataFrame(rows)})
+
+
 # D. Auctions -------------------------------------------------------------------------------
 
 
@@ -888,6 +979,7 @@ def summarize(agg: Aggregates, cfg: AnalyticsConfig, boot: BootstrapConfig) -> S
         index_summary(agg, cfg, d),
         efficiency_summary(agg, cfg, d),
         fundamentals_summary(agg, cfg, d),
+        outside_option_summary(agg, cfg, d),
         auction_summary(agg, cfg, d),
         coupling_summary(agg, cfg, d),
         concentration_summary(agg, cfg, d),

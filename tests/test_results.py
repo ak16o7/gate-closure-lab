@@ -64,7 +64,7 @@ def test_confidence_interval_rejects_inverted_bounds() -> None:
 
 def test_unknown_phase_and_bad_metric_keys_are_rejected() -> None:
     with pytest.raises(ValidationError, match="unknown phase keys"):
-        with_phase(Results(), phase=7, status=PhaseState.COMPLETE, on=dt.date(2026, 12, 9))
+        with_phase(Results(), phase=8, status=PhaseState.COMPLETE, on=dt.date(2026, 12, 9))
     with pytest.raises(ValidationError, match="dotted snake_case"):
         with_metric(Results(), "Volume Per Day", _metric())
 

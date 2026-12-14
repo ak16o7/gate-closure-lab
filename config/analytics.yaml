@@ -41,6 +41,13 @@ fundamentals:
   min_train_months: 2
   bin_edges_gw: [-3.0, -2.0, -1.0, -0.5, 0.0, 0.5, 1.0, 2.0, 3.0]
 
+# H. The outside option: settling an open position at REE's published imbalance price
+# instead of closing it in the last hour before gate closure. Runs when the store has the
+# e·sios imbalance prices named in config/markets/<zone>.yaml.
+outside_option:
+  reference_index: id1_gct
+  single_price_tolerance_eur_mwh: 0.01
+
 auctions:
   halts: [IDA2, IDA3]
   liquidity_window_minutes: 20   # liquidity before the halt starts and after it ends

@@ -18,13 +18,18 @@ from gateclosure.analytics.collect import load_chunk, month_chunks
 from gateclosure.analytics.config import IndicesConfig
 from gateclosure.analytics.prepare import contract_calendar, halt_events, timed, zone_leg
 from gateclosure.execution.estimators import daily_cost_stats, fallback_tables
+from gateclosure.imbalance import (
+    LONG_PRICE,
+    SHORT_PRICE,
+    contract_imbalance_prices,
+    imbalance_price_table,
+)
 from gateclosure.replay.day import DayInput, to_us, trade_arrays
 from gateclosure.replay.state import decision_steps, market_state
 from gateclosure.spec import MarketSpec
 from gateclosure.store import (
     CONT_PRICES,
     DAY_AHEAD,
-    ESIOS,
     INTRADAY_AUCTIONS,
     complete_delivery_dates,
     read_table,
@@ -148,62 +153,14 @@ def _floats(frame: pl.DataFrame, column: str) -> np.ndarray:
     return frame.get_column(column).cast(pl.Float64).fill_null(float("nan")).to_numpy()
 
 
-LONG_PRICE = "imbalance_long_eur_mwh"
-SHORT_PRICE = "imbalance_short_eur_mwh"
-
-
 def published_imbalance_prices(
     store_dir: Path, spec: MarketSpec, cfg: BacktestConfig
 ) -> pl.DataFrame | None:
     """The zone's published imbalance prices (`ts_utc`, long, short), or None when the
     settlement uses the proxy: by configuration, or because the store has no such series."""
-    long_name, short_name = spec.imbalance.esios_long, spec.imbalance.esios_short
-    if cfg.settlement.imbalance_prices != "esios" or long_name is None or short_name is None:
+    if cfg.settlement.imbalance_prices != "esios":
         return None
-    if not (store_dir / ESIOS).exists():
-        return None
-    table = read_table(store_dir, ESIOS).filter(pl.col("indicator").is_in([long_name, short_name]))
-    if table.get_column("indicator").n_unique() < 2:
-        return None
-    return (
-        table.pivot(on="indicator", index="ts_utc", values="value", aggregate_function="first")
-        .rename({long_name: LONG_PRICE, short_name: SHORT_PRICE})
-        .sort("ts_utc")
-    )
-
-
-def contract_imbalance_prices(
-    contracts: pl.DataFrame, prices: pl.DataFrame, period_minutes: int
-) -> pl.DataFrame:
-    """Mean published price over each contract's settlement periods, by `delivery_start_utc`.
-
-    A contract gets a price only if every settlement period inside it has one.
-    """
-    keys = contracts.select("delivery_start_utc", "delivery_end_utc").sort("delivery_start_utc")
-    dtype = keys.schema["delivery_start_utc"]
-    lo, hi = keys.get_column("delivery_start_utc").min(), keys.get_column("delivery_end_utc").max()
-    periods = (
-        prices.with_columns(pl.col("ts_utc").cast(dtype))
-        .filter((pl.col("ts_utc") >= lo) & (pl.col("ts_utc") < hi))
-        .sort("ts_utc")
-        .join_asof(keys, left_on="ts_utc", right_on="delivery_start_utc", strategy="backward")
-        .filter(pl.col("ts_utc") < pl.col("delivery_end_utc"))
-    )
-    needed = (
-        pl.col("delivery_end_utc") - pl.col("delivery_start_utc")
-    ).dt.total_minutes() // period_minutes
-    per = periods.group_by("delivery_start_utc").agg(
-        pl.col(LONG_PRICE).mean(),
-        pl.col(SHORT_PRICE).mean(),
-        priced=pl.col(LONG_PRICE).is_not_null() & pl.col(SHORT_PRICE).is_not_null(),
-    )
-    per = per.with_columns(pl.col("priced").list.sum().alias("n_priced")).drop("priced")
-    out = keys.join(per, on="delivery_start_utc", how="left")
-    complete = pl.col("n_priced").fill_null(0) >= needed
-    return out.with_columns(
-        pl.when(complete).then(pl.col(LONG_PRICE)).alias(LONG_PRICE),
-        pl.when(complete).then(pl.col(SHORT_PRICE)).alias(SHORT_PRICE),
-    ).select("delivery_start_utc", LONG_PRICE, SHORT_PRICE)
+    return imbalance_price_table(store_dir, spec)
 
 
 def day_input(

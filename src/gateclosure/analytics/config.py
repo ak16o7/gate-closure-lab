@@ -2,6 +2,7 @@
 
 import datetime as dt
 from pathlib import Path
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -41,6 +42,15 @@ class FundamentalsConfig(_Frozen):
     min_train_months: int = Field(ge=1)
     # Bins of residual-load revision (GW) for the chart table.
     bin_edges_gw: tuple[float, ...] = Field(min_length=1)
+
+
+class OutsideOptionConfig(_Frozen):
+    """Imbalance settlement against closing the position late (analytics section H)."""
+
+    # Late price a position could have been closed at: an index of `indices` (id1_gct, id3_gct).
+    reference_index: Literal["id1_gct", "id3_gct"]
+    # Short and long prices within this distance count as one single price.
+    single_price_tolerance_eur_mwh: float = Field(ge=0)
 
 
 class AuctionsConfig(_Frozen):
@@ -83,6 +93,7 @@ class AnalyticsConfig(_Frozen):
     efficiency: EfficiencyConfig
     # Optional: needs the e·sios series in the store (`gateclosure esios`, ESIOS_TOKEN).
     fundamentals: FundamentalsConfig | None = None
+    outside_option: OutsideOptionConfig | None = None
     auctions: AuctionsConfig
     coupling: CouplingConfig
     concentration: ConcentrationConfig

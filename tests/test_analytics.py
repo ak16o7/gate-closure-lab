@@ -27,6 +27,7 @@ from gateclosure.analytics.prepare import contract_calendar, halt_events
 from gateclosure.analytics.report import build_charts, gate_closure_lead
 from gateclosure.analytics.summary import DayWindow, ratio, skill, slope
 from gateclosure.cli import app
+from gateclosure.ingest.esios import VALUE_COLUMNS
 from gateclosure.report.results import load_results
 from gateclosure.spec import load_market_spec
 from gateclosure.stats.bootstrap import (
@@ -37,6 +38,7 @@ from gateclosure.stats.bootstrap import (
     pooled_quantile,
     std_from_moments,
 )
+from gateclosure.store import ESIOS, write_table
 from gateclosure.timeutil import TS_DTYPE
 from synthetic_analytics import AGENTS, build_analytics_store, periods
 from synthetic_store import START as SMALL_START
@@ -575,10 +577,40 @@ def _seed_results(reports: Path) -> None:
     )
 
 
+# Constant published imbalance prices far outside the synthetic price range, so every cost of
+# the outside option has a known sign and the two costs add up to exactly their gap.
+IMBALANCE_LONG, IMBALANCE_SHORT = -1000.0, 1000.0
+
+
+def _write_imbalance_prices(store: Path, first: dt.date, last: dt.date) -> None:
+    tz = ZoneInfo("Europe/Madrid")
+    lo = dt.datetime.combine(first, dt.time(), tzinfo=tz).astimezone(dt.UTC)
+    hi = dt.datetime.combine(last + dt.timedelta(days=1), dt.time(), tzinfo=tz).astimezone(dt.UTC)
+    stamps = pl.datetime_range(lo, hi, "15m", closed="left", eager=True, time_zone="UTC")
+    frames = [
+        pl.DataFrame(
+            {
+                "indicator": name,
+                "indicator_id": indicator_id,
+                "ts_utc": stamps,
+                "geo_id": 8741,
+                "geo_name": "synthetic",
+                "value": value,
+            }
+        ).cast(dict(VALUE_COLUMNS))  # type: ignore[arg-type]
+        for name, indicator_id, value in (
+            ("imbalance_long", 686, IMBALANCE_LONG),
+            ("imbalance_short", 687, IMBALANCE_SHORT),
+        )
+    ]
+    write_table(pl.concat(frames), store, ESIOS)
+
+
 @pytest.fixture(scope="module")
 def analytics_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("analytics")
     build_analytics_store(root / "store", SPEC, FIRST, LAST)
+    _write_imbalance_prices(root / "store", FIRST, LAST)
     config = _config(root, root / "store", FIRST)
     reports = root / "reports"
     _seed_results(reports)
@@ -592,9 +624,12 @@ def analytics_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
 
 def test_cli_writes_the_report_tables_and_metrics(analytics_run: Path) -> None:
     md = (analytics_run / "analytics.md").read_text(encoding="utf-8")
-    assert md.count("![") == 8
-    assert md.count("**Trading implication.**") == 8
-    assert md.count("· N = ") == 8
+    # Eight sections plus H (imbalance prices in the store); G needs forecasts, absent here.
+    assert md.count("![") == 9
+    assert md.count("**Trading implication.**") == 9
+    assert md.count("· N = ") == 9
+    assert "## H. The outside option" in md
+    assert "## G." not in md
     assert md.endswith("\n")
     assert not md.endswith("\n\n")
     assert "nan" not in md.lower().replace("financ", "")
@@ -634,13 +669,34 @@ def test_the_pipeline_sees_the_halts_where_the_synthetic_market_put_them(
     assert m["analytics.efficiency.oos_r2_tau_60min"]["window"]["start"] == "2026-03-01"
 
 
+def test_the_outside_option_reads_published_prices_with_the_right_signs(
+    analytics_run: Path,
+) -> None:
+    m = json.loads((analytics_run / "results.json").read_text(encoding="utf-8"))["metrics"]
+    p = "analytics.outside."
+    gap = IMBALANCE_SHORT - IMBALANCE_LONG
+    assert m[p + "mean_dual_spread_eur_mwh"]["value"] == pytest.approx(gap)
+    assert m[p + "share_single_price"]["value"] == 0.0
+    # Late prices sit far inside (-1000, 1000): staying open never beats closing late.
+    assert m[p + "share_short_cheaper"]["value"] == 0.0
+    assert m[p + "share_long_better"]["value"] == 0.0
+    short, long_ = m[p + "mean_short_cost_eur_mwh"], m[p + "mean_long_cost_eur_mwh"]
+    assert short["value"] + long_["value"] == pytest.approx(gap)
+    assert m[p + "p05_short_cost_eur_mwh"]["value"] <= m[p + "p95_short_cost_eur_mwh"]["value"]
+    assert short["n"] == (LAST - FIRST).days + 1
+    assert short["ci"]["method"] == "block_bootstrap_by_delivery_day"
+    table = pl.read_csv(analytics_run / "analytics" / "outside_option.csv")
+    assert sorted(table.get_column("hour_local").to_list()) == list(range(24))
+    assert (table.get_column("contracts") > 0).all()
+
+
 def test_every_chart_builds_a_figure_without_a_browser(analytics_run: Path) -> None:
     tables = {
         p.stem: pl.read_csv(p, try_parse_dates=True)
         for p in (analytics_run / "analytics").glob("*.csv")
     }
     charts = build_charts(load_results(analytics_run / "results.json"), tables, CFG, SPEC)
-    assert len(charts) == 8
+    assert len(charts) == 9
     for chart in charts:
         figure = chart.build(chart.title, chart.subtitle)
         assert isinstance(figure, go.Figure), chart.name

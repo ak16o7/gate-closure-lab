@@ -1,4 +1,4 @@
-"""reports/analytics.md: eight charts (nine with the e·sios forecasts), each with a finding-style
+"""reports/analytics.md: eight charts (ten with the e·sios series), each with a finding-style
 title, the window and N in its subtitle, and a one-sentence trading implication.
 
 Every number in the text is read from results.json (`Results`); chart data come from the
@@ -105,6 +105,75 @@ def gate_closure_lead(spec: MarketSpec, day: dt.date) -> tuple[int, int]:
         return rule.offset_minutes, rule.offset_minutes
     product = min(spec.product_minutes(day))
     return rule.offset_minutes, rule.offset_minutes + 60 - product
+
+
+def _outside_chart(n: _Numbers, tables: dict[str, pl.DataFrame], cfg: AnalyticsConfig) -> Chart:
+    p = "analytics.outside."
+    o_cfg = cfg.outside_option
+    ref = o_cfg.reference_index.upper().replace("_GCT", "_gct") if o_cfg else "ID1_gct"
+    short, long_ = p + "mean_short_cost_eur_mwh", p + "mean_long_cost_eur_mwh"
+    cheaper, better = p + "share_short_cheaper", p + "share_long_better"
+    both_costly = n.positive(short) and n.positive(long_)
+    if both_costly:
+        title = (
+            f"Staying open into imbalance settlement cost {n.eur(short)} short and "
+            f"{n.eur(long_)} long against closing at {ref}, yet it was the cheaper choice in "
+            f"{n.pct(cheaper, 0)} and {n.pct(better, 0)} of quarter-hours"
+        )
+    else:
+        title = (
+            f"Against closing at {ref}, staying short cost {n.eur(short)} and staying long "
+            f"{n.eur(long_)} on average"
+        )
+    table = tables["outside_option"]
+    worst_short = table.sort("short_cost_eur_mwh").row(-1, named=True)
+    worst_long = table.sort("long_cost_eur_mwh").row(-1, named=True)
+    return Chart(
+        name="outside_option",
+        section="H. The outside option: imbalance settlement against closing late",
+        title=title,
+        subtitle=_subtitle(n, short, f"quarter-hours with {ref} and REE imbalance prices"),
+        implication=(
+            (
+                "Close the position before gate closure: on average the imbalance price is "
+                "worse than the late continuous price in both directions"
+                if both_costly
+                else "The imbalance price is not worse than the late price in both directions"
+            )
+            + f", most for a short position at {worst_short['hour_local']}:00 "
+            f"({fmt(worst_short['short_cost_eur_mwh'], 1)} €/MWh) and for a long one at "
+            f"{worst_long['hour_local']}:00 ({fmt(worst_long['long_cost_eur_mwh'], 1)} €/MWh); "
+            "the tail, not the mean, is the risk of being caught open."
+        ),
+        build=lambda t, s: charts.outside_option(table, t, s, ref),
+        rows=[
+            (short, f"Mean short imbalance price - {ref}, €/MWh", False),
+            (p + "p50_short_cost_eur_mwh", "Median of the same, €/MWh", False),
+            (p + "p95_short_cost_eur_mwh", "95th percentile, €/MWh", False),
+            (p + "p05_short_cost_eur_mwh", "5th percentile, €/MWh", False),
+            (cheaper, "Share of quarter-hours where staying short was cheaper", True),
+            (long_, f"Mean {ref} - long imbalance price, €/MWh", False),
+            (p + "p50_long_cost_eur_mwh", "Median of the same, €/MWh", False),
+            (p + "p95_long_cost_eur_mwh", "95th percentile, €/MWh", False),
+            (p + "p05_long_cost_eur_mwh", "5th percentile, €/MWh", False),
+            (better, "Share of quarter-hours where staying long paid more", True),
+            (p + "mean_dual_spread_eur_mwh", "Mean short price - long price, €/MWh", False),
+            (p + "share_single_price", "Share of quarter-hours with one single price", True),
+            (p + "late_price_defined_share", f"Share of priced quarter-hours with {ref}", True),
+        ],
+        notes=[
+            f"A position still open at gate closure is settled at REE's imbalance price for its "
+            f"15-minute settlement period (e·sios 686 for a long position, 687 for a short one; "
+            f"QA report, section 18). Closing it instead in the last hour before gate closure "
+            f"is priced at {ref}, the VWAP of that hour.",
+            f"Staying short costs short price - {ref} per MWh; staying long costs {ref} - long "
+            "price. The two add up to the gap between the short and the long price, zero when "
+            "a single price applies. Quarter-hour contracts only, one per settlement period.",
+            "Both are ex post: at gate closure the imbalance price is not yet known. Closing "
+            "late also pays the half-spread and any fee, left out here; the backtest's "
+            "execution cost is in reports/backtest.md.",
+        ],
+    )
 
 
 def _fundamentals_chart(
@@ -826,6 +895,10 @@ def build_charts(
     # G. Fundamentals (only with e·sios forecasts in the store)
     if "analytics.fundamentals.slope_residual_rev" in n.metrics and "fundamentals" in tables:
         out.append(_fundamentals_chart(n, tables, cfg))
+
+    # H. Outside option (only with e·sios imbalance prices in the store)
+    if "analytics.outside.mean_short_cost_eur_mwh" in n.metrics and "outside_option" in tables:
+        out.append(_outside_chart(n, tables, cfg))
     return out
 
 
