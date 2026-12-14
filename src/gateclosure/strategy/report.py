@@ -17,7 +17,7 @@ from gateclosure.report import charts
 from gateclosure.report.markdown import date_list, fmt, metric_cells, pct, table
 from gateclosure.report.results import Metric, Results
 from gateclosure.strategy.config import BACKTEST_CONFIG_NAME, AssetConfig, BacktestConfig
-from gateclosure.strategy.summary import PREFIX, bucket_labels
+from gateclosure.strategy.summary import PREFIX, bucket_labels, value_token
 
 FIGURES_DIR = "figures"
 TABLES_DIR = "backtest"
@@ -38,6 +38,7 @@ SENSITIVITY_LABELS = {
     "duration_hours": "Duration (h, at 10 MW)",
     "fee_eur_mwh_per_side": "Fee (EUR/MWh per side)",
     "degradation_eur_per_mwh_discharged": "Degradation (EUR/MWh discharged)",
+    "half_spread_scale": "Half-spread (x the estimate)",
 }
 
 
@@ -228,7 +229,8 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             "Sensitivities",
             f"π {values(sens.participation_cap)}; Δ {values(sens.step_minutes)} min; duration "
             f"{values(sens.duration_hours)} h; fee {values(sens.fee_eur_mwh_per_side)}; "
-            f"degradation {values(sens.degradation_eur_per_mwh_discharged)}",
+            f"degradation {values(sens.degradation_eur_per_mwh_discharged)}; half-spread x "
+            f"{values(sens.half_spread_scale)}",
             "backtest:sensitivities",
         ],
     ]
@@ -646,6 +648,68 @@ def expected_imbalance_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
     return lines
 
 
+def doubled_spread_key(cfg: BacktestConfig) -> str | None:
+    """Key of B3 - B0 at the largest half-spread scale in the sensitivities, if it ran."""
+    scales = [s for s in cfg.sensitivities.half_spread_scale if s > 1.0]
+    if not scales:
+        return None
+    token = value_token(f"{max(scales):g}")
+    return f"sensitivity.half_spread_scale.{token}.b3_minus_b0_eur_per_mw_year"
+
+
+def fill_markout_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
+    """Where B3's continuous value comes from: its fills against the tape that followed."""
+    cost, window, late = (
+        "b3.execution_cost_eur_per_mwh",
+        "b3.fill_vs_window_eur_mwh",
+        "b3.fill_vs_id1_gct_eur_mwh",
+    )
+    if not (n.has(cost) and n.has(window) and n.has(late)):
+        return []
+    text = (
+        f"B3 pays {fmt(n.v(cost), 2)} EUR/MWh against the mark (half-spread, impact and fee). "
+        "Measured against the tape that followed, as side x (reference - fill price) per MWh "
+        f"filled, its fills come to {fmt(n.v(window), 2)} EUR/MWh against the VWAP of the trades "
+        f"printed in the fill window and {fmt(n.v(late), 2)} EUR/MWh against the contract's "
+        "ID1_gct. These are ex post measures, never decision inputs."
+    )
+    if n.above_zero(late):
+        traded, thru = "b3.traded_mwh_per_day", "b3.throughput_mwh_per_day"
+        text += (
+            " The price kept moving the way B3 traded, so a fill was worth more at gate closure "
+            "than it cost"
+            + (
+                f". Repeated over {fmt(n.v(traded), 0)} MWh traded a day against "
+                f"{fmt(n.v(thru), 0)} MWh of physical throughput, this is where B3's continuous "
+                "value comes from, and why B3 can beat B5, which trades each contract once at "
+                "ID3_gct."
+                if n.has(traded) and n.has(thru)
+                else "."
+            )
+            + " Trade data cannot split this into reversion of prices that overshot and "
+            "bid-ask bounce (a mark sitting at the bid when the LP buys, so the true offer was "
+            "a full spread away); with no order book, the half-spread is the assumption to stress."
+        )
+    doubled = doubled_spread_key(cfg)
+    if doubled and n.has(doubled):
+        scale = max(s for s in cfg.sensitivities.half_spread_scale if s > 1.0)
+        base = "uplift_b3_minus_b0_eur_per_mw_year"
+        if n.has(base):
+            text += (
+                f" At {scale:g} times the estimated half-spread, B3 - B0 is {n.k(doubled)} "
+                f"EUR/MW/yr (95% CI {n.ci_k(doubled)}) against {n.k(base)} at the estimate."
+            )
+    rows = [
+        (cost, "B3 cost against the mark, incl. fee (EUR/MWh)", False),
+        (window, "B3 fill against the fill window's VWAP (EUR/MWh)", False),
+        (late, "B3 fill against ID1_gct (EUR/MWh)", False),
+        ("b4_m2.fill_vs_id1_gct_eur_mwh", "M2 (passive) fill against ID1_gct (EUR/MWh)", False),
+        ("b4_m3.fill_vs_id1_gct_eur_mwh", "M3 (hybrid) fill against ID1_gct (EUR/MWh)", False),
+        ("b2.fill_vs_id1_gct_eur_mwh", "M0 (naive) fill against ID1_gct (EUR/MWh)", False),
+    ]
+    return ["## Where the continuous value comes from", "", text, "", _metric_rows(n, rows), ""]
+
+
 PREMIUM_PART = "b3_exp_minus_b3.imbalance_premium_eur_per_mw_year"
 TRADING_PART = "b3_exp_minus_b3.trading_at_late_eur_per_mw_year"
 
@@ -846,6 +910,7 @@ def render(
                 )
             )
         lines.append("")
+    lines += fill_markout_section(n, cfg)
     if tables["sensitivity"].height:
         lines += [
             "## Sensitivities",

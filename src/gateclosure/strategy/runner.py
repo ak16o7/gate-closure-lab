@@ -135,6 +135,19 @@ def sensitivity_variants(asset: AssetConfig, cfg: BacktestConfig) -> list[Varian
         if deg != asset.degradation_eur_per_mwh_discharged:
             changed = asset.model_copy(update={"degradation_eur_per_mwh_discharged": deg})
             with_asset(f"degradation_eur_per_mwh_discharged={deg:g}", changed)
+    for scale in sens.half_spread_scale:
+        if scale != 1.0:
+            out.append(
+                Variant(
+                    f"B3|half_spread_scale={scale:g}",
+                    "continuous",
+                    asset,
+                    "M1",
+                    base.participation_cap,
+                    base.step_minutes,
+                    spread_scale=scale,
+                )
+            )
     if sens.expected_imbalance is not None:
         out.append(
             Variant(

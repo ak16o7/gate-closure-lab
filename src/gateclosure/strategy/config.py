@@ -144,6 +144,7 @@ class SensitivityConfig(_Frozen):
     duration_hours: tuple[float, ...] = ()
     fee_eur_mwh_per_side: tuple[float, ...] = ()
     degradation_eur_per_mwh_discharged: tuple[float, ...] = ()
+    half_spread_scale: tuple[float, ...] = ()
     expected_imbalance: ExpectedImbalanceConfig | None = None
 
 

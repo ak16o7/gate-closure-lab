@@ -517,6 +517,10 @@ def test_cli_writes_report_metrics_tables_replay_and_readme(backtest_run: Path) 
     ]
     assert split[0] == pytest.approx(split[1] + split[2])  # the two parts add up
     assert "## Imbalance at its expected cost (B3_EXP)" in md
+    assert "backtest.b3.fill_vs_id1_gct_eur_mwh" in published
+    assert "backtest.sensitivity.half_spread_scale.2.b3_minus_b0_eur_per_mw_year" in published
+    assert "## Where the continuous value comes from" in md
+    assert "Half-spread (x the estimate)" in md
     assert any(k.startswith("backtest.sensitivity.") for k in published)
     for key, m in published.items():
         assert m["n"] >= 1, key

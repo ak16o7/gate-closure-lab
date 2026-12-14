@@ -37,8 +37,10 @@ from gateclosure.strategy.config import (
 DOCS = ("desk_memo.md", "methodology.md", "limitations.md", "porting_to_germany.md")
 ESIOS_TOKEN = "ESIOS_TOKEN"
 FUNDAMENTALS = "analytics.fundamentals.oos_r2_components"
+REPO_URL = "https://github.com/ak16o7/gate-closure-lab"
 OUTSIDE = "analytics.outside."
 B3_EXP = "backtest.b3_exp_minus_b3_eur_per_mw_year"
+FILL_VS_LATE = "backtest.b3.fill_vs_id1_gct_eur_mwh"
 PROXY_SHARE = ("backtest.b3.imbalance_proxy_mwh_per_day", "backtest.b3.imbalance_mwh_per_day")
 
 
@@ -403,6 +405,8 @@ def readme(ctx: PageContext) -> str:
     lines = [
         "# Gate Closure Lab",
         "",
+        f"[![CI]({REPO_URL}/actions/workflows/ci.yml/badge.svg)]({REPO_URL}/actions/workflows/ci.yml)",
+        "",
         f"Gate Closure Lab replays every trade of the Iberian continuous intraday market (OMIE, "
         f"SIDC) to measure what a {a.power_mw:g} MW / {a.energy_mwh:g} MWh battery earns there "
         f"after realistic execution: {why}.",
@@ -432,7 +436,7 @@ def readme(ctx: PageContext) -> str:
     lines += [
         "## Reproduce in three commands",
         "",
-        "After `make setup` (uv and pre-commit):",
+        f"After `git clone {REPO_URL}` and `make setup` (uv and pre-commit):",
         "",
         "```",
         "make data     # download OMIE's public files (polite, cached), build the store, QA",
@@ -607,12 +611,24 @@ def desk_memo(ctx: PageContext) -> str:
             else "earns no measurable premium over the day-ahead schedule alone."
         ),
         "Keep a battery's day-ahead schedule open to the continuous market; the value is in "
-        "re-optimising, not in forecasting the price.",
-        f"B3 - B0 = {r.text(up, 'keur', '€/MW/yr')}.",
-        "Residual imbalance is settled "
+        "re-optimising against price moves as they happen, not in forecasting the late price.",
+        f"B3 - B0 = {r.text(up, 'keur', '€/MW/yr')}."
+        + (
+            f" At {_spread_scale(ctx):g} times the estimated half-spread: "
+            f"{r.text(doubled, 'keur', '€/MW/yr')}."
+            if (doubled := _doubled_spread(ctx))
+            else ""
+        ),
+        (
+            "With no order book the half-spread is an estimate, and the value rests on fills "
+            f"that end {r.fmt(FILL_VS_LATE, 'eur')[0]} €/MWh better than ID1_gct after costs; "
+            "trade data cannot split that into price reversion and bid-ask bounce. "
+            if _fills_beat_late(r)
+            else ""
+        )
+        + "Residual imbalance is settled "
         + _imbalance_settlement(r, ctx.backtest.settlement.imbalance_premium_eur_mwh)
-        + ", and any fee per MWh (OMIE charges none) is a sensitivity, not part of the "
-        "headline.",
+        + ".",
     )
 
     late = ctx.analytics.term_structure.late_window_minutes
@@ -637,14 +653,22 @@ def desk_memo(ctx: PageContext) -> str:
     r2 = {t: f"analytics.efficiency.oos_r2_tau_{t}min" for t in taus}
     best = max(taus, key=lambda t: r.v(r2[t]))
     lines += _finding(
-        "4. The price path does not predict the late price"
+        "4. The price path alone barely forecasts the late price"
         if r.above(r2[best], 0.0) is not True or r.v(r2[best]) < WEAK_R2
         else "4. The price path predicts part of the late price",
         "Walk-forward by month, recent VWAP and drift explain "
         + ("almost none" if r.v(r2[best]) < WEAK_R2 else "some")
-        + " of the move to ID3_gct at any decision time.",
-        "The intraday edge is information (forecast updates, flows) and flexibility, not "
-        "charting the price; do not pay for a price-path model.",
+        + " of the variance of the move to ID3_gct at any decision time.",
+        (
+            "Do not expect a price-path model to forecast the late price, but do not read a "
+            "small R² as no value either: a weak signal traded often and cheaply pays. B3's "
+            "re-optimising fills end "
+            f"{r.fmt(FILL_VS_LATE, 'eur')[0]} €/MWh better than ID1_gct after costs; judge "
+            "such a model by its P&L after costs, not by R²."
+        )
+        if _fills_beat_late(r)
+        else "The intraday edge is information (forecast updates, flows) and flexibility "
+        "more than charting the price.",
         f"Best out-of-sample R², at {best} min before gate closure: {r.text(r2[best], 'plain')}.",
         (
             "A linear model on price features only. REE's forecast revisions (demand, wind, "
@@ -680,6 +704,20 @@ def desk_memo(ctx: PageContext) -> str:
     if _has(r, OUTSIDE + "mean_short_cost_eur_mwh"):
         lines += _outside_finding(r)
     return "\n".join(lines).rstrip() + "\n"
+
+
+def _doubled_spread(ctx: "PageContext") -> str | None:
+    """Metric key of B3 - B0 at the largest half-spread scale, if that sensitivity ran."""
+    key = backtest_report.doubled_spread_key(ctx.backtest)
+    return f"backtest.{key}" if key and _has(_R(ctx.results), f"backtest.{key}") else None
+
+
+def _spread_scale(ctx: "PageContext") -> float:
+    return max(ctx.backtest.sensitivities.half_spread_scale, default=1.0)
+
+
+def _fills_beat_late(r: _R) -> bool:
+    return _has(r, FILL_VS_LATE) and r.sign(FILL_VS_LATE) > 0
 
 
 def _drift_dominates(r: _R) -> bool:
@@ -892,7 +930,21 @@ def limitations(ctx: PageContext) -> str:
         "an order would have met the tape. Nothing here can say who was the aggressor. Taker "
         "fills filled "
         f"{r.fmt('backtest.b3.fill_rate', 'share')[0]} of ordered energy (95% CI "
-        f"{r.fmt('backtest.b3.fill_rate', 'share')[1]}).",
+        f"{r.fmt('backtest.b3.fill_rate', 'share')[1]})."
+        + (
+            f" B3's fills end {r.fmt(FILL_VS_LATE, 'eur')[0]} €/MWh better than ID1_gct after "
+            "costs (95% CI "
+            f"{r.fmt(FILL_VS_LATE, 'eur')[1]}); without the book that cannot be split into "
+            "price reversion and bid-ask bounce, so the half-spread is stressed"
+            + (
+                f": at {_spread_scale(ctx):g} times the estimate, B3 - B0 is "
+                f"{r.fmt(doubled2, 'keur')[0]} €/MW/yr."
+                if (doubled2 := _doubled_spread(ctx))
+                else "."
+            )
+            if _fills_beat_late(r)
+            else ""
+        ),
         "2. **Ex-post auction legs.** B0 and B1 trade the day-ahead and intraday auctions as "
         "price takers at the realised clearing prices. No bid could do exactly that.",
         "3. **The unit of `Cantidad`.** Settled as MW: OMIE's published totals match the summed "

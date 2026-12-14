@@ -27,6 +27,9 @@ dependencies = [
     "tzdata>=2025.2",
 ]
 
+[project.urls]
+Repository = "https://github.com/ak16o7/gate-closure-lab"
+
 [project.scripts]
 gateclosure = "gateclosure.cli:main"
 

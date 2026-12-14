@@ -30,7 +30,7 @@ from gateclosure.strategy.rolling import DayResult
 PREFIX = "backtest."
 DAYS_PER_YEAR = 365.0
 EUR_MW_YR = "EUR/MW/yr"
-CONTINUOUS = ("B2", "B3", "B4_M2", "B4_M3")
+CONTINUOUS = ("B2", "B3", "B4_M2", "B4_M3", "B3_EXP")
 LAST_HOUR_MINUTES = 60
 SCALARS = (
     "pnl_eur",
@@ -43,6 +43,10 @@ SCALARS = (
     "imbalance_proxy_mwh",
     "imbalance_vs_late_eur",
     "imbalance_expected_eur",
+    "fill_vs_window_eur",
+    "fill_window_mwh",
+    "fill_vs_late_eur",
+    "fill_late_mwh",
     "discharge_mwh",
     "cycles",
     "traded_mwh",
@@ -203,6 +207,31 @@ def _variant_metrics(b: _Builder, variant: str, fee: float, edges: Sequence[int]
             f"{variant}: fill price against the mark at decision time, plus the fee, per MWh "
             "traded.",
         )
+        window, window_mwh, late, late_mwh = b.win.sums(
+            b.frame.filter(pl.col("variant") == variant),
+            "fill_vs_window_eur",
+            "fill_window_mwh",
+            "fill_vs_late_eur",
+            "fill_late_mwh",
+        )
+        if float(window_mwh.sum()) > 0:
+            b.put(
+                f"{k}.fill_vs_window_eur_mwh",
+                ratio_of_sums(window, window_mwh),
+                "EUR/MWh",
+                f"{variant}: side x (VWAP of the trades printed in the fill window (t, t + Δ] - "
+                "fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex "
+                "post, never a decision input.",
+            )
+        if float(late_mwh.sum()) > 0:
+            b.put(
+                f"{k}.fill_vs_id1_gct_eur_mwh",
+                ratio_of_sums(late, late_mwh),
+                "EUR/MWh",
+                f"{variant}: side x (ID1_gct - fill price), per MWh filled in contracts with an "
+                "ID1_gct. Positive: the price moved the way the variant traded, by more than the "
+                "fill cost. Ex post.",
+            )
 
 
 def _fills_table(results: Sequence[DayResult], edges: Sequence[int]) -> pl.DataFrame:
@@ -374,6 +403,7 @@ def _sensitivities(b: _Builder, cfg: BacktestConfig) -> pl.DataFrame:
         "duration_hours": f"{b.asset.duration_hours:g}",
         "fee_eur_mwh_per_side": f"{b.asset.fee_eur_mwh_per_side:g}",
         "degradation_eur_per_mwh_discharged": f"{b.asset.degradation_eur_per_mwh_discharged:g}",
+        "half_spread_scale": "1",
     }
     for param, values in params.items():
         for value in sorted({*values, defaults[param]}, key=float):

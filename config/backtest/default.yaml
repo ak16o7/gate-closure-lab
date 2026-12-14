@@ -69,6 +69,9 @@ sensitivities:
   duration_hours: [1, 2, 4]
   fee_eur_mwh_per_side: [0.0, 0.10, 0.30]
   degradation_eur_per_mwh_discharged: [0.0, 4.0, 8.0]
+  # Multiplies the estimated half-spread (Roll or the fallback) in B3's decisions and fills:
+  # the spread estimate is the backtest's largest cost assumption.
+  half_spread_scale: [1.0, 1.5, 2.0]
   # B3_EXP: B3 whose decisions price an open position at its expected imbalance cost instead
   # of the LP penalty, so it may leave a position open when closing it costs more. Expected
   # cost per local delivery hour: mean of short price - late price and late price - long

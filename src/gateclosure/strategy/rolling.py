@@ -8,7 +8,7 @@ plus the residual imbalance, contract by contract.
 
 import datetime as dt
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 from numpy.typing import NDArray
@@ -39,8 +39,11 @@ class Variant:
     participation_cap: float = 0.10
     step_minutes: int = 15
     imbalance: str = "penalty"
+    spread_scale: float = 1.0  # multiplies the estimated half-spread (a sensitivity)
 
     def __post_init__(self) -> None:
+        if not (math.isfinite(self.spread_scale) and self.spread_scale > 0):
+            raise ValueError("spread_scale must be a positive number")
         if self.kind not in KINDS:
             raise ValueError(f"unknown kind {self.kind!r}")
         if self.imbalance not in IMBALANCE_MODES:
@@ -109,6 +112,11 @@ class DayResult:
     orders: int
     ordered_mwh: float
     slippage_eur: float  # fill price against the mark at decision time
+    # Fills against the tape that followed (ex post): see ExecutionLog.
+    fill_vs_window_eur: float
+    fill_window_mwh: float
+    fill_vs_late_eur: float
+    fill_late_mwh: float
     bucket_filled_mwh: tuple[float, ...]
     bucket_slippage_eur: tuple[float, ...]
     priced_cells: int
@@ -235,6 +243,12 @@ class ExecutionLog:
     orders: int = 0
     ordered_mwh: float = 0.0
     slippage_eur: float = 0.0
+    # Ex post, never a decision input: side x (reference - fill price) x MWh, against the VWAP
+    # of the trades printed in the fill window and against the contract's ID1_gct.
+    vs_window_eur: float = 0.0
+    window_mwh: float = 0.0
+    vs_late_eur: float = 0.0
+    late_mwh: float = 0.0
     priced_cells: int = 0  # tradable contract-steps
     roll_cells: int = 0  # of which the half-spread came from Roll
     records: list[dict[str, float | int | str]] = field(default_factory=list)
@@ -257,6 +271,8 @@ def continuous(
 ) -> None:
     asset = variant.asset
     fee = asset.fee_eur_mwh_per_side
+    if variant.spread_scale != 1.0:
+        state = replace(state, half_spread=state.half_spread * variant.spread_scale)
     hold = halted(day, state.steps_us)
     edges = cfg.report.fill_bucket_edges_minutes
     notrade: float | None = None
@@ -298,6 +314,15 @@ def continuous(
                 log.bucket_slippage[b] += slip
                 ledger.trade("continuous", k, order.side, fill.qty_mwh, fill.price, fee)
                 filled_any = True
+                window_volume = float(energies.sum())
+                if window_volume > 0:
+                    vwap = float(prices @ energies) / window_volume
+                    log.vs_window_eur += order.side * (vwap - fill.price) * fill.qty_mwh
+                    log.window_mwh += fill.qty_mwh
+                late = float(day.id1_gct[k])
+                if math.isfinite(late):
+                    log.vs_late_eur += order.side * (late - fill.price) * fill.qty_mwh
+                    log.late_mwh += fill.qty_mwh
             if keep_records:
                 log.records.append(
                     {
@@ -461,6 +486,10 @@ def run_variant(
         roll_cells=log.roll_cells,
         ordered_mwh=log.ordered_mwh,
         slippage_eur=log.slippage_eur,
+        fill_vs_window_eur=log.vs_window_eur,
+        fill_window_mwh=log.window_mwh,
+        fill_vs_late_eur=log.vs_late_eur,
+        fill_late_mwh=log.late_mwh,
         bucket_filled_mwh=tuple(float(v) for v in log.bucket_filled),
         bucket_slippage_eur=tuple(float(v) for v in log.bucket_slippage),
         accounting_error_eur=totals["accounting_error_eur"],
