@@ -109,11 +109,16 @@ class FillConfig(_Frozen):
     participation_cap: float = Field(gt=0, le=1)
     impact_kappa: float = Field(ge=0)
     hybrid_switch_minutes: int = Field(ge=0)
+    # What a taker fill (M1, and M3 near gate closure) is priced from: "mark", the reference
+    # price at the decision, "last", the last trade before it, or "window", the VWAP of the
+    # trades in the fill window itself.
+    taker_price: Literal["mark", "last", "window"] = "mark"
 
 
 class StrategyConfig(_Frozen):
     hysteresis_eur: float = Field(ge=0)
     imbalance_penalty_eur_mwh: float = Field(gt=0)
+    terminal_soc_penalty_eur_mwh: float = Field(gt=0)
 
 
 class SettlementConfig(_Frozen):
@@ -121,6 +126,8 @@ class SettlementConfig(_Frozen):
     # proxy elsewhere. "proxy": the proxy only.
     imbalance_prices: Literal["esios", "proxy"] = "proxy"
     imbalance_premium_eur_mwh: float = Field(ge=0)
+    # Price of the energy a day ends above (or below) the terminal state of charge.
+    end_of_day_energy_price: Literal["day_ahead_mean"] = "day_ahead_mean"
 
 
 class ExpectedImbalanceConfig(_Frozen):
@@ -145,6 +152,7 @@ class SensitivityConfig(_Frozen):
     fee_eur_mwh_per_side: tuple[float, ...] = ()
     degradation_eur_per_mwh_discharged: tuple[float, ...] = ()
     half_spread_scale: tuple[float, ...] = ()
+    taker_price: tuple[Literal["mark", "last", "window"], ...] = ()
     expected_imbalance: ExpectedImbalanceConfig | None = None
 
 

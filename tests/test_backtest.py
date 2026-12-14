@@ -89,13 +89,25 @@ K = 16
 prices = st.lists(st.floats(-150, 400, allow_nan=False), min_size=K, max_size=K)
 
 
+def lp_of(asset: AssetConfig, degradation: float = 4.0) -> BessLp:
+    return BessLp(
+        asset,
+        K,
+        0.25,
+        degradation_eur_per_mwh=degradation,
+        imbalance_penalty_eur_mwh=1e4,
+        terminal_penalty_eur_mwh=1e3,
+    )
+
+
 def check_physics(asset: AssetConfig, plan: Any, position: np.ndarray, dt_h: float) -> None:
     eta = asset.one_way_efficiency
     e = asset.energy_mwh
     soc = np.concatenate([[asset.initial_soc_share * e], plan.soc_mwh])
     assert (plan.soc_mwh >= asset.soc_min_share * e - TOL).all()
     assert (plan.soc_mwh <= asset.soc_max_share * e + TOL).all()
-    assert plan.soc_mwh[-1] == pytest.approx(asset.terminal_soc_share * e, abs=TOL)
+    # Within a quarter-hour the battery may switch direction, never exceed its power in total.
+    assert (plan.charge_mw + plan.discharge_mw <= asset.power_mw + TOL).all()
     assert (plan.charge_mw >= -TOL).all()
     assert (plan.charge_mw <= asset.power_mw + TOL).all()
     assert (plan.discharge_mw >= -TOL).all()
@@ -121,7 +133,7 @@ def test_plans_keep_soc_power_and_cycle_limits(
     da: list[float], position: list[float], open_mask: list[bool], cycles: float
 ) -> None:
     asset = ASSET.model_copy(update={"max_cycles_per_day": cycles})
-    lp = BessLp(asset, K, 0.25, degradation_eur_per_mwh=4.0, imbalance_penalty_eur_mwh=1e4)
+    lp = lp_of(asset)
     pos = np.asarray(position)
     limit = np.where(np.asarray(open_mask), 10.0, 0.0)
     p = np.asarray(da)
@@ -134,17 +146,18 @@ def test_plans_keep_soc_power_and_cycle_limits(
 @settings(max_examples=30, deadline=None)
 @given(da=prices)
 def test_a_schedule_the_battery_planned_dispatches_without_imbalance(da: list[float]) -> None:
-    lp = BessLp(ASSET, K, 0.25, degradation_eur_per_mwh=4.0, imbalance_penalty_eur_mwh=1e4)
+    lp = lp_of(ASSET)
     p = np.asarray(da)
     plan = lp.solve(
         position_mwh=np.zeros(K), buy_price=p, sell_price=p, trade_limit_mwh=np.full(K, 10.0)
     )
+    assert plan.soc_mwh[-1] == pytest.approx(ASSET.terminal_soc_share * ASSET.energy_mwh, abs=TOL)
     dispatch = lp.dispatch(plan.sell_mwh - plan.buy_mwh)
     assert dispatch.long_mwh.sum() + dispatch.short_mwh.sum() == pytest.approx(0.0, abs=1e-6)
 
 
 def test_an_impossible_position_is_absorbed_as_imbalance_not_a_soc_breach() -> None:
-    lp = BessLp(ASSET, K, 0.25, degradation_eur_per_mwh=4.0, imbalance_penalty_eur_mwh=1e4)
+    lp = lp_of(ASSET)
     position = np.full(K, 5.0)  # sell 20 MW for four hours: far beyond the battery
     plan = lp.dispatch(position)
     check_physics(ASSET, plan, position, 0.25)
@@ -323,7 +336,7 @@ def test_a_decision_is_identical_on_data_truncated_at_t(day: DayInput) -> None:
         cut = day.truncated(t)
         assert (cut.trade_ts_us < t).all()
         part = state_of(cut)
-        for name in ("mark", "mark_age_min", "half_spread", "sigma"):
+        for name in ("mark", "mark_age_min", "half_spread", "sigma", "last_price"):
             np.testing.assert_array_equal(getattr(full, name)[s], getattr(part, name)[s], name)
         assert _orders(day, s, position) == _orders(cut, s, position)
         checked += bool(_orders(day, s, position))
@@ -378,8 +391,11 @@ def test_cash_pnl_and_schedule_reconcile(
     assert result.cash_eur == pytest.approx(cash, abs=1e-6)
     assert result.fees_eur == pytest.approx(fees, abs=1e-9)
     operator_fee = asset.operator_fee_eur_per_day(day.day)
+    end_gap = d["soc_mwh"][-1] - asset.terminal_soc_share * asset.energy_mwh
+    assert result.end_soc_gap_mwh == pytest.approx(end_gap, abs=1e-6)
+    assert result.end_soc_value_eur == pytest.approx(end_gap * day.da_price.mean(), abs=1e-6)
     assert result.pnl_eur == pytest.approx(
-        cash - fees - operator_fee - degradation - imbalance, abs=1e-6
+        cash - fees - operator_fee - degradation - imbalance + result.end_soc_value_eur, abs=1e-6
     )
     position = np.zeros(day.n_contracts)
     for _, k, side, qty, _, _ in trades:

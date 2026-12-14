@@ -1,5 +1,10 @@
 """One delivery day of one benchmark: day-ahead intrinsic, auction legs, continuous rolling
-intrinsic with a fill model, perfect foresight, then physical dispatch and settlement.
+intrinsic with a fill model, perfect foresight, then settlement.
+
+The battery is dispatched in delivery order. Once a quarter-hour's gate closes its position is
+final, and the battery's charge and discharge for it follow from that position and the state of
+charge the quarter-hours before it leave (`quarter_hour_dispatch`). The quarter-hour is then
+locked in the LP, so every later plan starts from what the battery actually did.
 
 Every trade goes through the Ledger (one row per trade), so the day can be reconciled: cash
 from the trade rows equals the running cash, and the physical schedule equals the net position
@@ -13,7 +18,7 @@ from dataclasses import dataclass, field, replace
 import numpy as np
 from numpy.typing import NDArray
 
-from gateclosure.execution.fills import BUY, SELL, Order, execute
+from gateclosure.execution.fills import BUY, SELL, TAKER_PRICES, Order, execute
 from gateclosure.replay.day import DayInput, FloatArray
 from gateclosure.replay.state import MarketState, bucket_index, halted
 from gateclosure.strategy.bess_lp import BessLp, Plan
@@ -40,8 +45,11 @@ class Variant:
     step_minutes: int = 15
     imbalance: str = "penalty"
     spread_scale: float = 1.0  # multiplies the estimated half-spread (a sensitivity)
+    taker_price: str = "mark"  # what a taker fill is priced from (FillConfig.taker_price)
 
     def __post_init__(self) -> None:
+        if self.taker_price not in TAKER_PRICES:
+            raise ValueError(f"unknown taker price {self.taker_price!r}")
         if not (math.isfinite(self.spread_scale) and self.spread_scale > 0):
             raise ValueError("spread_scale must be a positive number")
         if self.kind not in KINDS:
@@ -123,6 +131,10 @@ class DayResult:
     roll_cells: int
     accounting_error_eur: float
     schedule_error_mwh: float
+    # Stored energy at the end of the day above (+) or below (-) the terminal state of charge,
+    # MWh, and its value at the end-of-day energy price (part of pnl_eur).
+    end_soc_gap_mwh: float = 0.0
+    end_soc_value_eur: float = 0.0
     detail: dict[str, object] | None = None
 
 
@@ -139,7 +151,77 @@ def new_lp(day: DayInput, asset: AssetConfig, cfg: BacktestConfig) -> BessLp:
         day.period_hours,
         degradation_eur_per_mwh=asset.degradation_eur_per_mwh_discharged,
         imbalance_penalty_eur_mwh=cfg.strategy.imbalance_penalty_eur_mwh,
+        terminal_penalty_eur_mwh=cfg.strategy.terminal_soc_penalty_eur_mwh,
     )
+
+
+def quarter_hour_dispatch(
+    asset: AssetConfig,
+    dt_hours: float,
+    soc_mwh: float,
+    position_mwh: float,
+    drawn_mwh: float = 0.0,
+) -> tuple[float, float]:
+    """Charge and discharge (MW) for one quarter-hour with a final position (net sold, MWh).
+
+    The battery delivers the position as exactly as its power, state of charge and what is
+    left of the day's cycle budget allow (drawn_mwh: energy drawn from the cells so far), with
+    the least energy lost. It switches direction within the quarter-hour (charge + discharge
+    <= power) only to absorb energy it has no room to store. Whatever it cannot deliver or
+    absorb is imbalance.
+    """
+    eta, p, e = asset.one_way_efficiency, asset.power_mw, asset.energy_mwh
+    room_up = max(asset.soc_max_share * e - soc_mwh, 0.0) / dt_hours  # MW of storage left
+    room_down = max(soc_mwh - asset.soc_min_share * e, 0.0) / dt_hours
+    # Discharge (MW) the cycle budget still allows: discharging d MW draws dt d / eta.
+    budget = max(asset.max_cycles_per_day * e - drawn_mwh, 0.0) * eta / dt_hours
+    want = position_mwh / dt_hours
+    if want >= 0:
+        return 0.0, min(want, p, room_down * eta, budget)
+    need = -want
+    if need <= min(p, room_up / eta):
+        return need, 0.0
+    if room_up / eta >= p:  # power, not room, is the limit: switching cannot help
+        return p, 0.0
+    # Charge and discharge within the quarter-hour: the net import grows while the state of
+    # charge rises by at most room_up. The most it can absorb uses the full power, and the
+    # discharge it needs must fit in the cycle budget.
+    corner = (room_up + p / eta) / (eta + 1.0 / eta)
+    net = min(need, 2.0 * corner - p, room_up / eta + budget * (1.0 / eta**2 - 1.0))
+    discharge = max(0.0, (eta * net - room_up) / (1.0 / eta - eta))
+    return net + discharge, discharge
+
+
+@dataclass
+class Battery:
+    """The physical battery during the day: its state of charge, and the energy drawn from its
+    cells (the cycle count), after the quarter-hours locked so far."""
+
+    asset: AssetConfig
+    soc_mwh: float
+    drawn_mwh: float = 0.0
+
+    @classmethod
+    def at_start(cls, asset: AssetConfig) -> "Battery":
+        return cls(asset, asset.initial_soc_share * asset.energy_mwh)
+
+
+def close_gates(lp: BessLp, battery: Battery, day: DayInput, ledger: Ledger, t_us: float) -> bool:
+    """Dispatch and lock, in delivery order, every quarter-hour whose gate has closed by t.
+    Returns whether any was locked."""
+    eta, dt_h = battery.asset.one_way_efficiency, day.period_hours
+    locked = False
+    while lp.locked < day.n_contracts and day.gct_us[lp.locked] <= t_us:
+        j = lp.locked
+        position = float(ledger.position[j])
+        charge, discharge = quarter_hour_dispatch(
+            battery.asset, dt_h, battery.soc_mwh, position, battery.drawn_mwh
+        )
+        charge, discharge = lp.lock(j, charge, discharge, position)
+        battery.soc_mwh += eta * dt_h * charge - dt_h * discharge / eta
+        battery.drawn_mwh += dt_h * discharge / eta
+        locked = True
+    return locked
 
 
 def trade_at_prices(
@@ -232,6 +314,7 @@ def decide(
                 half_spread=float(half[k]),
                 sigma=float(sigma[k]),
                 minutes_to_gct=float(state.minutes_to_gct[s, k]),
+                last=float(state.last_price[s, k]),
             )
         )
     return orders, notrade_objective
@@ -263,6 +346,7 @@ def continuous(
     day: DayInput,
     state: MarketState,
     ledger: Ledger,
+    battery: Battery,
     variant: Variant,
     cfg: BacktestConfig,
     log: ExecutionLog,
@@ -283,6 +367,8 @@ def continuous(
         # with nothing to price an open position at, it closes every position it can.
         expected = (short_p, long_p)
     for s in range(state.n_steps):
+        if close_gates(lp, battery, day, ledger, int(state.steps_us[s])):
+            notrade = None  # the LP changed: the cached no-trade objective is stale
         if not hold[s] and state.steps_us[s] >= day.open_us:
             live = tradable_now(day, state, s, cfg)
             log.priced_cells += int(live.sum())
@@ -303,6 +389,7 @@ def continuous(
                 cap=variant.participation_cap,
                 kappa=cfg.fills.impact_kappa,
                 switch_minutes=cfg.fills.hybrid_switch_minutes,
+                taker_price=variant.taker_price,
             )
             log.orders += 1
             log.ordered_mwh += order.qty_mwh
@@ -366,14 +453,29 @@ def imbalance_prices(
     return short_price, long_price, short_proxy, long_proxy
 
 
-def settle(
-    day: DayInput, ledger: Ledger, lp: BessLp, asset: AssetConfig, cfg: BacktestConfig
-) -> tuple[Plan, dict[str, float]]:
-    """Dispatch the battery against the final positions and settle the residual imbalance.
+def end_of_day_price(day: DayInput, cfg: BacktestConfig) -> float:
+    """EUR/MWh for stored energy above or below the terminal state of charge."""
+    if cfg.settlement.end_of_day_energy_price == "day_ahead_mean":
+        return float(np.mean(day.da_price))
+    raise ValueError(f"unknown end-of-day price {cfg.settlement.end_of_day_energy_price!r}")
 
-    The battery follows its positions as closely as it physically can (the penalty again,
-    whatever priced the decisions): imbalance is accepted where unavoidable, never sought.
+
+def settle(
+    day: DayInput,
+    ledger: Ledger,
+    lp: BessLp,
+    battery: Battery,
+    asset: AssetConfig,
+    cfg: BacktestConfig,
+) -> tuple[Plan, dict[str, float]]:
+    """Settle the day the battery delivered, quarter-hour by quarter-hour.
+
+    Every quarter-hour is locked by now (`close_gates`), so the schedule below is the one the
+    battery ran: it followed its positions as closely as it physically could, and imbalance is
+    what it could not deliver or absorb. Energy stored above or below the terminal state of
+    charge at the end of the day is valued at the end-of-day energy price.
     """
+    close_gates(lp, battery, day, ledger, math.inf)
     lp.set_imbalance_penalty()
     plan = lp.dispatch(ledger.position)
     dt_h = day.period_hours
@@ -390,6 +492,8 @@ def settle(
         )
     discharge = float(plan.discharge_mw.sum() * dt_h)
     degradation = asset.degradation_eur_per_mwh_discharged * discharge
+    end_gap = battery.soc_mwh - asset.terminal_soc_share * asset.energy_mwh
+    end_value = end_gap * end_of_day_price(day, cfg)
     cash = float(ledger.cash.sum())
     fees = float(ledger.fees.sum())
     operator_fee = asset.operator_fee_eur_per_day(day.day)
@@ -417,7 +521,9 @@ def settle(
         "cycles": float(
             plan.discharge_mw.sum() * dt_h / asset.one_way_efficiency / asset.energy_mwh
         ),
-        "pnl_eur": cash - fees - operator_fee - degradation - imbalance_cost,
+        "end_soc_gap_mwh": end_gap,
+        "end_soc_value_eur": end_value,
+        "pnl_eur": cash - fees - operator_fee - degradation - imbalance_cost + end_value,
         "accounting_error_eur": abs(row_cash - cash) + abs(row_fees - fees),
         "schedule_error_mwh": schedule_error,
     }
@@ -433,6 +539,7 @@ def run_variant(
 ) -> DayResult:
     asset = variant.asset
     lp = new_lp(day, asset, cfg)
+    battery = Battery.at_start(asset)
     ledger = Ledger(day.n_contracts)
     log = ExecutionLog(len(cfg.report.fill_bucket_edges_minutes))
     if variant.kind == "perfect_foresight":
@@ -444,13 +551,15 @@ def run_variant(
     if variant.kind == "auctions":
         for auction in AUCTIONS:
             if auction in day.ida_price:
+                # Quarter-hours closed before the auction are delivered as they stand.
+                close_gates(lp, battery, day, ledger, day.ida_time_us.get(auction, -math.inf))
                 ida = day.ida_price[auction]
                 trade_at_prices(lp, ledger, auction, ida, asset, day.period_hours)
     if variant.kind == "continuous":
         if state is None:
             raise ValueError("a continuous variant needs the market state")
-        continuous(lp, day, state, ledger, variant, cfg, log, keep_records=keep_records)
-    plan, totals = settle(day, ledger, lp, asset, cfg)
+        continuous(lp, day, state, ledger, battery, variant, cfg, log, keep_records=keep_records)
+    plan, totals = settle(day, ledger, lp, battery, asset, cfg)
     traded = float(ledger.bought.sum() + ledger.sold.sum())
     detail = None
     if keep_records:
@@ -494,5 +603,7 @@ def run_variant(
         bucket_slippage_eur=tuple(float(v) for v in log.bucket_slippage),
         accounting_error_eur=totals["accounting_error_eur"],
         schedule_error_mwh=totals["schedule_error_mwh"],
+        end_soc_gap_mwh=totals["end_soc_gap_mwh"],
+        end_soc_value_eur=totals["end_soc_value_eur"],
         detail=detail,
     )

@@ -32,6 +32,7 @@ BENCH_LABELS = {
     "B4_M3": "B4 B0 + continuous, M3 hybrid fills",
     "B5": "B5 perfect foresight at ID3_gct, no costs",
 }
+TAKER_LEVEL = {"mark": "mark", "last": "last trade before t", "window": "window VWAP"}
 SENSITIVITY_LABELS = {
     "participation_cap": "Participation cap π",
     "step_minutes": "Decision step Δ (min)",
@@ -39,6 +40,7 @@ SENSITIVITY_LABELS = {
     "fee_eur_mwh_per_side": "Fee (EUR/MWh per side)",
     "degradation_eur_per_mwh_discharged": "Degradation (EUR/MWh discharged)",
     "half_spread_scale": "Half-spread (x the estimate)",
+    "taker_price": "Taker fill priced from",
 }
 
 
@@ -137,8 +139,21 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         ],
         [
             "State of charge",
-            f"{pct(asset.soc_min_share, 0)} to {pct(asset.soc_max_share, 0)}. Starts and ends "
-            f"each day at {pct(asset.initial_soc_share, 0)} / {pct(asset.terminal_soc_share, 0)}",
+            f"{pct(asset.soc_min_share, 0)} to {pct(asset.soc_max_share, 0)}. Each day starts "
+            f"at {pct(asset.initial_soc_share, 0)}, and every plan aims to end it at "
+            f"{pct(asset.terminal_soc_share, 0)} (missing that costs "
+            f"{cfg.strategy.terminal_soc_penalty_eur_mwh:,.0f} EUR/MWh in the LP). Energy "
+            "the battery still holds above or below that at the end of the day is valued at "
+            "the day's mean day-ahead price",
+            "assets + backtest:strategy, settlement",
+        ],
+        [
+            "Dispatch",
+            "quarter-hour by quarter-hour, in delivery order. Once a gate closes, the battery "
+            "follows the final position as closely as its power, state of charge and cycle "
+            "budget allow, "
+            "and that quarter-hour is fixed for every later plan. Within a quarter-hour it may "
+            "switch direction, but charge plus discharge never exceeds its rated power",
             "assets",
         ],
         [
@@ -191,8 +206,8 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         ],
         [
             "Fill models",
-            "M1 price = mark ± (half-spread + kappa sigma sqrt(q/V)), "
-            f"kappa = {cfg.fills.impact_kappa:g}. "
+            f"M1 price = {TAKER_LEVEL[cfg.fills.taker_price]} ± (half-spread + kappa sigma "
+            f"sqrt(q/V)), kappa = {cfg.fills.impact_kappa:g}. "
             f"Fills at most π = {pct(cfg.fills.participation_cap, 0)} of the volume V in "
             f"(t, t + Δ], M2 passive limit at mark ∓ half-spread, M3 switches to M1 "
             f"{cfg.fills.hybrid_switch_minutes} min before gate closure",
@@ -230,7 +245,8 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             f"π {values(sens.participation_cap)}. Δ {values(sens.step_minutes)} min. Duration "
             f"{values(sens.duration_hours)} h. Fee {values(sens.fee_eur_mwh_per_side)}. "
             f"Degradation {values(sens.degradation_eur_per_mwh_discharged)}. Half-spread x "
-            f"{values(sens.half_spread_scale)}",
+            f"{values(sens.half_spread_scale)}. Taker fill priced from "
+            f"{' / '.join(sens.taker_price) or 'none'}",
             "backtest:sensitivities",
         ],
     ]
@@ -251,13 +267,17 @@ def operator_fee_text(asset: AssetConfig) -> str:
 
 
 def assumptions_table(asset: AssetConfig, cfg: BacktestConfig) -> str:
-    def where(source: str) -> str:
-        file, _, keys = source.partition(":")
+    def one(source: str) -> str:
+        file, _, keys = source.strip().partition(":")
         name = cfg.asset if file == "assets" else BACKTEST_CONFIG_NAME
         label = f"`config/{file}/{name}.yaml`"
         if keys:
             label += " (" + ", ".join(f"`{key.strip()}`" for key in keys.split(",")) + ")"
         return label
+
+    def where(source: str) -> str:
+        """'assets + backtest:strategy, settlement' names two files, the second with keys."""
+        return " and ".join(one(part) for part in source.split("+"))
 
     rows = [[name, value, where(source)] for name, value, source in assumptions_rows(asset, cfg)]
     return table(["Assumption", "Value", "Config"], rows)
@@ -710,6 +730,66 @@ def fill_markout_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
     return ["## Where the continuous value comes from", "", text, "", _metric_rows(n, rows), ""]
 
 
+TAKER_KEYS = {
+    "last": "sensitivity.taker_price.last.b3_minus_b0_eur_per_mw_year",
+    "window": "sensitivity.taker_price.window.b3_minus_b0_eur_per_mw_year",
+}
+
+
+def taker_price_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
+    """B3 - B0 with taker fills priced from the mark, the last trade, or the fill window."""
+    base = "uplift_b3_minus_b0_eur_per_mw_year"
+    window, last = TAKER_KEYS["window"], TAKER_KEYS["last"]
+    if cfg.fills.taker_price != "mark" or not (n.has(base) and n.has(window)):
+        return []
+    text = (
+        f"M1 prices a taker fill from the mark, the VWAP of the {cfg.mark.vwap_window_minutes} "
+        "minutes before the decision, but the volume it takes comes from the trades in the "
+        f"{cfg.replay.step_minutes} minutes after it. In a fast market that is liquidity at a "
+        "price that may already be gone. Priced instead "
+        + (
+            f"from the last trade before the decision, B3 - B0 is {n.k(last)} EUR/MW/yr "
+            f"(95% CI {n.ci_k(last)}), and "
+            if n.has(last)
+            else ""
+        )
+        + f"from the VWAP of the trades in the fill window it is {n.k(window)} "
+        f"(95% CI {n.ci_k(window)}), against {n.k(base)} from the mark. The decision rule, "
+        "half-spread, impact and fees are the same in all three."
+    )
+    diff = "b3_mark_minus_window_eur_per_mw_year"
+    if n.has(diff):
+        text += (
+            f" Pricing at the window instead of the mark costs B3 {n.k(diff)} EUR/MW/yr "
+            f"(95% CI {n.ci_k(diff)})."
+        )
+    mark_vs_last = "b3_mark_minus_last_eur_per_mw_year"
+    if n.has(last) and n.has(mark_vs_last) and abs(n.v(mark_vs_last)) < 0.1 * abs(n.v(base)):
+        text += (
+            f" Pricing from the last trade instead of the mark changes B3 by {n.k(mark_vs_last)} "
+            f"(95% CI {n.ci_k(mark_vs_last)}), so the lag of the mark is not what matters. What "
+            "matters is how the price moves after the decision, while the order would be working."
+        )
+    if not n.above_zero(window):
+        text += (
+            " Once fills pay the level the market moved to, the continuous market adds nothing "
+            "measurable over day-ahead. The uplift at the mark therefore rests on the "
+            "execution-price model, not on the battery's flexibility."
+        )
+    elif n.v(window) < 0.5 * n.v(base):
+        text += (
+            " Most of the uplift at the mark rests on the execution-price model. What is left "
+            "at the window price is the part a taker could count on."
+        )
+    else:
+        text += " Most of the uplift survives fills at the level the market moved to."
+    text += (
+        " The truth for a real taker lies between the last trade and the window: it fills at "
+        "the book when its order arrives, which the trade data do not show."
+    )
+    return ["## Execution price", "", text, ""]
+
+
 PREMIUM_PART = "b3_exp_minus_b3.imbalance_premium_eur_per_mw_year"
 TRADING_PART = "b3_exp_minus_b3.trading_at_late_eur_per_mw_year"
 
@@ -795,9 +875,19 @@ def render(
         f"- **Window:** complete delivery days {head.window.start} to {head.window.end} "
         f"(N = {head.n:,} days). Days left out by config: {date_list(list(excluded))}. "
         f"For an incomplete day-ahead curve: {date_list(list(skipped))}.",
-        f"- **Asset:** {asset.name}. Every day starts and ends at "
-        f"{pct(asset.initial_soc_share, 0)} state of charge, so days are independent. "
-        "Full assumptions at the end.",
+        f"- **Asset:** {asset.name}. Every day starts at {pct(asset.initial_soc_share, 0)} "
+        "state of charge, so days are independent. Full assumptions at the end.",
+        "- **Physical dispatch:** in delivery order. Once a quarter-hour's gate closes, the "
+        "battery follows its final position as closely as its power, state of charge and "
+        "cycle budget allow, and every later decision starts from what it actually did. A day "
+        f"can therefore end off the {pct(asset.terminal_soc_share, 0)} target, and that energy "
+        "is valued at the day's mean day-ahead price"
+        + (
+            f" (B3: {fmt(n.v('b3.end_soc_abs_gap_mwh_per_day'), 2)} MWh/day off target on "
+            f"average, net value {fmt(n.v('b3.end_soc_value_eur_per_day'), 1)} EUR/day)."
+            if n.has("b3.end_soc_abs_gap_mwh_per_day") and n.has("b3.end_soc_value_eur_per_day")
+            else "."
+        ),
         "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
         f"delivery days ({boot.n_resamples if boot else 'n/a'} resamples, seed "
         f"{boot.seed if boot else 'n/a'}). Benchmarks run on the same days, so differences "
@@ -911,6 +1001,7 @@ def render(
             )
         lines.append("")
     lines += fill_markout_section(n, cfg)
+    lines += taker_price_section(n, cfg)
     if tables["sensitivity"].height:
         lines += [
             "## Sensitivities",

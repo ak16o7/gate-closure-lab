@@ -2541,7 +2541,7 @@
     },
     "backtest.b0.daily_pnl_p95_eur": {
       "ci": {
-        "high": 3456.0021607706603,
+        "high": 3456.002160770661,
         "level": 0.95,
         "low": 3226.898519617805,
         "method": "block_bootstrap_by_delivery_day",
@@ -2553,6 +2553,63 @@
       "note": "B0: 95th percentile of daily P&L.",
       "unit": "EUR/day",
       "value": 3355.406281112798,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b0.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 4.633974363652827e-16,
+        "level": 0.95,
+        "low": 1.3387037050552613e-16,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B0: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 2.7288960141511096e-16,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b0.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 3.501225074759914e-16,
+        "level": 0.95,
+        "low": 1.544658121217609e-17,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B0: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 1.596146725258196e-16,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b0.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 2.3245292137743912e-14,
+        "level": 0.95,
+        "low": 3.2309170100468884e-16,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B0: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 9.94408688511376e-15,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2579,9 +2636,9 @@
     },
     "backtest.b0.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 0.0,
+        "high": 8.934720612316891e-14,
         "level": 0.95,
-        "low": 0.0,
+        "low": 5.629995865643322e-14,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2590,7 +2647,7 @@
       "n_counts": "delivery days",
       "note": "B0: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 0.0,
+      "value": 7.077905411526208e-14,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2598,9 +2655,9 @@
     },
     "backtest.b0.imbalance_mwh_per_day": {
       "ci": {
-        "high": 0.0,
+        "high": 9.097473177365022e-16,
         "level": 0.95,
-        "low": 0.0,
+        "low": 5.792307052678408e-16,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2609,7 +2666,7 @@
       "n_counts": "delivery days",
       "note": "B0: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 0.0,
+      "value": 7.234148867702469e-16,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2655,9 +2712,9 @@
     },
     "backtest.b0.throughput_mwh_per_day": {
       "ci": {
-        "high": 30.390310663785122,
+        "high": 30.39031066378512,
         "level": 0.95,
-        "low": 28.766181668050496,
+        "low": 28.766181668050503,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2678,7 +2735,7 @@
       "n_counts": "delivery days",
       "note": "B0: lowest daily P&L, on 2025-12-19 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": 199.068957293822,
+      "value": 199.0689572938219,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2686,9 +2743,9 @@
     },
     "backtest.b1.cycles_per_day": {
       "ci": {
-        "high": 1.8222191805886971,
+        "high": 1.821063310168373,
         "level": 0.95,
-        "low": 1.757610177030386,
+        "low": 1.7563724958960072,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2697,7 +2754,7 @@
       "n_counts": "delivery days",
       "note": "B1: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.7901824585628259,
+      "value": 1.7891119891819245,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2705,9 +2762,9 @@
     },
     "backtest.b1.daily_pnl_p5_eur": {
       "ci": {
-        "high": 790.9446935415042,
+        "high": 793.0865312880466,
         "level": 0.95,
-        "low": 596.1523603254219,
+        "low": 585.5039720738441,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2716,7 +2773,7 @@
       "n_counts": "delivery days",
       "note": "B1: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 686.2429887678459,
+      "value": 686.4459726498446,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2724,9 +2781,9 @@
     },
     "backtest.b1.daily_pnl_p95_eur": {
       "ci": {
-        "high": 3849.9021875935605,
+        "high": 3868.5686052736683,
         "level": 0.95,
-        "low": 3574.7768712021298,
+        "low": 3569.9697261418046,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2735,7 +2792,64 @@
       "n_counts": "delivery days",
       "note": "B1: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 3741.074661271116,
+      "value": 3737.212677222968,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b1.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 7.965287045078804e-15,
+        "level": 0.95,
+        "low": 4.7163561301177666e-15,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B1: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 6.178632484870436e-15,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b1.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 4.6032099227385765e-15,
+        "level": 0.95,
+        "low": 1.1583648694031057e-15,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B1: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 2.739193734959227e-15,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b1.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 2.116108940098766e-13,
+        "level": 0.95,
+        "low": 2.6710162868035e-14,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B1: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 1.127488231248162e-13,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2743,9 +2857,9 @@
     },
     "backtest.b1.eur_per_mw_year": {
       "ci": {
-        "high": 81300.32655832381,
+        "high": 81309.103368652,
         "level": 0.95,
-        "low": 74221.87903250277,
+        "low": 74229.89038803741,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2754,7 +2868,7 @@
       "n_counts": "delivery days",
       "note": "B1: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 77740.82099476925,
+      "value": 77748.14206512329,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2762,9 +2876,9 @@
     },
     "backtest.b1.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 0.0,
+        "high": 0.03508272222802351,
         "level": 0.95,
-        "low": 0.0,
+        "low": 4.712639964185857e-13,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2773,7 +2887,7 @@
       "n_counts": "delivery days",
       "note": "B1: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 0.0,
+      "value": 0.01169424074302107,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2781,9 +2895,9 @@
     },
     "backtest.b1.imbalance_mwh_per_day": {
       "ci": {
-        "high": 0.0,
+        "high": 0.00821609419842838,
         "level": 0.95,
-        "low": 0.0,
+        "low": 6.807375280572054e-15,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2792,7 +2906,7 @@
       "n_counts": "delivery days",
       "note": "B1: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 0.0,
+      "value": 0.0027386980661476853,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2819,9 +2933,9 @@
     },
     "backtest.b1.pnl_eur_per_day": {
       "ci": {
-        "high": 2227.406207077365,
+        "high": 2227.646667634301,
         "level": 0.95,
-        "low": 2033.476137876788,
+        "low": 2033.695627069518,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2830,7 +2944,7 @@
       "n_counts": "delivery days",
       "note": "B1: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 2129.8855067060067,
+      "value": 2130.0860839759807,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2838,9 +2952,9 @@
     },
     "backtest.b1.throughput_mwh_per_day": {
       "ci": {
-        "high": 34.18786224994303,
+        "high": 34.16617619859983,
         "level": 0.95,
-        "low": 32.97568989587748,
+        "low": 32.95246893948417,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2849,7 +2963,7 @@
       "n_counts": "delivery days",
       "note": "B1: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 33.58680006641013,
+      "value": 33.56671628059177,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2857,9 +2971,9 @@
     },
     "backtest.b1.traded_mwh_per_day": {
       "ci": {
-        "high": 1977.3788487392198,
+        "high": 2193.891505929586,
         "level": 0.95,
-        "low": 1912.0613780380056,
+        "low": 2111.833242784558,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2868,7 +2982,7 @@
       "n_counts": "delivery days",
       "note": "B1: energy traded after day-ahead, both sides.",
       "unit": "MWh/day",
-      "value": 1943.732990805844,
+      "value": 2151.9726268515897,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2880,7 +2994,7 @@
       "n_counts": "delivery days",
       "note": "B1: lowest daily P&L, on 2026-01-03 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": 313.84936737635746,
+      "value": 313.983336738477,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2888,9 +3002,9 @@
     },
     "backtest.b2.cycles_per_day": {
       "ci": {
-        "high": 1.8977213236394357,
+        "high": 1.8961068739946,
         "level": 0.95,
-        "low": 1.851045738891945,
+        "low": 1.849126933926444,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2899,7 +3013,7 @@
       "n_counts": "delivery days",
       "note": "B2: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.87461383749099,
+      "value": 1.8727414430259464,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2907,9 +3021,9 @@
     },
     "backtest.b2.daily_pnl_p5_eur": {
       "ci": {
-        "high": 2157.914983964398,
+        "high": 2158.5916622780396,
         "level": 0.95,
-        "low": 1879.4300647938683,
+        "low": 1908.7813675259954,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2918,7 +3032,7 @@
       "n_counts": "delivery days",
       "note": "B2: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 1988.220223678378,
+      "value": 2003.63695254204,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2926,9 +3040,9 @@
     },
     "backtest.b2.daily_pnl_p95_eur": {
       "ci": {
-        "high": 6709.6788704998835,
+        "high": 6705.794433488558,
         "level": 0.95,
-        "low": 5806.091661735144,
+        "low": 5797.644803899173,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2937,7 +3051,64 @@
       "n_counts": "delivery days",
       "note": "B2: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 6340.984669825176,
+      "value": 6342.391257706278,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b2.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.013914611324590945,
+        "level": 0.95,
+        "low": 0.009392009801644239,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B2: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 0.01134503800605598,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b2.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.007011317667527113,
+        "level": 0.95,
+        "low": 0.0019716649038924697,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B2: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 0.004305181500842058,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b2.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 0.4099667057723121,
+        "level": 0.95,
+        "low": 0.027861698538743682,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B2: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 0.2073590520140532,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2945,9 +3116,9 @@
     },
     "backtest.b2.eur_per_mw_year": {
       "ci": {
-        "high": 150279.3373124962,
+        "high": 150404.76218579785,
         "level": 0.95,
-        "low": 139889.07201982534,
+        "low": 140007.82276657704,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2956,7 +3127,7 @@
       "n_counts": "delivery days",
       "note": "B2: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 145189.1442894971,
+      "value": 145308.8811528692,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2964,9 +3135,9 @@
     },
     "backtest.b2.execution_cost_eur_per_mwh": {
       "ci": {
-        "high": 1.3821086961060114,
+        "high": 1.3841415291516017,
         "level": 0.95,
-        "low": 1.2515846967042652,
+        "low": 1.2525917992692048,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -2975,7 +3146,7 @@
       "n_counts": "delivery days",
       "note": "B2: fill price against the mark at decision time, plus the fee, per MWh traded.",
       "unit": "EUR/MWh",
-      "value": 1.3155242838743528,
+      "value": 1.3170899110216234,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -2994,7 +3165,7 @@
       "n_counts": "delivery days",
       "note": "B2: filled / ordered energy in the continuous market.",
       "unit": "share",
-      "value": 1.0,
+      "value": 0.9999999999999999,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3002,9 +3173,9 @@
     },
     "backtest.b2.fill_share_last_60min": {
       "ci": {
-        "high": 0.061207367035202125,
+        "high": 0.061269865441197356,
         "level": 0.95,
-        "low": 0.05770310086471097,
+        "low": 0.05770991252220977,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3013,7 +3184,7 @@
       "n_counts": "delivery days",
       "note": "B2: share of filled energy within 60 min of gate closure.",
       "unit": "share",
-      "value": 0.059425718999458386,
+      "value": 0.059471582576910646,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3021,9 +3192,9 @@
     },
     "backtest.b2.fill_vs_id1_gct_eur_mwh": {
       "ci": {
-        "high": 1.7778045250912367,
+        "high": 1.7802096171702027,
         "level": 0.95,
-        "low": 1.6417544128123593,
+        "low": 1.6432343324604404,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3032,7 +3203,7 @@
       "n_counts": "delivery days",
       "note": "B2: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
       "unit": "EUR/MWh",
-      "value": 1.7072664021886346,
+      "value": 1.7096572262309881,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3059,9 +3230,9 @@
     },
     "backtest.b2.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 1.1958923555019967,
+        "high": 0.9399312736266162,
         "level": 0.95,
-        "low": 0.8530755191496165,
+        "low": 0.6325168670335591,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3070,7 +3241,7 @@
       "n_counts": "delivery days",
       "note": "B2: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 1.024843520182401,
+      "value": 0.7824574902784248,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3078,9 +3249,9 @@
     },
     "backtest.b2.imbalance_mwh_per_day": {
       "ci": {
-        "high": 0.015508327164316795,
+        "high": 0.014605022549018944,
         "level": 0.95,
-        "low": 0.012572564046834144,
+        "low": 0.011762608644805092,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3089,7 +3260,7 @@
       "n_counts": "delivery days",
       "note": "B2: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 0.014036471942880338,
+      "value": 0.013174449698209042,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3116,9 +3287,9 @@
     },
     "backtest.b2.pnl_eur_per_day": {
       "ci": {
-        "high": 4117.2421181505815,
+        "high": 4120.678416049257,
         "level": 0.95,
-        "low": 3832.5773156116525,
+        "low": 3835.830760728138,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3127,7 +3298,7 @@
       "n_counts": "delivery days",
       "note": "B2: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 3977.7847750547153,
+      "value": 3981.0652370649095,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3135,9 +3306,9 @@
     },
     "backtest.b2.throughput_mwh_per_day": {
       "ci": {
-        "high": 35.604408016605554,
+        "high": 35.57411825637524,
         "level": 0.95,
-        "low": 34.728696423411144,
+        "low": 34.69269645121028,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3146,7 +3317,7 @@
       "n_counts": "delivery days",
       "note": "B2: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 35.17087314780327,
+      "value": 35.13574391377349,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3154,9 +3325,9 @@
     },
     "backtest.b2.traded_mwh_per_day": {
       "ci": {
-        "high": 1134.1218278985505,
+        "high": 1134.7797916666666,
         "level": 0.95,
-        "low": 1074.741393115942,
+        "low": 1075.12153442029,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3165,7 +3336,7 @@
       "n_counts": "delivery days",
       "note": "B2: energy traded after day-ahead, both sides.",
       "unit": "MWh/day",
-      "value": 1104.4307971014493,
+      "value": 1105.093623188406,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3177,7 +3348,7 @@
       "n_counts": "delivery days",
       "note": "B2: lowest daily P&L, on 2025-12-23 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": 1301.5752766600635,
+      "value": 1268.9686596807198,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3185,9 +3356,9 @@
     },
     "backtest.b2_minus_b5_eur_per_mw_year": {
       "ci": {
-        "high": 63153.186483630976,
+        "high": 63278.076782338634,
         "level": 0.95,
-        "low": 54787.479968020976,
+        "low": 54904.568951298024,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3196,7 +3367,7 @@
       "n_counts": "delivery days",
       "note": "B2 - B5: a rolling strategy can exceed the one-shot benchmark.",
       "unit": "EUR/MW/yr",
-      "value": 58905.62389108607,
+      "value": 59025.315420151885,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3204,9 +3375,9 @@
     },
     "backtest.b3.cycles_per_day": {
       "ci": {
-        "high": 1.900685042009083,
+        "high": 1.8943135124955368,
         "level": 0.95,
-        "low": 1.8558450481981963,
+        "low": 1.8473971622090324,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3215,7 +3386,7 @@
       "n_counts": "delivery days",
       "note": "B3: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.8783766970421383,
+      "value": 1.8707889242375468,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3223,9 +3394,9 @@
     },
     "backtest.b3.daily_pnl_p5_eur": {
       "ci": {
-        "high": 978.1048561328296,
+        "high": 1019.1062818053834,
         "level": 0.95,
-        "low": 827.4397618460267,
+        "low": 839.3095526831977,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3234,7 +3405,7 @@
       "n_counts": "delivery days",
       "note": "B3: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 878.9538571187592,
+      "value": 902.9376105679312,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3242,9 +3413,9 @@
     },
     "backtest.b3.daily_pnl_p95_eur": {
       "ci": {
-        "high": 4408.959522719528,
+        "high": 4396.037426761922,
         "level": 0.95,
-        "low": 3976.8041987515207,
+        "low": 3993.3934104841564,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3253,7 +3424,64 @@
       "n_counts": "delivery days",
       "note": "B3: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 4146.673225967988,
+      "value": 4141.872573489687,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.09897187933719324,
+        "level": 0.95,
+        "low": 0.047822208067221726,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 0.07235765901912235,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.05424931597929479,
+        "level": 0.95,
+        "low": -0.0007078142091500593,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 0.025446440993147457,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 3.43999024287688,
+        "level": 0.95,
+        "low": -1.061073985667171,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 1.0306086688894043,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3261,9 +3489,9 @@
     },
     "backtest.b3.eur_per_mw_year": {
       "ci": {
-        "high": 93484.65324223555,
+        "high": 94091.63571432061,
         "level": 0.95,
-        "low": 85791.5090973078,
+        "low": 86462.6168884639,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3272,7 +3500,7 @@
       "n_counts": "delivery days",
       "note": "B3: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 89622.85204506226,
+      "value": 90253.49396421251,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3280,9 +3508,9 @@
     },
     "backtest.b3.execution_cost_eur_per_mwh": {
       "ci": {
-        "high": 1.7443751226881232,
+        "high": 1.7447655230557955,
         "level": 0.95,
-        "low": 1.6421536827707166,
+        "low": 1.6424117213129625,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3291,7 +3519,7 @@
       "n_counts": "delivery days",
       "note": "B3: fill price against the mark at decision time, plus the fee, per MWh traded.",
       "unit": "EUR/MWh",
-      "value": 1.6929021961119268,
+      "value": 1.6935803027877654,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3299,9 +3527,9 @@
     },
     "backtest.b3.fill_rate": {
       "ci": {
-        "high": 0.13580328522888294,
+        "high": 0.13603022122114639,
         "level": 0.95,
-        "low": 0.1296779590315534,
+        "low": 0.12989165494675906,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3310,7 +3538,7 @@
       "n_counts": "delivery days",
       "note": "B3: filled / ordered energy in the continuous market.",
       "unit": "share",
-      "value": 0.1327208415900903,
+      "value": 0.13293724172938265,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3318,9 +3546,9 @@
     },
     "backtest.b3.fill_share_last_60min": {
       "ci": {
-        "high": 0.19978471247215002,
+        "high": 0.20009586470234836,
         "level": 0.95,
-        "low": 0.18864699392251658,
+        "low": 0.1890372171348199,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3329,7 +3557,7 @@
       "n_counts": "delivery days",
       "note": "B3: share of filled energy within 60 min of gate closure.",
       "unit": "share",
-      "value": 0.194312843148803,
+      "value": 0.19463166779446897,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3337,9 +3565,9 @@
     },
     "backtest.b3.fill_vs_id1_gct_eur_mwh": {
       "ci": {
-        "high": 1.510772212941383,
+        "high": 1.5211221695446062,
         "level": 0.95,
-        "low": 1.2416482745262698,
+        "low": 1.2566081516149177,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3348,7 +3576,7 @@
       "n_counts": "delivery days",
       "note": "B3: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
       "unit": "EUR/MWh",
-      "value": 1.3766511214741344,
+      "value": 1.389258125750599,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3356,9 +3584,9 @@
     },
     "backtest.b3.fill_vs_window_eur_mwh": {
       "ci": {
-        "high": 0.3093026973137816,
+        "high": 0.3121645343247872,
         "level": 0.95,
-        "low": 0.12722143507450553,
+        "low": 0.13143629080433208,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3367,7 +3595,7 @@
       "n_counts": "delivery days",
       "note": "B3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
-      "value": 0.2173770183649841,
+      "value": 0.22049036884924247,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3375,9 +3603,9 @@
     },
     "backtest.b3.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 15.4799921579036,
+        "high": 12.212463442733606,
         "level": 0.95,
-        "low": 7.195813075883536,
+        "low": 6.290804233712854,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3386,7 +3614,7 @@
       "n_counts": "delivery days",
       "note": "B3: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 11.23680181184108,
+      "value": 9.181826419256417,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3394,9 +3622,9 @@
     },
     "backtest.b3.imbalance_cost_vs_late_eur_per_mwh": {
       "ci": {
-        "high": 9.118186714478004,
+        "high": 10.848386079868098,
         "level": 0.95,
-        "low": -4.0431972508103105,
+        "low": 0.8153213060257845,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3405,7 +3633,7 @@
       "n_counts": "delivery days",
       "note": "B3: residual imbalance cost per MWh beyond closing at the late price (ID1_gct, else day-ahead), at the published imbalance prices.",
       "unit": "EUR/MWh",
-      "value": 2.5996185343851024,
+      "value": 5.618435644819338,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3413,9 +3641,9 @@
     },
     "backtest.b3.imbalance_mwh_per_day": {
       "ci": {
-        "high": 0.2061410525796746,
+        "high": 0.20587751763405945,
         "level": 0.95,
-        "low": 0.12674378457100777,
+        "low": 0.12587021528122605,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3424,7 +3652,7 @@
       "n_counts": "delivery days",
       "note": "B3: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 0.16499147791187255,
+      "value": 0.165233583282262,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3451,9 +3679,9 @@
     },
     "backtest.b3.pnl_eur_per_day": {
       "ci": {
-        "high": 2561.223376499604,
+        "high": 2577.853033269058,
         "level": 0.95,
-        "low": 2350.4523040358304,
+        "low": 2368.8388188620247,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3462,7 +3690,7 @@
       "n_counts": "delivery days",
       "note": "B3: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 2455.4206039743085,
+      "value": 2472.6984647729455,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3470,9 +3698,9 @@
     },
     "backtest.b3.throughput_mwh_per_day": {
       "ci": {
-        "high": 35.66001230200024,
+        "high": 35.54047181222219,
         "level": 0.95,
-        "low": 34.818739447436364,
+        "low": 34.66024305711331,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3481,7 +3709,7 @@
       "n_counts": "delivery days",
       "note": "B3: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 35.241470650766125,
+      "value": 35.09911141418763,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3489,9 +3717,9 @@
     },
     "backtest.b3.traded_mwh_per_day": {
       "ci": {
-        "high": 286.90375326086956,
+        "high": 287.5530889492753,
         "level": 0.95,
-        "low": 271.9368351449275,
+        "low": 272.52483967391305,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3500,7 +3728,7 @@
       "n_counts": "delivery days",
       "note": "B3: energy traded after day-ahead, both sides.",
       "unit": "MWh/day",
-      "value": 279.48352898550723,
+      "value": 280.1288333333334,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3512,7 +3740,7 @@
       "n_counts": "delivery days",
       "note": "B3: lowest daily P&L, on 2026-02-15 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": 432.73296690183946,
+      "value": 432.96794136143416,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3520,9 +3748,9 @@
     },
     "backtest.b3_exp.cycles_per_day": {
       "ci": {
-        "high": 1.8994415835639515,
+        "high": 1.9291276445251602,
         "level": 0.95,
-        "low": 1.8470203215534815,
+        "low": 1.8927739461948507,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3531,7 +3759,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.8733571235720434,
+      "value": 1.9116948733430916,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3539,9 +3767,9 @@
     },
     "backtest.b3_exp.daily_pnl_p5_eur": {
       "ci": {
-        "high": 778.5326965918994,
+        "high": 972.8298671295565,
         "level": 0.95,
-        "low": 611.8039335982039,
+        "low": 805.3138842100233,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3550,7 +3778,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 694.9730486921935,
+      "value": 873.3353070180951,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3558,9 +3786,9 @@
     },
     "backtest.b3_exp.daily_pnl_p95_eur": {
       "ci": {
-        "high": 4286.034673576261,
+        "high": 4553.528657845019,
         "level": 0.95,
-        "low": 3956.92373805263,
+        "low": 4146.228472295435,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3569,7 +3797,64 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 4113.80213543758,
+      "value": 4447.307337106779,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.777559240313506,
+        "level": 0.95,
+        "low": 0.42694675814492233,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 0.5949635970852135,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": -0.11694723282261334,
+        "level": 0.95,
+        "low": -0.4686813645871842,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": -0.2896377063079889,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": -27.98030823648209,
+        "level": 0.95,
+        "low": -69.99054739251864,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": -47.509586921661885,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3577,9 +3862,9 @@
     },
     "backtest.b3_exp.eur_per_mw_year": {
       "ci": {
-        "high": 87484.68256311606,
+        "high": 92863.85142664517,
         "level": 0.95,
-        "low": 78992.06766228775,
+        "low": 84633.23484898082,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3588,7 +3873,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 83187.00921208179,
+      "value": 88710.88311572025,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3596,9 +3881,9 @@
     },
     "backtest.b3_exp.execution_cost_eur_per_mwh": {
       "ci": {
-        "high": 1.7158376191993134,
+        "high": 1.6990156474600608,
         "level": 0.95,
-        "low": 1.6210011362043366,
+        "low": 1.6058743624859522,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3607,7 +3892,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: fill price against the mark at decision time, plus the fee, per MWh traded.",
       "unit": "EUR/MWh",
-      "value": 1.6688352018021158,
+      "value": 1.6520419859269913,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3615,9 +3900,9 @@
     },
     "backtest.b3_exp.fill_rate": {
       "ci": {
-        "high": 0.13626793922165992,
+        "high": 0.1338614987509978,
         "level": 0.95,
-        "low": 0.13000316941005263,
+        "low": 0.1276377375517089,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3626,7 +3911,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: filled / ordered energy in the continuous market.",
       "unit": "share",
-      "value": 0.13313290699527336,
+      "value": 0.13072717492767738,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3634,9 +3919,9 @@
     },
     "backtest.b3_exp.fill_share_last_60min": {
       "ci": {
-        "high": 0.21678900214262592,
+        "high": 0.20018259051725512,
         "level": 0.95,
-        "low": 0.2055200641589503,
+        "low": 0.18888807378105943,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3645,7 +3930,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: share of filled energy within 60 min of gate closure.",
       "unit": "share",
-      "value": 0.211160753974865,
+      "value": 0.19464013339817185,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3653,9 +3938,9 @@
     },
     "backtest.b3_exp.fill_vs_id1_gct_eur_mwh": {
       "ci": {
-        "high": 1.678227854157593,
+        "high": 1.5749505930195113,
         "level": 0.95,
-        "low": 1.3822427804084325,
+        "low": 1.2878099575571023,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3664,7 +3949,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
       "unit": "EUR/MWh",
-      "value": 1.5293639597062005,
+      "value": 1.4304632916967432,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3672,9 +3957,9 @@
     },
     "backtest.b3_exp.fill_vs_window_eur_mwh": {
       "ci": {
-        "high": 0.34348289374434926,
+        "high": 0.3552632930198116,
         "level": 0.95,
-        "low": 0.15298483665168816,
+        "low": 0.16531602937182388,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3683,7 +3968,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
-      "value": 0.24909001731548028,
+      "value": 0.2601570203081891,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3691,9 +3976,9 @@
     },
     "backtest.b3_exp.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 1292.6319193150887,
+        "high": 420.9483218197245,
         "level": 0.95,
-        "low": 991.1912369157559,
+        "low": 301.136907971878,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3702,7 +3987,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 1141.5851992320058,
+      "value": 359.9104067389712,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3710,9 +3995,9 @@
     },
     "backtest.b3_exp.imbalance_cost_vs_late_eur_per_mwh": {
       "ci": {
-        "high": 3.2937400518518047,
+        "high": 1.6099097735303012,
         "level": 0.95,
-        "low": -1.2371468688393217,
+        "low": -6.357621125456932,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3721,7 +4006,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: residual imbalance cost per MWh beyond closing at the late price (ID1_gct, else day-ahead), at the published imbalance prices.",
       "unit": "EUR/MWh",
-      "value": 0.964355390855944,
+      "value": -2.32662192449587,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3729,9 +4014,9 @@
     },
     "backtest.b3_exp.imbalance_expected_premium_eur_per_mwh": {
       "ci": {
-        "high": 6.7806173454442185,
+        "high": 0.6152048614378911,
         "level": 0.95,
-        "low": 6.005693714742327,
+        "low": 0.36851420771838767,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3740,7 +4025,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: the same cost as its decisions expected it, from premiums estimated on earlier days only.",
       "unit": "EUR/MWh",
-      "value": 6.381405373649857,
+      "value": 0.4801059015976624,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3748,9 +4033,9 @@
     },
     "backtest.b3_exp.imbalance_mwh_per_day": {
       "ci": {
-        "high": 18.12482972058705,
+        "high": 4.846304283499473,
         "level": 0.95,
-        "low": 16.17726771120681,
+        "low": 3.841881917721967,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3759,7 +4044,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 17.14749708723037,
+      "value": 4.333141883054992,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3786,9 +4071,9 @@
     },
     "backtest.b3_exp.pnl_eur_per_day": {
       "ci": {
-        "high": 2396.840618167563,
+        "high": 2544.21510757932,
         "level": 0.95,
-        "low": 2164.166237322952,
+        "low": 2318.718762985776,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3797,7 +4082,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 2279.0961427967613,
+      "value": 2430.435153855349,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3805,9 +4090,9 @@
     },
     "backtest.b3_exp.throughput_mwh_per_day": {
       "ci": {
-        "high": 35.63668295364933,
+        "high": 36.193642826367444,
         "level": 0.95,
-        "low": 34.653172899714356,
+        "low": 35.511586988062064,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3816,7 +4101,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 35.14729510471922,
+      "value": 35.86657504760838,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3824,9 +4109,9 @@
     },
     "backtest.b3_exp.traded_mwh_per_day": {
       "ci": {
-        "high": 262.31732010869564,
+        "high": 257.308301268116,
         "level": 0.95,
-        "low": 248.6652545289855,
+        "low": 243.41027934782602,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3835,7 +4120,7 @@
       "n_counts": "delivery days",
       "note": "B3_EXP: energy traded after day-ahead, both sides.",
       "unit": "MWh/day",
-      "value": 255.36506521739128,
+      "value": 250.4477753623188,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3845,9 +4130,9 @@
       "ci": null,
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B3_EXP: lowest daily P&L, on 2025-11-14 (an extreme: no interval).",
+      "note": "B3_EXP: lowest daily P&L, on 2026-02-15 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": -271.58328651494276,
+      "value": 413.1101241989403,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3855,9 +4140,9 @@
     },
     "backtest.b3_exp_minus_b3.imbalance_premium_eur_per_mw_year": {
       "ci": {
-        "high": 795.083983448802,
+        "high": 1043.645651089945,
         "level": 0.95,
-        "low": -2016.8956672826052,
+        "low": -223.69595104310653,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3866,7 +4151,7 @@
       "n_counts": "delivery days",
       "note": "Part of B3_EXP - B3 from the imbalance prices beyond the late price (ID1_gct, else day-ahead) on the energy each variant left open.",
       "unit": "EUR/MW/yr",
-      "value": -587.9188718393098,
+      "value": 401.86270638019914,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3874,9 +4159,9 @@
     },
     "backtest.b3_exp_minus_b3.trading_at_late_eur_per_mw_year": {
       "ci": {
-        "high": -4839.313198354026,
+        "high": -1325.5093537125458,
         "level": 0.95,
-        "low": -6820.7566600346745,
+        "low": -2582.7030401302954,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3885,7 +4170,7 @@
       "n_counts": "delivery days",
       "note": "The rest of B3_EXP - B3: trades, degradation and open energy valued at the late price. It holds the price moves between a decision to leave energy open and gate closure.",
       "unit": "EUR/MW/yr",
-      "value": -5847.923961141167,
+      "value": -1944.4735548724777,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3893,9 +4178,9 @@
     },
     "backtest.b3_exp_minus_b3_eur_per_mw_year": {
       "ci": {
-        "high": -4948.499237314414,
+        "high": -714.5336782234042,
         "level": 0.95,
-        "low": -8053.252975449223,
+        "low": -2351.993690467817,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3904,7 +4189,45 @@
       "n_counts": "delivery days",
       "note": "B3 deciding with expected imbalance costs minus B3 with the penalty. Both settled at the published imbalance prices.",
       "unit": "EUR/MW/yr",
-      "value": -6435.8428329804765,
+      "value": -1542.6108484922781,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_mark_minus_last_eur_per_mw_year": {
+      "ci": {
+        "high": 1142.497530083872,
+        "level": 0.95,
+        "low": 143.30822927877924,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 with taker fills priced from the mark minus the same with fills priced from the last trade before the decision. Same decision rule, same costs on top.",
+      "unit": "EUR/MW/yr",
+      "value": 662.1573602401974,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_mark_minus_window_eur_per_mw_year": {
+      "ci": {
+        "high": 20923.67442211205,
+        "level": 0.95,
+        "low": 18180.245427277427,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 with taker fills priced from the mark minus the same with fills priced from the VWAP of the trades in the fill window. Same decision rule, same costs on top.",
+      "unit": "EUR/MW/yr",
+      "value": 19570.8030219577,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3912,9 +4235,9 @@
     },
     "backtest.b3_minus_b5_eur_per_mw_year": {
       "ci": {
-        "high": 5882.264065905539,
+        "high": 6464.759851961982,
         "level": 0.95,
-        "low": 897.7008082764964,
+        "low": 1578.1014927054944,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3923,7 +4246,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B5: a rolling strategy can exceed the one-shot benchmark.",
       "unit": "EUR/MW/yr",
-      "value": 3339.33164665124,
+      "value": 3969.928231495255,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3931,9 +4254,9 @@
     },
     "backtest.b4_m2.cycles_per_day": {
       "ci": {
-        "high": 1.903898073291245,
+        "high": 1.8493717596817862,
         "level": 0.95,
-        "low": 1.8554364141043669,
+        "low": 1.7965277495669796,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3942,7 +4265,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.8797751952046224,
+      "value": 1.8227485610707779,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3950,9 +4273,9 @@
     },
     "backtest.b4_m2.daily_pnl_p5_eur": {
       "ci": {
-        "high": 603.8357635705086,
+        "high": 696.2092253898401,
         "level": 0.95,
-        "low": 335.04374529754875,
+        "low": 558.7504045804982,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3961,7 +4284,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 455.03402382425816,
+      "value": 637.3039580353116,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3969,9 +4292,9 @@
     },
     "backtest.b4_m2.daily_pnl_p95_eur": {
       "ci": {
-        "high": 3595.1445171319483,
+        "high": 3685.7763131520674,
         "level": 0.95,
-        "low": 3364.201555429875,
+        "low": 3440.411330844627,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3980,7 +4303,64 @@
       "n_counts": "delivery days",
       "note": "B4_M2: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 3448.8358504810785,
+      "value": 3548.3596026491164,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m2.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.513094169972466,
+        "level": 0.95,
+        "low": 0.3360815190987916,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M2: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 0.41951532515238726,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m2.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.2571901745271861,
+        "level": 0.95,
+        "low": 0.05962697862773674,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M2: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 0.1523651853475177,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m2.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 13.264009126981303,
+        "level": 0.95,
+        "low": 0.9886903885099836,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M2: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 6.928752099264436,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3988,9 +4368,9 @@
     },
     "backtest.b4_m2.eur_per_mw_year": {
       "ci": {
-        "high": 73889.83812873859,
+        "high": 77583.95011230731,
         "level": 0.95,
-        "low": 66780.53134665533,
+        "low": 70719.68694853525,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3999,7 +4379,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 70209.23285409517,
+      "value": 74099.41495604419,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4007,9 +4387,9 @@
     },
     "backtest.b4_m2.execution_cost_eur_per_mwh": {
       "ci": {
-        "high": -0.8074618796535787,
+        "high": -0.8050330350782182,
         "level": 0.95,
-        "low": -0.8631275038348543,
+        "low": -0.8604409844772538,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4018,7 +4398,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: fill price against the mark at decision time, plus the fee, per MWh traded.",
       "unit": "EUR/MWh",
-      "value": -0.8347011850990148,
+      "value": -0.8323846106415391,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4026,9 +4406,9 @@
     },
     "backtest.b4_m2.fill_rate": {
       "ci": {
-        "high": 0.047588801187287116,
+        "high": 0.047878369078645316,
         "level": 0.95,
-        "low": 0.04503601547637345,
+        "low": 0.045297788175047204,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4037,7 +4417,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: filled / ordered energy in the continuous market.",
       "unit": "share",
-      "value": 0.046285392469126364,
+      "value": 0.04656331369818324,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4045,9 +4425,9 @@
     },
     "backtest.b4_m2.fill_share_last_60min": {
       "ci": {
-        "high": 0.29699980472114357,
+        "high": 0.3012142536163615,
         "level": 0.95,
-        "low": 0.28161872795216375,
+        "low": 0.2857066962765342,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4056,7 +4436,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: share of filled energy within 60 min of gate closure.",
       "unit": "share",
-      "value": 0.2893813208053395,
+      "value": 0.29365705051834673,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4064,9 +4444,9 @@
     },
     "backtest.b4_m2.fill_vs_id1_gct_eur_mwh": {
       "ci": {
-        "high": 0.11602057291477119,
+        "high": 0.19848517373360045,
         "level": 0.95,
-        "low": -0.3200573928992676,
+        "low": -0.23791400124231857,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4075,7 +4455,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
       "unit": "EUR/MWh",
-      "value": -0.09866708362556047,
+      "value": -0.01703102304877032,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4083,9 +4463,9 @@
     },
     "backtest.b4_m2.fill_vs_window_eur_mwh": {
       "ci": {
-        "high": -2.796396898512461,
+        "high": -2.773250249050176,
         "level": 0.95,
-        "low": -3.0479496388121126,
+        "low": -3.014091075590726,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4094,7 +4474,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
-      "value": -2.9183054764666383,
+      "value": -2.8884510788762907,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4102,9 +4482,9 @@
     },
     "backtest.b4_m2.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 66.99415810850772,
+        "high": 53.3863834415605,
         "level": 0.95,
-        "low": 38.93465991429785,
+        "low": 27.36812584997108,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4113,7 +4493,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 52.5274758679831,
+      "value": 40.390065613770275,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4121,9 +4501,9 @@
     },
     "backtest.b4_m2.imbalance_mwh_per_day": {
       "ci": {
-        "high": 1.3128794186096608,
+        "high": 1.3906333999575449,
         "level": 0.95,
-        "low": 1.0079097655331235,
+        "low": 1.060621512071331,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4132,7 +4512,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 1.153225413359834,
+      "value": 1.217075291091922,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4159,9 +4539,9 @@
     },
     "backtest.b4_m2.pnl_eur_per_day": {
       "ci": {
-        "high": 2024.3791268147559,
+        "high": 2125.5876743097892,
         "level": 0.95,
-        "low": 1829.6035985385024,
+        "low": 1937.5256698228836,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4170,7 +4550,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 1923.5406261395935,
+      "value": 2030.1209576998406,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4178,9 +4558,9 @@
     },
     "backtest.b4_m2.throughput_mwh_per_day": {
       "ci": {
-        "high": 35.72029411225087,
+        "high": 34.69728978953537,
         "level": 0.95,
-        "low": 34.81107279226158,
+        "low": 33.705848278116314,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4189,7 +4569,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 35.267708802051686,
+      "value": 34.197794308167424,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4197,9 +4577,9 @@
     },
     "backtest.b4_m2.traded_mwh_per_day": {
       "ci": {
-        "high": 113.55592101449274,
+        "high": 114.02169945652173,
         "level": 0.95,
-        "low": 106.54298007246376,
+        "low": 107.0969072463768,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4208,7 +4588,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2: energy traded after day-ahead, both sides.",
       "unit": "MWh/day",
-      "value": 109.84328260869569,
+      "value": 110.36412318840581,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4218,9 +4598,9 @@
       "ci": null,
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B4_M2: lowest daily P&L, on 2026-02-06 (an extreme: no interval).",
+      "note": "B4_M2: lowest daily P&L, on 2026-02-15 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": -197.57827364006945,
+      "value": 381.2929553524639,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4228,9 +4608,9 @@
     },
     "backtest.b4_m3.cycles_per_day": {
       "ci": {
-        "high": 1.893464074356942,
+        "high": 1.8815964723698524,
         "level": 0.95,
-        "low": 1.8471472103511082,
+        "low": 1.8324384616654512,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4239,7 +4619,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.8707543031047724,
+      "value": 1.8570781717445273,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4247,9 +4627,9 @@
     },
     "backtest.b4_m3.daily_pnl_p5_eur": {
       "ci": {
-        "high": 705.8702171525266,
+        "high": 713.0442416582343,
         "level": 0.95,
-        "low": 518.3688855379221,
+        "low": 598.1559011799412,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4258,7 +4638,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 644.3701313040398,
+      "value": 661.2717967955779,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4266,9 +4646,9 @@
     },
     "backtest.b4_m3.daily_pnl_p95_eur": {
       "ci": {
-        "high": 3766.03659862532,
+        "high": 3781.307253944001,
         "level": 0.95,
-        "low": 3507.9507863708423,
+        "low": 3520.3915792535213,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4277,7 +4657,64 @@
       "n_counts": "delivery days",
       "note": "B4_M3: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 3565.440123982011,
+      "value": 3594.8617329011645,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m3.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.1596532492451415,
+        "level": 0.95,
+        "low": 0.08435161245651955,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M3: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 0.1195905526312461,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m3.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.08301397092591534,
+        "level": 0.95,
+        "low": 0.003486943997281093,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M3: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 0.04059664160405947,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m3.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 5.09497259909656,
+        "level": 0.95,
+        "low": -1.599749853970621,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M3: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 1.6150134486887908,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4285,9 +4722,9 @@
     },
     "backtest.b4_m3.eur_per_mw_year": {
       "ci": {
-        "high": 78668.41882878632,
+        "high": 79637.1853418836,
         "level": 0.95,
-        "low": 71496.23366571034,
+        "low": 72595.07921556797,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4296,7 +4733,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 75060.9589706681,
+      "value": 76020.01650039296,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4304,9 +4741,9 @@
     },
     "backtest.b4_m3.execution_cost_eur_per_mwh": {
       "ci": {
-        "high": 0.16279558940977482,
+        "high": 0.16732366312820457,
         "level": 0.95,
-        "low": 0.10018072197588103,
+        "low": 0.10360298770595634,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4315,7 +4752,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: fill price against the mark at decision time, plus the fee, per MWh traded.",
       "unit": "EUR/MWh",
-      "value": 0.13102160058188891,
+      "value": 0.134843671134201,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4323,9 +4760,9 @@
     },
     "backtest.b4_m3.fill_rate": {
       "ci": {
-        "high": 0.05705633195536011,
+        "high": 0.057062594941557986,
         "level": 0.95,
-        "low": 0.054313581648178316,
+        "low": 0.054340406230362126,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4334,7 +4771,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: filled / ordered energy in the continuous market.",
       "unit": "share",
-      "value": 0.05566652570363196,
+      "value": 0.05568522436497416,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4342,9 +4779,9 @@
     },
     "backtest.b4_m3.fill_share_last_60min": {
       "ci": {
-        "high": 0.4176069668604104,
+        "high": 0.4187405708744167,
         "level": 0.95,
-        "low": 0.3988388373987018,
+        "low": 0.39987275924575244,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4353,7 +4790,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: share of filled energy within 60 min of gate closure.",
       "unit": "share",
-      "value": 0.4083794914660156,
+      "value": 0.4095706780654239,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4361,9 +4798,9 @@
     },
     "backtest.b4_m3.fill_vs_id1_gct_eur_mwh": {
       "ci": {
-        "high": 0.2019372704777995,
+        "high": 0.2389545399183125,
         "level": 0.95,
-        "low": -0.1680286266671797,
+        "low": -0.12515266939970096,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4372,7 +4809,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
       "unit": "EUR/MWh",
-      "value": 0.01830818000390858,
+      "value": 0.06000195427708101,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4380,9 +4817,9 @@
     },
     "backtest.b4_m3.fill_vs_window_eur_mwh": {
       "ci": {
-        "high": -2.015292715904834,
+        "high": -2.0008991755633763,
         "level": 0.95,
-        "low": -2.243512764466346,
+        "low": -2.217646001294931,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4391,7 +4828,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
-      "value": -2.126048772675822,
+      "value": -2.1051905715006076,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4399,9 +4836,9 @@
     },
     "backtest.b4_m3.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 22.211940826477836,
+        "high": 15.167846991534663,
         "level": 0.95,
-        "low": 10.54961106046159,
+        "low": 6.0223543075056,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4410,7 +4847,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 16.041185526863927,
+      "value": 10.29589684846629,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4418,9 +4855,9 @@
     },
     "backtest.b4_m3.imbalance_mwh_per_day": {
       "ci": {
-        "high": 0.29907464267922323,
+        "high": 0.28502797335516805,
         "level": 0.95,
-        "low": 0.18757940039565316,
+        "low": 0.17467645854842573,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4429,7 +4866,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 0.24112101148007378,
+      "value": 0.22634705505671934,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4456,9 +4893,9 @@
     },
     "backtest.b4_m3.pnl_eur_per_day": {
       "ci": {
-        "high": 2155.299145994146,
+        "high": 2181.8406942981806,
         "level": 0.95,
-        "low": 1958.8009223482288,
+        "low": 1988.9062798785744,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4467,7 +4904,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 2056.4646293333726,
+      "value": 2082.7401780929576,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4475,9 +4912,9 @@
     },
     "backtest.b4_m3.throughput_mwh_per_day": {
       "ci": {
-        "high": 35.52453494009313,
+        "high": 35.30187899052689,
         "level": 0.95,
-        "low": 34.65555354457891,
+        "low": 34.37959295800894,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4486,7 +4923,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 35.09846186416049,
+      "value": 34.84187489589846,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4494,9 +4931,9 @@
     },
     "backtest.b4_m3.traded_mwh_per_day": {
       "ci": {
-        "high": 134.4357797101449,
+        "high": 134.8472929347826,
         "level": 0.95,
-        "low": 127.20819673913043,
+        "low": 127.55085561594201,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4505,7 +4942,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3: energy traded after day-ahead, both sides.",
       "unit": "MWh/day",
-      "value": 130.67999275362317,
+      "value": 131.04064492753622,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4515,9 +4952,9 @@
       "ci": null,
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B4_M3: lowest daily P&L, on 2025-12-19 (an extreme: no interval).",
+      "note": "B4_M3: lowest daily P&L, on 2026-02-15 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": 93.52192121026572,
+      "value": 332.9790740394393,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4525,9 +4962,9 @@
     },
     "backtest.b5.cycles_per_day": {
       "ci": {
-        "high": 1.9886292322542014,
+        "high": 1.986709781392986,
         "level": 0.95,
-        "low": 1.971020744703639,
+        "low": 1.9689719879604093,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4536,7 +4973,7 @@
       "n_counts": "delivery days",
       "note": "B5: energy drawn from the cells / energy capacity, per day.",
       "unit": "cycles/day",
-      "value": 1.9804642248412838,
+      "value": 1.978369515264858,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4555,7 +4992,7 @@
       "n_counts": "delivery days",
       "note": "B5: 5th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 818.1473980455921,
+      "value": 818.147398045592,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4574,7 +5011,64 @@
       "n_counts": "delivery days",
       "note": "B5: 95th percentile of daily P&L.",
       "unit": "EUR/day",
-      "value": 3889.7203478445667,
+      "value": 3889.720347844567,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b5.end_soc_abs_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.0010590463408637794,
+        "level": 0.95,
+        "low": 3.192293450516392e-16,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B5: |stored energy at the end of the day - the terminal state of charge|.",
+      "unit": "MWh/day",
+      "value": 0.0003530154469548625,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b5.end_soc_gap_mwh_per_day": {
+      "ci": {
+        "high": 0.001059046340863563,
+        "level": 0.95,
+        "low": 1.0812606848523264e-16,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B5: stored energy at the end of the day above (+) or below (-) the terminal state of charge.",
+      "unit": "MWh/day",
+      "value": 0.00035301544695464623,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b5.end_soc_value_eur_per_day": {
+      "ci": {
+        "high": 0.006274077348367888,
+        "level": 0.95,
+        "low": 7.990223565989251e-15,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B5: that energy valued at the day's mean day-ahead price (part of the P&L).",
+      "unit": "EUR/day",
+      "value": 0.00209135911613334,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4582,9 +5076,9 @@
     },
     "backtest.b5.eur_per_mw_year": {
       "ci": {
-        "high": 89820.99552198406,
+        "high": 89821.80236907084,
         "level": 0.95,
-        "low": 82633.20417361721,
+        "low": 82634.38953836981,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4593,7 +5087,7 @@
       "n_counts": "delivery days",
       "note": "B5: mean daily P&L x 365 / power (MW).",
       "unit": "EUR/MW/yr",
-      "value": 86283.52039841101,
+      "value": 86283.56573271727,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4601,9 +5095,9 @@
     },
     "backtest.b5.imbalance_cost_eur_per_day": {
       "ci": {
-        "high": 0.0,
+        "high": 0.015620519781140818,
         "level": 0.95,
-        "low": 0.0,
+        "low": -0.04280707084049971,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4612,7 +5106,7 @@
       "n_counts": "delivery days",
       "note": "B5: cost of the residual imbalance (published prices, else the proxy).",
       "unit": "EUR/day",
-      "value": 0.0,
+      "value": -0.008233865241495214,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4620,9 +5114,9 @@
     },
     "backtest.b5.imbalance_mwh_per_day": {
       "ci": {
-        "high": 0.0,
+        "high": 0.007425930155694213,
         "level": 0.95,
-        "low": 0.0,
+        "low": 0.0010882371581233793,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4631,7 +5125,7 @@
       "n_counts": "delivery days",
       "note": "B5: residual imbalance (|delivered - sold|) per day.",
       "unit": "MWh/day",
-      "value": 0.0,
+      "value": 0.0038243230914095827,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4658,9 +5152,9 @@
     },
     "backtest.b5.pnl_eur_per_day": {
       "ci": {
-        "high": 2460.849192383125,
+        "high": 2460.8712977827627,
         "level": 0.95,
-        "low": 2263.9234020169097,
+        "low": 2263.9558777635566,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4669,7 +5163,7 @@
       "n_counts": "delivery days",
       "note": "B5: mean daily P&L.",
       "unit": "EUR/day",
-      "value": 2363.9320657098906,
+      "value": 2363.9333077456786,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4677,9 +5171,9 @@
     },
     "backtest.b5.throughput_mwh_per_day": {
       "ci": {
-        "high": 37.3099915656427,
+        "high": 37.27397947536409,
         "level": 0.95,
-        "low": 36.97962705558746,
+        "low": 36.941188971921505,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4688,7 +5182,7 @@
       "n_counts": "delivery days",
       "note": "B5: energy discharged to the grid per day.",
       "unit": "MWh/day",
-      "value": 37.15680244784821,
+      "value": 37.11750221261009,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4700,7 +5194,7 @@
       "n_counts": "delivery days",
       "note": "B5: lowest daily P&L, on 2026-02-10 (an extreme: no interval).",
       "unit": "EUR/day",
-      "value": 251.0082991025683,
+      "value": 251.00829910256826,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4708,9 +5202,9 @@
     },
     "backtest.capture_ratio_b3_over_b5": {
       "ci": {
-        "high": 1.0694049071648704,
+        "high": 1.0762301924833078,
         "level": 0.95,
-        "low": 1.0100211710427922,
+        "low": 1.0180658645626957,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4719,7 +5213,7 @@
       "n_counts": "delivery days",
       "note": "B3 / B5: P&L of the headline strategy over one-shot perfect foresight at ID3_gct.",
       "unit": "share",
-      "value": 1.0387018474817904,
+      "value": 1.04601024769645,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4746,9 +5240,9 @@
     },
     "backtest.inflation_b2_minus_b3_eur_per_mw_year": {
       "ci": {
-        "high": 58618.656670808,
+        "high": 58109.06401093797,
         "level": 0.95,
-        "low": 52853.830515383044,
+        "low": 52287.226945091264,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4757,7 +5251,7 @@
       "n_counts": "delivery days",
       "note": "B2 - B3: value the naive fill model adds over the taker model on the same decision rule.",
       "unit": "EUR/MW/yr",
-      "value": 55566.292244434844,
+      "value": 55055.38718865663,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4765,9 +5259,9 @@
     },
     "backtest.inflation_b2_over_b3_share": {
       "ci": {
-        "high": 0.6622558281743739,
+        "high": 0.6508707612954462,
         "level": 0.95,
-        "low": 0.5812844651327751,
+        "low": 0.5719439892228654,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4776,7 +5270,7 @@
       "n_counts": "delivery days",
       "note": "(B2 - B3) / B3: inflation of P&L under the naive fill model, relative to B3.",
       "unit": "share",
-      "value": 0.6200013833134455,
+      "value": 0.6100083749720244,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4784,7 +5278,7 @@
     },
     "backtest.qa.max_accounting_error_eur": {
       "ci": null,
-      "n": 8970,
+      "n": 9660,
       "n_counts": "benchmark-days",
       "note": "Largest gap, over every benchmark and day, between cash and fees summed from the trade rows and the running totals.",
       "unit": "EUR",
@@ -4796,11 +5290,11 @@
     },
     "backtest.qa.max_schedule_error_mwh": {
       "ci": null,
-      "n": 8970,
+      "n": 9660,
       "n_counts": "benchmark-days",
       "note": "Largest gap, over every benchmark, day and quarter-hour, between the physical schedule and the net position plus residual imbalance.",
       "unit": "MWh",
-      "value": 7.285061442985352e-12,
+      "value": 1.066007726535645e-09,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4820,9 +5314,9 @@
     },
     "backtest.sensitivity.degradation_eur_per_mwh_discharged.0.b3_eur_per_mw_year": {
       "ci": {
-        "high": 98287.2437615949,
+        "high": 98909.89291879453,
         "level": 0.95,
-        "low": 90505.93158880921,
+        "low": 91205.43130795466,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4831,7 +5325,7 @@
       "n_counts": "delivery days",
       "note": "B3 with degradation_eur_per_mwh_discharged = 0.",
       "unit": "EUR/MW/yr",
-      "value": 94398.73281093362,
+      "value": 95050.87393915365,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4839,9 +5333,9 @@
     },
     "backtest.sensitivity.degradation_eur_per_mwh_discharged.0.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 25119.24466648362,
+        "high": 25673.833958294224,
         "level": 0.95,
-        "low": 22111.33251433878,
+        "low": 22841.092053796492,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4850,7 +5344,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with degradation_eur_per_mwh_discharged = 0 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 23598.01974908892,
+      "value": 24250.037523334588,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4858,9 +5352,9 @@
     },
     "backtest.sensitivity.degradation_eur_per_mwh_discharged.8.b3_eur_per_mw_year": {
       "ci": {
-        "high": 88589.91308669599,
+        "high": 89076.81523961449,
         "level": 0.95,
-        "low": 80704.88628214497,
+        "low": 81363.79927880823,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4869,7 +5363,7 @@
       "n_counts": "delivery days",
       "note": "B3 with degradation_eur_per_mwh_discharged = 8.",
       "unit": "EUR/MW/yr",
-      "value": 84648.94599327797,
+      "value": 85233.42047671987,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4877,9 +5371,9 @@
     },
     "backtest.sensitivity.degradation_eur_per_mwh_discharged.8.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 23991.13094942574,
+        "high": 24505.124797338987,
         "level": 0.95,
-        "low": 21064.9103799339,
+        "low": 21739.378115205604,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4888,7 +5382,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with degradation_eur_per_mwh_discharged = 8 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 22531.25002077462,
+      "value": 23115.72450421659,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4896,9 +5390,9 @@
     },
     "backtest.sensitivity.duration_hours.1.b3_eur_per_mw_year": {
       "ci": {
-        "high": 53641.63762004573,
+        "high": 54001.62102781769,
         "level": 0.95,
-        "low": 49312.44424525146,
+        "low": 49696.123491830025,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4907,7 +5401,7 @@
       "n_counts": "delivery days",
       "note": "B3 with duration_hours = 1.",
       "unit": "EUR/MW/yr",
-      "value": 51450.80397036464,
+      "value": 51819.43321876114,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4915,9 +5409,9 @@
     },
     "backtest.sensitivity.duration_hours.1.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 16698.65550875371,
+        "high": 17004.07950017025,
         "level": 0.95,
-        "low": 14607.731900483868,
+        "low": 15064.283025280885,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4926,7 +5420,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with duration_hours = 1 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 15643.617315324598,
+      "value": 16012.246563721106,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4934,9 +5428,9 @@
     },
     "backtest.sensitivity.duration_hours.4.b3_eur_per_mw_year": {
       "ci": {
-        "high": 151601.84195883104,
+        "high": 152032.82356185414,
         "level": 0.95,
-        "low": 138090.9954030351,
+        "low": 138443.20109387432,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4945,7 +5439,7 @@
       "n_counts": "delivery days",
       "note": "B3 with duration_hours = 4.",
       "unit": "EUR/MW/yr",
-      "value": 144755.92922911,
+      "value": 145105.71801191894,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4953,9 +5447,9 @@
     },
     "backtest.sensitivity.duration_hours.4.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 30326.46926177036,
+        "high": 30681.431021895463,
         "level": 0.95,
-        "low": 27104.969839270627,
+        "low": 27451.746923021423,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4964,7 +5458,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with duration_hours = 4 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 28695.52883344866,
+      "value": 29045.317616257547,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4972,9 +5466,9 @@
     },
     "backtest.sensitivity.fee_eur_mwh_per_side.0p1.b3_eur_per_mw_year": {
       "ci": {
-        "high": 92418.40279099706,
+        "high": 93024.9068829125,
         "level": 0.95,
-        "low": 84731.09256128338,
+        "low": 85430.6520475365,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4983,7 +5477,7 @@
       "n_counts": "delivery days",
       "note": "B3 with fee_eur_mwh_per_side = 0.1.",
       "unit": "EUR/MW/yr",
-      "value": 88551.75588823312,
+      "value": 89207.41198906083,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4991,9 +5485,9 @@
     },
     "backtest.sensitivity.fee_eur_mwh_per_side.0p1.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 23965.901211995264,
+        "high": 24534.017539624365,
         "level": 0.95,
-        "low": 21050.685494000612,
+        "low": 21807.045040400033,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5002,7 +5496,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with fee_eur_mwh_per_side = 0.1 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 22523.035636612953,
+      "value": 23178.691737440637,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5010,9 +5504,9 @@
     },
     "backtest.sensitivity.fee_eur_mwh_per_side.0p3.b3_eur_per_mw_year": {
       "ci": {
-        "high": 90426.07539161702,
+        "high": 91058.29166566874,
         "level": 0.95,
-        "low": 82748.8073883706,
+        "low": 83459.0122583589,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5021,7 +5515,7 @@
       "n_counts": "delivery days",
       "note": "B3 with fee_eur_mwh_per_side = 0.3.",
       "unit": "EUR/MW/yr",
-      "value": 86579.24252841393,
+      "value": 87220.13607955529,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5029,9 +5523,9 @@
     },
     "backtest.sensitivity.fee_eur_mwh_per_side.0p3.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 22418.386458909234,
+        "high": 22962.874386673622,
         "level": 0.95,
-        "low": 19571.173177160203,
+        "low": 20308.15851034074,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5040,7 +5534,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with fee_eur_mwh_per_side = 0.3 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 21007.651227125083,
+      "value": 21648.544778266445,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5048,9 +5542,9 @@
     },
     "backtest.sensitivity.half_spread_scale.1p5.b3_eur_per_mw_year": {
       "ci": {
-        "high": 90440.04029894611,
+        "high": 91011.81159010978,
         "level": 0.95,
-        "low": 82910.5947676599,
+        "low": 83513.30500412392,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5059,7 +5553,7 @@
       "n_counts": "delivery days",
       "note": "B3 with half_spread_scale = 1.5.",
       "unit": "EUR/MW/yr",
-      "value": 86659.8390775898,
+      "value": 87254.92912889959,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5067,9 +5561,9 @@
     },
     "backtest.sensitivity.half_spread_scale.1p5.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 21762.25691285354,
+        "high": 22253.84126958701,
         "level": 0.95,
-        "low": 19066.780641530375,
+        "low": 19699.312372960263,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5078,7 +5572,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with half_spread_scale = 1.5 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 20400.779719073667,
+      "value": 20995.86977038344,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5086,9 +5580,9 @@
     },
     "backtest.sensitivity.half_spread_scale.2.b3_eur_per_mw_year": {
       "ci": {
-        "high": 88115.6468118545,
+        "high": 88599.67843069234,
         "level": 0.95,
-        "low": 80673.31715434363,
+        "low": 81222.92141446393,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5097,7 +5591,7 @@
       "n_counts": "delivery days",
       "note": "B3 with half_spread_scale = 2.",
       "unit": "EUR/MW/yr",
-      "value": 84384.8212601304,
+      "value": 84916.26551832855,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5105,9 +5599,9 @@
     },
     "backtest.sensitivity.half_spread_scale.2.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 19417.24049711289,
+        "high": 19818.39401344094,
         "level": 0.95,
-        "low": 16833.891858851344,
+        "low": 17449.946623199932,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5116,7 +5610,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with half_spread_scale = 2 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 18125.761901614285,
+      "value": 18657.206159812427,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5124,9 +5618,9 @@
     },
     "backtest.sensitivity.participation_cap.0p05.b3_eur_per_mw_year": {
       "ci": {
-        "high": 89476.01538038618,
+        "high": 90294.70351957214,
         "level": 0.95,
-        "low": 81779.20599020754,
+        "low": 82652.58730431109,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5135,7 +5629,7 @@
       "n_counts": "delivery days",
       "note": "B3 with participation_cap = 0.05.",
       "unit": "EUR/MW/yr",
-      "value": 85651.32478798195,
+      "value": 86473.61791755614,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5143,9 +5637,9 @@
     },
     "backtest.sensitivity.participation_cap.0p05.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 20600.53222408453,
+        "high": 21392.37562284832,
         "level": 0.95,
-        "low": 18260.37548276534,
+        "low": 19079.000105806044,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5154,7 +5648,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with participation_cap = 0.05 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 19392.265429465802,
+      "value": 20214.558559039986,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5162,9 +5656,9 @@
     },
     "backtest.sensitivity.participation_cap.0p25.b3_eur_per_mw_year": {
       "ci": {
-        "high": 95659.26249244706,
+        "high": 96052.65465974339,
         "level": 0.95,
-        "low": 87889.09497620688,
+        "low": 88220.18080504077,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5173,7 +5667,7 @@
       "n_counts": "delivery days",
       "note": "B3 with participation_cap = 0.25.",
       "unit": "EUR/MW/yr",
-      "value": 91799.81114118404,
+      "value": 92149.67550286888,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5181,9 +5675,9 @@
     },
     "backtest.sensitivity.participation_cap.0p25.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 27223.589263577745,
+        "high": 27554.855412533794,
         "level": 0.95,
-        "low": 23825.120037387824,
+        "low": 24188.340863461854,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5192,7 +5686,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with participation_cap = 0.25 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 25540.751782667892,
+      "value": 25890.616144352745,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5200,9 +5694,9 @@
     },
     "backtest.sensitivity.step_minutes.5.b3_eur_per_mw_year": {
       "ci": {
-        "high": 94393.78407353089,
+        "high": 95149.24888142724,
         "level": 0.95,
-        "low": 86692.52980450988,
+        "low": 87387.74579856724,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5211,7 +5705,7 @@
       "n_counts": "delivery days",
       "note": "B3 with step_minutes = 5.",
       "unit": "EUR/MW/yr",
-      "value": 90478.91794025939,
+      "value": 91259.57982157674,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5219,9 +5713,9 @@
     },
     "backtest.sensitivity.step_minutes.5.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 25764.68423487137,
+        "high": 26505.539884089303,
         "level": 0.95,
-        "low": 22706.950137706808,
+        "low": 23545.23547955459,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5230,7 +5724,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with step_minutes = 5 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 24219.85858174327,
+      "value": 25000.520463060606,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5238,9 +5732,9 @@
     },
     "backtest.sensitivity.step_minutes.60.b3_eur_per_mw_year": {
       "ci": {
-        "high": 87908.22799797106,
+        "high": 88254.47977612163,
         "level": 0.95,
-        "low": 80451.44039382986,
+        "low": 80848.23319118103,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5249,7 +5743,7 @@
       "n_counts": "delivery days",
       "note": "B3 with step_minutes = 60.",
       "unit": "EUR/MW/yr",
-      "value": 84143.86300982613,
+      "value": 84525.98505834446,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5257,9 +5751,9 @@
     },
     "backtest.sensitivity.step_minutes.60.b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 19065.06731837191,
+        "high": 19441.72376926355,
         "level": 0.95,
-        "low": 16794.59061009203,
+        "low": 17188.882344091788,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5268,7 +5762,83 @@
       "n_counts": "delivery days",
       "note": "B3 - B0 with step_minutes = 60 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
-      "value": 17884.803651309994,
+      "value": 18266.925699828327,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.taker_price.last.b3_eur_per_mw_year": {
+      "ci": {
+        "high": 93363.39298870908,
+        "level": 0.95,
+        "low": 85712.54168487215,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 with taker_price = last.",
+      "unit": "EUR/MW/yr",
+      "value": 89591.33660397232,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.taker_price.last.b3_minus_b0_eur_per_mw_year": {
+      "ci": {
+        "high": 24816.11161767412,
+        "level": 0.95,
+        "low": 21912.727298014164,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 - B0 with taker_price = last (B0 changes only with asset settings).",
+      "unit": "EUR/MW/yr",
+      "value": 23332.2772454562,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.taker_price.window.b3_eur_per_mw_year": {
+      "ci": {
+        "high": 74416.87487237222,
+        "level": 0.95,
+        "low": 66888.6818684196,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 with taker_price = window.",
+      "unit": "EUR/MW/yr",
+      "value": 70682.69094225486,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.taker_price.window.b3_minus_b0_eur_per_mw_year": {
+      "ci": {
+        "high": 5402.238606155008,
+        "level": 0.95,
+        "low": 3549.8420367059166,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 - B0 with taker_price = window (B0 changes only with asset settings).",
+      "unit": "EUR/MW/yr",
+      "value": 4423.631583738697,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5352,9 +5922,9 @@
     },
     "backtest.uplift_b1_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 12194.59595256564,
+        "high": 12218.709543999856,
         "level": 0.95,
-        "low": 10818.63426990882,
+        "low": 10817.27631079824,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5363,7 +5933,7 @@
       "n_counts": "delivery days",
       "note": "B1 - B0: value of auction re-optimisation (ex post) over day-ahead alone.",
       "unit": "EUR/MW/yr",
-      "value": 11481.761636253123,
+      "value": 11489.082706607174,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5371,9 +5941,9 @@
     },
     "backtest.uplift_b2_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 82630.10686126833,
+        "high": 82773.90603806464,
         "level": 0.95,
-        "low": 75407.2285840319,
+        "low": 75532.59660316337,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5382,7 +5952,7 @@
       "n_counts": "delivery days",
       "note": "B2 - B0: value of continuous trading under M0 over day-ahead alone.",
       "unit": "EUR/MW/yr",
-      "value": 78930.08493098097,
+      "value": 79049.82179435302,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5390,9 +5960,9 @@
     },
     "backtest.uplift_b3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 24829.830963800567,
+        "high": 25367.06355052081,
         "level": 0.95,
-        "low": 21877.6745347352,
+        "low": 22588.58437861496,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5401,7 +5971,7 @@
       "n_counts": "delivery days",
       "note": "B3 - B0: value of continuous trading under M1 over day-ahead alone.",
       "unit": "EUR/MW/yr",
-      "value": 23363.79268654612,
+      "value": 23994.434605696395,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5409,9 +5979,9 @@
     },
     "backtest.uplift_b4_m2_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 5272.328777464572,
+        "high": 8762.372494839366,
         "level": 0.95,
-        "low": 2581.057493556572,
+        "low": 6935.329301872008,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5420,7 +5990,7 @@
       "n_counts": "delivery days",
       "note": "B4_M2 - B0: value of continuous trading under M2 over day-ahead alone.",
       "unit": "EUR/MW/yr",
-      "value": 3950.173495579035,
+      "value": 7840.355597528068,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -5428,9 +5998,9 @@
     },
     "backtest.uplift_b4_m3_minus_b0_eur_per_mw_year": {
       "ci": {
-        "high": 9760.090138102469,
+        "high": 10603.372710905194,
         "level": 0.95,
-        "low": 7854.964352639856,
+        "low": 8951.884262551337,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -5439,7 +6009,7 @@
       "n_counts": "delivery days",
       "note": "B4_M3 - B0: value of continuous trading under M3 over day-ahead alone.",
       "unit": "EUR/MW/yr",
-      "value": 8801.899612151981,
+      "value": 9760.957141876846,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -8879,7 +9449,12 @@
       "updated_on": "2026-12-14"
     },
     "8": {
-      "note": "B3_EXP: decisions price an open position at its expected imbalance premium, estimated from earlier days only. It earns 6.4k EUR/MW/yr less than B3, mostly through price moves before gate closure. Added fill markouts against the tape and a half-spread sensitivity (x1.5, x2). make all runs the sensitivities.",
+      "note": "B3_EXP: decisions price an open position at its expected imbalance premium, estimated from earlier days only. Added fill markouts against the tape and a half-spread sensitivity (x1.5, x2). make all runs the sensitivities. Its result was restated in phase 9.",
+      "status": "complete",
+      "updated_on": "2026-12-14"
+    },
+    "9": {
+      "note": "Physical state, after an outside review. The battery is dispatched in delivery order from its final positions, and every delivered quarter-hour is fixed for all later decisions. Charge plus discharge is capped at rated power, the cycle budget holds in dispatch, and the end-of-day target is soft, with the energy left over valued at the day's mean day-ahead price. Tests check that the battery's state at t ignores trades after t. Every backtest rerun. New sensitivity: taker fills priced from the last trade before the decision or from the fill window instead of the mark.",
       "status": "complete",
       "updated_on": "2026-12-14"
     }

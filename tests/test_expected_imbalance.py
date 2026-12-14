@@ -36,7 +36,14 @@ EXP = ExpectedImbalanceConfig(
 
 
 def _lp() -> BessLp:
-    return BessLp(ASSET, K, 0.25, degradation_eur_per_mwh=0.0, imbalance_penalty_eur_mwh=1e4)
+    return BessLp(
+        ASSET,
+        K,
+        0.25,
+        degradation_eur_per_mwh=0.0,
+        imbalance_penalty_eur_mwh=1e4,
+        terminal_penalty_eur_mwh=1e3,
+    )
 
 
 # LP ---------------------------------------------------------------------------------------------
@@ -44,9 +51,9 @@ def _lp() -> BessLp:
 
 def test_prices_replace_the_penalty_and_the_penalty_comes_back() -> None:
     position = np.zeros(K)
-    position[0] = 1.0  # sold 1 MWh that the battery cannot replace: an unavoidable short
+    position[0] = 5.0  # sold 20 MW for a quarter-hour, twice the battery's power
     fresh = _lp().dispatch(position)
-    assert fresh.short_mwh.sum() > 0.5
+    assert fresh.short_mwh.sum() > 2.0
     lp = _lp()
     lp.set_imbalance_prices(np.full(K, 100.5), np.full(K, 99.5))
     priced = lp.dispatch(position)

@@ -57,6 +57,8 @@ SCALARS = (
     "roll_cells",
     "accounting_error_eur",
     "schedule_error_mwh",
+    "end_soc_gap_mwh",
+    "end_soc_value_eur",
 )
 
 
@@ -64,6 +66,14 @@ SCALARS = (
 class BacktestSummary:
     metrics: dict[str, Metric]
     tables: dict[str, pl.DataFrame]
+
+
+def _setting_order(value: str) -> tuple[int, float, str]:
+    """Numbers in numeric order, then words in alphabetical order."""
+    try:
+        return (0, float(value), "")
+    except ValueError:
+        return (1, 0.0, value)
 
 
 def results_frame(results: Sequence[DayResult]) -> pl.DataFrame:
@@ -170,6 +180,26 @@ def _variant_metrics(b: _Builder, variant: str, fee: float, edges: Sequence[int]
         mean_of_days(b.per_day(variant, "imbalance_mwh")),
         "MWh/day",
         f"{variant}: residual imbalance (|delivered - sold|) per day.",
+    )
+    gap = b.per_day(variant, "end_soc_gap_mwh")
+    b.put(
+        f"{k}.end_soc_abs_gap_mwh_per_day",
+        mean_of_days(np.abs(gap)),
+        "MWh/day",
+        f"{variant}: |stored energy at the end of the day - the terminal state of charge|.",
+    )
+    b.put(
+        f"{k}.end_soc_gap_mwh_per_day",
+        mean_of_days(gap),
+        "MWh/day",
+        f"{variant}: stored energy at the end of the day above (+) or below (-) the terminal "
+        "state of charge.",
+    )
+    b.put(
+        f"{k}.end_soc_value_eur_per_day",
+        mean_of_days(b.per_day(variant, "end_soc_value_eur")),
+        "EUR/day",
+        f"{variant}: that energy valued at the day's mean day-ahead price (part of the P&L).",
     )
     b.put(
         f"{k}.imbalance_proxy_mwh_per_day",
@@ -282,6 +312,28 @@ def _last_hour_share(b: _Builder, results: Sequence[DayResult], edges: Sequence[
             ratio_of_sums(near, total),
             "share",
             f"{variant}: share of filled energy within {LAST_HOUR_MINUTES} min of gate closure.",
+        )
+
+
+TAKER_REFERENCES = {
+    "last": "the last trade before the decision",
+    "window": "the VWAP of the trades in the fill window",
+}
+
+
+def _taker_price(b: _Builder) -> None:
+    """B3 against B3 with taker fills priced from another reference: how much of the value
+    rests on filling at the mark the decision saw."""
+    for reference, what in TAKER_REFERENCES.items():
+        other = f"B3|taker_price={reference}"
+        if not (b.has("B3") and b.has(other)):
+            continue
+        b.put(
+            f"b3_mark_minus_{reference}_eur_per_mw_year",
+            b.annual(b.per_day("B3", "pnl_eur") - b.per_day(other, "pnl_eur")),
+            EUR_MW_YR,
+            f"B3 with taker fills priced from the mark minus the same with fills priced from "
+            f"{what}. Same decision rule, same costs on top.",
         )
 
 
@@ -404,9 +456,10 @@ def _sensitivities(b: _Builder, cfg: BacktestConfig) -> pl.DataFrame:
         "fee_eur_mwh_per_side": f"{b.asset.fee_eur_mwh_per_side:g}",
         "degradation_eur_per_mwh_discharged": f"{b.asset.degradation_eur_per_mwh_discharged:g}",
         "half_spread_scale": "1",
+        "taker_price": cfg.fills.taker_price,
     }
     for param, values in params.items():
-        for value in sorted({*values, defaults[param]}, key=float):
+        for value in sorted({*values, defaults[param]}, key=_setting_order):
             default = value == defaults[param]
             b3_name = "B3" if default else f"B3|{param}={value}"
             b0_name = f"B0|{param}={value}"
@@ -528,6 +581,7 @@ def summarize(
         _variant_metrics(b, variant, asset.fee_eur_mwh_per_side, edges)
     _comparisons(b)
     _expected_imbalance(b)
+    _taker_price(b)
     _last_hour_share(b, results, edges)
     if b.has("B3"):
         b3 = frame.filter(pl.col("variant") == "B3")

@@ -17,3 +17,6 @@ participation_cap,0.25,false,backtest.sensitivity.participation_cap.0p25.b3_eur_
 step_minutes,5,false,backtest.sensitivity.step_minutes.5.b3_eur_per_mw_year,backtest.sensitivity.step_minutes.5.b3_minus_b0_eur_per_mw_year
 step_minutes,15,true,backtest.b3.eur_per_mw_year,backtest.uplift_b3_minus_b0_eur_per_mw_year
 step_minutes,60,false,backtest.sensitivity.step_minutes.60.b3_eur_per_mw_year,backtest.sensitivity.step_minutes.60.b3_minus_b0_eur_per_mw_year
+taker_price,last,false,backtest.sensitivity.taker_price.last.b3_eur_per_mw_year,backtest.sensitivity.taker_price.last.b3_minus_b0_eur_per_mw_year
+taker_price,mark,true,backtest.b3.eur_per_mw_year,backtest.uplift_b3_minus_b0_eur_per_mw_year
+taker_price,window,false,backtest.sensitivity.taker_price.window.b3_eur_per_mw_year,backtest.sensitivity.taker_price.window.b3_minus_b0_eur_per_mw_year

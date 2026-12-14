@@ -18,7 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 
 SCHEMA_VERSION: Literal[1] = 1
 FIRST_PHASE = 0
-LAST_PHASE = 8  # added after the SPEC phases: 6 e·sios inputs, 7 outside option, 8 B3_EXP
+LAST_PHASE = 9  # after the SPEC phases: 6 e·sios, 7 outside option, 8 B3_EXP, 9 physical state
 
 _METRIC_KEY = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)*$")
 

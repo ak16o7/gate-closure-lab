@@ -44,6 +44,11 @@ fills:
   impact_kappa: 1.0
   # M3: passive (M2) until hybrid_switch_minutes before gate closure, then aggressive (M1).
   hybrid_switch_minutes: 30
+  # What M1 prices a fill from. "mark": the reference price at the decision, as the SPEC
+  # defines M1. "last": the last trade before the decision, the freshest price it could see.
+  # "window": the VWAP of the trades in the fill window, so a fill pays the level the market
+  # had moved to while the order was working. The other two are sensitivities below.
+  taker_price: mark
 
 strategy:
   # An order is sent only if the re-optimised plan beats holding the current positions by
@@ -51,6 +56,11 @@ strategy:
   hysteresis_eur: 2.0
   # Imbalance slack in the LP: large enough that it is used only when nothing else is feasible.
   imbalance_penalty_eur_mwh: 10000.0
+  # Every plan aims to end the day at the terminal state of charge. Missing it costs this
+  # much per MWh in the LP: far above any price spread, so a plan returns to the target
+  # whenever trading can get it there, and below the imbalance penalty, so no plan creates
+  # imbalance only to hit the target.
+  terminal_soc_penalty_eur_mwh: 1000.0
 
 settlement:
   # Residual imbalance is settled at REE's published imbalance prices for the reference zone
@@ -61,6 +71,11 @@ settlement:
   # - premium.
   imbalance_prices: esios
   imbalance_premium_eur_mwh: 20.0
+  # The battery is dispatched quarter-hour by quarter-hour from its final positions, so a day
+  # can end off the terminal state of charge. Each day still starts at the initial one. The
+  # energy above (or below) the terminal state of charge is valued at the day's mean
+  # day-ahead price.
+  end_of_day_energy_price: day_ahead_mean
 
 # One-at-a-time sensitivities around the defaults, run for B0 and B3 (make backtest SENS=1).
 sensitivities:
@@ -72,6 +87,10 @@ sensitivities:
   # Multiplies the estimated half-spread (Roll or the fallback) in B3's decisions and fills:
   # the spread estimate is the backtest's largest cost assumption.
   half_spread_scale: [1.0, 1.5, 2.0]
+  # B3 with taker fills priced from the last trade before the decision, or from the fill
+  # window's own trades, instead of the mark: does the uplift come from the battery's
+  # flexibility or from fills at a price the market had already left?
+  taker_price: [mark, last, window]
   # B3_EXP: B3 whose decisions price an open position at its expected imbalance cost instead
   # of the LP penalty, so it may leave a position open when closing it costs more. Expected
   # cost per local delivery hour: mean of short price - late price and late price - long

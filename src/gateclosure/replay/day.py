@@ -6,7 +6,7 @@ offsets[j]:offsets[j + 1].
 """
 
 import datetime as dt
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 import polars as pl
@@ -52,6 +52,9 @@ class DayInput:
     # price) per contract, EUR/MWh, estimated from earlier days only. None without them.
     imbalance_short_premium: FloatArray | None = None
     imbalance_long_premium: FloatArray | None = None
+    # Gate closure of each intraday auction that covers the day (auction -> time). B1 trades
+    # an auction at this time, when the positions of the quarter-hours closed earlier are final.
+    ida_time_us: dict[str, int] = field(default_factory=dict)
 
     @property
     def n_contracts(self) -> int:
@@ -66,28 +69,12 @@ class DayInput:
         contract = np.repeat(np.arange(self.n_contracts), np.diff(self.offsets))
         counts = np.bincount(contract[keep], minlength=self.n_contracts)
         offsets = np.concatenate([[0], np.cumsum(counts)]).astype(np.int64)
-        return DayInput(
-            day=self.day,
-            period_hours=self.period_hours,
-            start_us=self.start_us,
-            gct_us=self.gct_us,
-            open_us=self.open_us,
-            halts_us=self.halts_us,
-            da_price=self.da_price,
-            id1_gct=self.id1_gct,
-            id3_gct=self.id3_gct,
-            ida_price=self.ida_price,
+        return replace(
+            self,
             offsets=offsets,
             trade_ts_us=self.trade_ts_us[keep],
             trade_price=self.trade_price[keep],
             trade_energy=self.trade_energy[keep],
-            fallback_half_spread=self.fallback_half_spread,
-            fallback_sigma=self.fallback_sigma,
-            bucket_edges_minutes=self.bucket_edges_minutes,
-            imbalance_long_price=self.imbalance_long_price,
-            imbalance_short_price=self.imbalance_short_price,
-            imbalance_short_premium=self.imbalance_short_premium,
-            imbalance_long_premium=self.imbalance_long_premium,
         )
 
 

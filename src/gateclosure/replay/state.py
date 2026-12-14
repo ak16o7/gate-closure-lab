@@ -4,6 +4,7 @@ For every step t and contract j (arrays of shape (steps, contracts)):
 
 * mark: VWAP of the trades in [t - w, t). Else the last trade before t. Else day-ahead
 * mark_age_min: minutes since the last trade before t (inf if none)
+* last_price: the last trade before t (NaN if none)
 * half_spread: Roll estimator sqrt(-cov(dp_i, dp_{i-1})) on the trade-to-trade price changes
   in [t - r, t), if there are enough pairs and the autocovariance is negative. Else the
   fallback for the bucket of minutes to gate closure (from earlier delivery days)
@@ -37,6 +38,7 @@ class MarketState:
     win_volume: FloatArray
     win_vwap: FloatArray
     roll_defined: NDArray[np.bool_]  # half_spread came from Roll, not the fallback
+    last_price: FloatArray  # (S, K) last trade before t, NaN if none
 
     @property
     def n_steps(self) -> int:
@@ -74,6 +76,7 @@ def market_state(
     s, k = steps_us.shape[0], day.n_contracts
     shape = (s, k)
     mark = np.empty(shape)
+    last_price = np.full(shape, np.nan)
     age = np.full(shape, np.inf)
     half = np.full(shape, np.nan)
     sigma = np.full(shape, np.nan)
@@ -104,6 +107,7 @@ def market_state(
             vwap = (cum_pe[hi] - cum_pe[lo_v]) / energy
         last = np.where(hi > 0, p[np.maximum(hi - 1, 0)] if n else 0.0, np.nan)
         mark[:, j] = np.where(energy > 0, vwap, np.where(hi > 0, last, day.da_price[j]))
+        last_price[:, j] = last
         if n:
             age[:, j] = np.where(hi > 0, (t - ts[np.maximum(hi - 1, 0)]) / US_PER_MINUTE, np.inf)
 
@@ -164,6 +168,7 @@ def market_state(
         win_volume=win_volume,
         win_vwap=win_vwap,
         roll_defined=roll,
+        last_price=last_price,
     )
 
 

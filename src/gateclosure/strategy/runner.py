@@ -7,7 +7,7 @@ they run in worker processes. At most a few days are held in memory at once.
 import datetime as dt
 from collections.abc import Callable, Iterator, Sequence
 from concurrent.futures import FIRST_COMPLETED, Future, ProcessPoolExecutor, wait
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -54,7 +54,9 @@ def benchmarks(asset: AssetConfig, cfg: BacktestConfig) -> dict[str, Variant]:
     )
 
     def cont(name: str, model: str) -> Variant:
-        return Variant(name, "continuous", asset, model, cap, step)
+        return Variant(
+            name, "continuous", asset, model, cap, step, taker_price=cfg.fills.taker_price
+        )
 
     return {
         "B0": Variant("B0", "day_ahead", asset),
@@ -86,41 +88,14 @@ def sensitivity_variants(asset: AssetConfig, cfg: BacktestConfig) -> list[Varian
 
     def with_asset(label: str, changed: AssetConfig) -> None:
         out.append(Variant(f"B0|{label}", "day_ahead", changed))
-        out.append(
-            Variant(
-                f"B3|{label}",
-                "continuous",
-                changed,
-                "M1",
-                base.participation_cap,
-                base.step_minutes,
-            )
-        )
+        out.append(replace(base, name=f"B3|{label}", asset=changed))
 
     for cap in sens.participation_cap:
         if cap != base.participation_cap:
-            out.append(
-                Variant(
-                    f"B3|participation_cap={cap:g}",
-                    "continuous",
-                    asset,
-                    "M1",
-                    cap,
-                    base.step_minutes,
-                )
-            )
+            out.append(replace(base, name=f"B3|participation_cap={cap:g}", participation_cap=cap))
     for step in sens.step_minutes:
         if step != base.step_minutes:
-            out.append(
-                Variant(
-                    f"B3|step_minutes={step}",
-                    "continuous",
-                    asset,
-                    "M1",
-                    base.participation_cap,
-                    step,
-                )
-            )
+            out.append(replace(base, name=f"B3|step_minutes={step}", step_minutes=step))
     for hours in sens.duration_hours:
         if hours != asset.duration_hours:
             changed = asset.model_copy(update={"energy_mwh": asset.power_mw * hours})
@@ -137,29 +112,12 @@ def sensitivity_variants(asset: AssetConfig, cfg: BacktestConfig) -> list[Varian
             with_asset(f"degradation_eur_per_mwh_discharged={deg:g}", changed)
     for scale in sens.half_spread_scale:
         if scale != 1.0:
-            out.append(
-                Variant(
-                    f"B3|half_spread_scale={scale:g}",
-                    "continuous",
-                    asset,
-                    "M1",
-                    base.participation_cap,
-                    base.step_minutes,
-                    spread_scale=scale,
-                )
-            )
+            out.append(replace(base, name=f"B3|half_spread_scale={scale:g}", spread_scale=scale))
+    for taker in sens.taker_price:
+        if taker != base.taker_price:
+            out.append(replace(base, name=f"B3|taker_price={taker}", taker_price=taker))
     if sens.expected_imbalance is not None:
-        out.append(
-            Variant(
-                EXPECTED,
-                "continuous",
-                asset,
-                "M1",
-                base.participation_cap,
-                base.step_minutes,
-                imbalance="expected",
-            )
-        )
+        out.append(replace(base, name=EXPECTED, imbalance="expected"))
     return out
 
 
@@ -277,6 +235,7 @@ def day_input(
         )
         ida_prices[str(auction)] = _floats(prices, "price_eur_mwh")
     halts = halt_events(spec, (h.name for h in spec.auction_halts if h.halts_continuous), [day])
+    auction_times = halt_events(spec, (h.name for h in spec.auction_halts), [day])
     opening = spec.opening()
     open_utc = local_wall_time_to_utc(
         day + dt.timedelta(days=opening.day_offset), opening.local_time, spec.tz
@@ -310,6 +269,10 @@ def day_input(
         id1_gct=_floats(cal, "id1_gct_eur_mwh"),
         id3_gct=_floats(cal, "id3_gct_eur_mwh"),
         ida_price=ida_prices,
+        ida_time_us={
+            str(r["auction"]): to_us(r["halt_start_utc"])
+            for r in auction_times.iter_rows(named=True)
+        },
         offsets=offsets,
         trade_ts_us=ts,
         trade_price=price,

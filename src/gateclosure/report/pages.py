@@ -41,6 +41,9 @@ REPO_URL = "https://github.com/ak16o7/gate-closure-lab"
 OUTSIDE = "analytics.outside."
 B3_EXP = "backtest.b3_exp_minus_b3_eur_per_mw_year"
 FILL_VS_LATE = "backtest.b3.fill_vs_id1_gct_eur_mwh"
+UPLIFT = "backtest.uplift_b3_minus_b0_eur_per_mw_year"
+UPLIFT_WINDOW = "backtest.sensitivity.taker_price.window.b3_minus_b0_eur_per_mw_year"
+UPLIFT_LAST = "backtest.sensitivity.taker_price.last.b3_minus_b0_eur_per_mw_year"
 PROXY_SHARE = ("backtest.b3.imbalance_proxy_mwh_per_day", "backtest.b3.imbalance_mwh_per_day")
 
 
@@ -256,8 +259,23 @@ def scorecard_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
             f"flow.{ctx.flow.solar_archetype}.sell_markout_h{h}_eur_mwh",
             "signed",
         ),
+        *execution_rows(ctx),
         *esios_rows(ctx),
     ]
+
+
+def execution_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
+    """B3 - B0 at the mark and at the fill window's VWAP, when that sensitivity ran."""
+    r = _R(ctx.results)
+    candidates = [
+        ("Continuous uplift B3 - B0, fills priced from the mark, k€/MW/yr", UPLIFT, "keur"),
+        (
+            "Continuous uplift B3 - B0, fills priced from the fill window, k€/MW/yr",
+            UPLIFT_WINDOW,
+            "keur",
+        ),
+    ]
+    return [row for row in candidates if _has(r, row[1])] if _has(r, UPLIFT_WINDOW) else []
 
 
 def esios_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
@@ -323,12 +341,18 @@ def _hero(ctx: PageContext, hero: Hero) -> list[str]:
         )
     elif hero.name == "backtest_waterfall":
         line = (
-            f"Continuous trading with taker fills adds "
-            f"{r.text('backtest.uplift_b3_minus_b0_eur_per_mw_year', 'keur', '€/MW/yr')} over "
+            f"Continuous trading with taker fills adds {r.text(UPLIFT, 'keur', '€/MW/yr')} over "
             "day-ahead alone. Naive fills would add "
-            f"{r.fmt('backtest.inflation_b2_minus_b3_eur_per_mw_year', 'keur')[0]} €/MW/yr more. "
-            "*Implication:* ask how fills were modelled before trusting any intraday battery "
-            "business case."
+            f"{r.fmt('backtest.inflation_b2_minus_b3_eur_per_mw_year', 'keur')[0]} €/MW/yr more"
+            + (
+                ". With taker fills priced from the trades in the fill window, not from the "
+                f"mark before the decision, the uplift is {r.fmt(UPLIFT_WINDOW, 'keur')[0]} "
+                f"€/MW/yr (95% CI {r.fmt(UPLIFT_WINDOW, 'keur')[1]})"
+                if _has(r, UPLIFT_WINDOW)
+                else ""
+            )
+            + ". *Implication:* ask how fills were modelled, and at what price, before trusting "
+            "any intraday battery business case."
         )
     else:
         h = ctx.flow.markouts.headline_horizon_minutes
@@ -594,11 +618,17 @@ def desk_memo(ctx: PageContext) -> str:
             "OMIE publishes trades, not the order book.",
         )
 
-    up = "backtest.uplift_b3_minus_b0_eur_per_mw_year"
+    up = UPLIFT
+    rests_on_price = _has(r, UPLIFT_WINDOW) and r.sign(up) > 0 and r.sign(UPLIFT_WINDOW) <= 0
+    mostly_price = _has(r, UPLIFT_WINDOW) and r.sign(up) > 0 and r.v(UPLIFT_WINDOW) < 0.5 * r.v(up)
     lines += _finding(
         "2. "
         + (
-            "The continuous market still pays after realistic execution"
+            "The continuous uplift depends on the price a taker fill is given"
+            if rests_on_price
+            else "The continuous market pays, but most of the uplift depends on the fill price"
+            if mostly_price
+            else "The continuous market still pays after realistic execution"
             if r.sign(up) > 0
             else "After realistic execution the continuous market adds nothing measurable"
         ),
@@ -611,9 +641,35 @@ def desk_memo(ctx: PageContext) -> str:
             if r.sign(up) > 0
             else "earns no measurable premium over the day-ahead schedule alone."
         ),
-        "Keep a battery's day-ahead schedule open to the continuous market. The value is in "
-        "re-optimising against price moves as they happen, not in forecasting the late price.",
+        (
+            "Do not book this uplift on a taker model priced at the mark. Priced from the trades "
+            "the order would actually meet, in the window after the decision, it is not "
+            "measurably above zero. Test the execution price, ideally against order-book data, "
+            "before counting on it."
+            if rests_on_price
+            else "Keep a battery's day-ahead schedule open to the continuous market, but size "
+            "the business case on the conservative fill price. Priced from the trades in the "
+            "window after the decision, the uplift is less than half as large. The rest needs "
+            "fills close to the price the decision saw, which takes fast execution and depth "
+            "at that moment."
+            if mostly_price
+            else "Keep a battery's day-ahead schedule open to the continuous market. The value "
+            "is in re-optimising against price moves as they happen, not in forecasting the "
+            "late price."
+        ),
         f"B3 - B0 = {r.text(up, 'keur', '€/MW/yr')}."
+        + (
+            f" Fills priced from the last trade before the decision: "
+            f"{r.fmt(UPLIFT_LAST, 'keur')[0]} €/MW/yr (95% CI {r.fmt(UPLIFT_LAST, 'keur')[1]})."
+            if _has(r, UPLIFT_LAST)
+            else ""
+        )
+        + (
+            f" From the fill window's VWAP: {r.fmt(UPLIFT_WINDOW, 'keur')[0]} €/MW/yr (95% CI "
+            f"{r.fmt(UPLIFT_WINDOW, 'keur')[1]})."
+            if _has(r, UPLIFT_WINDOW)
+            else ""
+        )
         + (
             f" At {_spread_scale(ctx):g} times the estimated half-spread: "
             f"{r.text(doubled, 'keur', '€/MW/yr')}."
@@ -847,8 +903,18 @@ def methodology(ctx: PageContext) -> str:
         "## Backtest",
         "",
         f"- **Asset:** {ctx.asset.power_mw:g} MW / {ctx.asset.energy_mwh:g} MWh, round-trip "
-        f"efficiency {100 * ctx.asset.round_trip_efficiency:g}%. Each day starts and ends at "
+        f"efficiency {100 * ctx.asset.round_trip_efficiency:g}%. Each day starts at "
         f"{100 * ctx.asset.initial_soc_share:g}% state of charge, so days are independent.",
+        "- **Physical dispatch:** in delivery order. Once a quarter-hour's gate closes its "
+        "position is final, and the battery follows it as closely as its power, state of charge "
+        "and cycle budget allow. Within a quarter-hour it may charge and discharge, but never "
+        "more than its rated power in total. That quarter-hour is then fixed, so every later "
+        "decision starts from what the battery actually did, and a test checks that its state "
+        "at t does not change when every trade after t is deleted. Plans aim to end the day at "
+        f"{100 * ctx.asset.terminal_soc_share:g}% (a soft target with a "
+        f"{bt.strategy.terminal_soc_penalty_eur_mwh:,.0f} €/MWh penalty in the LP). What the "
+        "battery still holds above or below that at the end of the day is valued at the day's "
+        "mean day-ahead price.",
         f"- **Replay:** a decision clock every {bt.replay.step_minutes} minutes from the "
         "contracts' opening to the last gate closure. A decision at t sees only trades before "
         "t. A truncation-invariance test (deleting every trade after t changes nothing before "
@@ -864,7 +930,8 @@ def methodology(ctx: PageContext) -> str:
         f"half-spread + impact, at most {100 * bt.fills.participation_cap:g}% of window "
         "volume). M2 passive (a limit at mark ∓ half-spread fills only against trades printing "
         f"through it). M3 hybrid (M2 until {bt.fills.hybrid_switch_minutes} minutes before gate "
-        "closure, then M1).",
+        "closure, then M1). Sensitivity: M1 priced from the last trade before t, or from the "
+        "VWAP of the fill window itself, instead of the mark.",
         "- **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts "
         "(rolling intrinsic) and sends orders only if the plan beats holding by more than "
         f"{bt.strategy.hysteresis_eur:g} € after estimated costs.",
@@ -971,7 +1038,15 @@ def limitations(ctx: PageContext) -> str:
         "hysteresis and the hybrid switch are parameters, not estimates (`config/backtest/`). "
         "OMIE's fee is the regulated one, fixed per MW (QA report, section 14). A "
         "representative's or clearing fee per MWh is only a sensitivity, and the system "
-        "operator's charges are left out. Residual imbalance is settled "
+        "operator's charges are left out. A taker fill is priced from the mark, a VWAP of the "
+        "minutes before the decision, while its volume comes from the minutes after it"
+        + (
+            f". Priced from that window instead, B3 - B0 is {r.fmt(UPLIFT_WINDOW, 'keur')[0]} "
+            f"€/MW/yr against {r.fmt(UPLIFT, 'keur')[0]} (backtest report, Execution price)"
+            if _has(r, UPLIFT_WINDOW)
+            else ""
+        )
+        + ". Residual imbalance is settled "
         + _imbalance_settlement(r, premium)
         + "."
         + provisional

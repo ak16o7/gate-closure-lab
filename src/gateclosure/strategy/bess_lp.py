@@ -2,19 +2,27 @@
 
 Per quarter-hour k (length dt hours), with committed net sold position P_k (MWh):
 
-* charge_k, discharge_k in [0, power] (MW, grid side), soc_k in [soc_min, soc_max] (MWh)
-* soc_k = soc_{k-1} + sqrt(eta) dt charge_k - dt discharge_k / sqrt(eta), soc_0 = initial,
-  soc_K = terminal
-* sum_k dt discharge_k / sqrt(eta) <= cycles x energy (energy drawn from the cells)
-* new trades buy_k, sell_k in [0, limit_k] (limit 0 where the contract cannot be traded now)
-* delivered energy minus market position is imbalance:
+* charge_k, discharge_k in [0, power] (MW, grid side) and charge_k + discharge_k <= power.
+  Within a quarter-hour the battery may switch direction, but its inverter never carries more
+  than its rated power in total, so it cannot charge and discharge at full power at once.
+* soc_k in [soc_min, soc_max] (MWh), soc_k = soc_{k-1} + sqrt(eta) dt charge_k
+  - dt discharge_k / sqrt(eta), soc_0 = initial.
+* End of day: soc_K + under - over = terminal target. Each MWh of under or over costs the
+  terminal penalty, so a plan returns to the target whenever it can.
+* sum_k dt discharge_k / sqrt(eta) <= cycles x energy (energy drawn from the cells).
+* New trades buy_k, sell_k in [0, limit_k] (limit 0 where the contract cannot be traded now).
+* Delivered energy minus market position is imbalance:
   dt (discharge_k - charge_k) - (P_k + sell_k - buy_k) = long_k - short_k.
 
+Quarter-hours already delivered are locked (`lock`): their charge, discharge and imbalance
+are fixed at what the battery did, so no later plan can rewrite the battery's past.
+
 Objective (minimised, EUR): sum_k buy_price_k buy_k - sell_price_k sell_k
-+ degradation dt discharge_k + penalty (long_k + short_k). Its negative is the plan's value net
-of degradation. `set_imbalance_prices` replaces the penalty by prices: short_k then costs
-short_price_k per MWh and long_k earns long_price_k. The model is built once per day. Each
-solve only changes costs and bounds, so HiGHS warm-starts from the previous basis.
++ degradation dt discharge_k + penalty (long_k + short_k) + terminal penalty (under + over).
+Its negative is the plan's value net of degradation. `set_imbalance_prices` replaces the
+imbalance penalty by prices: short_k then costs short_price_k per MWh and long_k earns
+long_price_k. The model is built once per day. Each solve only changes costs and bounds, so
+HiGHS warm-starts from the previous basis.
 """
 
 from dataclasses import dataclass
@@ -27,6 +35,7 @@ from gateclosure.strategy.config import AssetConfig
 
 FloatArray = NDArray[np.float64]
 BLOCKS = ("charge", "discharge", "soc", "buy", "sell", "long", "short")
+LOCK_TOL = 1e-9
 
 
 @dataclass(frozen=True)
@@ -44,7 +53,7 @@ class Plan:
 
 
 class InfeasiblePlanError(RuntimeError):
-    """HiGHS did not return an optimal solution (cannot happen with imbalance slack)."""
+    """HiGHS did not return an optimal solution (cannot happen with the slacks)."""
 
 
 class BessLp:
@@ -56,6 +65,7 @@ class BessLp:
         *,
         degradation_eur_per_mwh: float,
         imbalance_penalty_eur_mwh: float,
+        terminal_penalty_eur_mwh: float,
     ) -> None:
         self.k = n_periods
         self.dt = period_hours
@@ -67,46 +77,60 @@ class BessLp:
         self._col = {
             name: np.arange(i * k, (i + 1) * k, dtype=np.int32) for i, name in enumerate(BLOCKS)
         }
-        n_col, n_row = len(BLOCKS) * k, 2 * k + 1
+        under, over = len(BLOCKS) * k, len(BLOCKS) * k + 1
+        n_col = len(BLOCKS) * k + 2
+        cycles_row, terminal_row, share0 = 2 * k, 2 * k + 1, 2 * k + 2
+        n_row = 3 * k + 2
 
         cost = np.zeros(n_col)
         cost[self._col["discharge"]] = degradation_eur_per_mwh * dt
         cost[self._col["long"]] = imbalance_penalty_eur_mwh
         cost[self._col["short"]] = imbalance_penalty_eur_mwh
+        cost[[under, over]] = terminal_penalty_eur_mwh
         lower = np.zeros(n_col)
         upper = np.full(n_col, inf)
         upper[self._col["charge"]] = asset.power_mw
         upper[self._col["discharge"]] = asset.power_mw
         lower[self._col["soc"]] = asset.soc_min_share * e
         upper[self._col["soc"]] = asset.soc_max_share * e
-        terminal = self._col["soc"][-1]
-        lower[terminal] = upper[terminal] = asset.terminal_soc_share * e
         upper[self._col["buy"]] = 0.0
         upper[self._col["sell"]] = 0.0
 
         row_lower = np.zeros(n_row)
         row_upper = np.zeros(n_row)
         row_lower[0] = row_upper[0] = asset.initial_soc_share * e
-        row_lower[2 * k] = -inf
-        row_upper[2 * k] = asset.max_cycles_per_day * e
+        row_lower[cycles_row] = -inf
+        row_upper[cycles_row] = asset.max_cycles_per_day * e
+        row_lower[terminal_row] = row_upper[terminal_row] = asset.terminal_soc_share * e
+        row_lower[share0:] = -inf
+        row_upper[share0:] = asset.power_mw
 
         entries: list[list[tuple[int, float]]] = [[] for _ in range(n_col)]
         for j in range(k):
-            soc_row, bal_row = j, k + j
-            entries[self._col["charge"][j]] = [(soc_row, -eta * dt), (bal_row, -dt)]
+            soc_row, bal_row, share_row = j, k + j, share0 + j
+            entries[self._col["charge"][j]] = [
+                (soc_row, -eta * dt),
+                (bal_row, -dt),
+                (share_row, 1.0),
+            ]
             entries[self._col["discharge"][j]] = [
                 (soc_row, dt / eta),
                 (bal_row, dt),
-                (2 * k, dt / eta),
+                (cycles_row, dt / eta),
+                (share_row, 1.0),
             ]
             soc_entries = [(soc_row, 1.0)]
             if j + 1 < k:
                 soc_entries.append((j + 1, -1.0))
+            else:
+                soc_entries.append((terminal_row, 1.0))
             entries[self._col["soc"][j]] = soc_entries
             entries[self._col["buy"][j]] = [(bal_row, 1.0)]
             entries[self._col["sell"][j]] = [(bal_row, -1.0)]
             entries[self._col["long"][j]] = [(bal_row, -1.0)]
             entries[self._col["short"][j]] = [(bal_row, 1.0)]
+        entries[under] = [(terminal_row, 1.0)]
+        entries[over] = [(terminal_row, -1.0)]
 
         lp = highspy.HighsLp()
         lp.num_col_ = n_col
@@ -128,6 +152,10 @@ class BessLp:
         self._slack_cols = np.concatenate([self._col["long"], self._col["short"]])
         self._penalty = imbalance_penalty_eur_mwh
         self._balance_rows = np.arange(k, 2 * k, dtype=np.int32)
+        self._cycles_row = cycles_row
+        self._cycles_cap = asset.max_cycles_per_day * e
+        self._locked_drawn = 0.0
+        self.locked = 0  # quarter-hours 0 .. locked - 1 are fixed
 
     def set_imbalance_prices(self, short_price: FloatArray, long_price: FloatArray) -> None:
         """Price imbalance instead of penalising it: a short MWh costs short_price, a long MWh
@@ -147,6 +175,35 @@ class BessLp:
         costs = np.full(2 * self.k, self._penalty)
         self._highs.changeColsCost(2 * self.k, self._slack_cols, costs)
 
+    def lock(
+        self, j: int, charge_mw: float, discharge_mw: float, position_mwh: float
+    ) -> tuple[float, float]:
+        """Fix quarter-hour j at what the battery did: its charge and discharge, and the
+        imbalance they leave against the (final) position. Quarter-hours lock in order.
+        Returns the charge and discharge locked (MW), clipped to the battery's power."""
+        if j != self.locked:
+            raise ValueError(f"quarter-hour {j} locked out of order (next is {self.locked})")
+        p = self.asset.power_mw
+        c = min(max(charge_mw, 0.0), p)
+        d = min(max(discharge_mw, 0.0), p)
+        if c + d > p:
+            scale = p / (c + d)
+            c, d = c * scale, d * scale
+        gap = self.dt * (d - c) - position_mwh  # long - short
+        col = self._col
+        cols = np.array(
+            [col["charge"][j], col["discharge"][j], col["long"][j], col["short"][j]],
+            dtype=np.int32,
+        )
+        values = np.array([c, d, max(gap, 0.0), max(-gap, 0.0)])
+        self._highs.changeColsBounds(4, cols, values, values)
+        self._locked_drawn += self.dt * d / self.asset.one_way_efficiency
+        # A past that already used more than the cycle budget must not make the LP infeasible.
+        cap = max(self._cycles_cap, self._locked_drawn + LOCK_TOL)
+        self._highs.changeRowBounds(self._cycles_row, -highspy.kHighsInf, cap)
+        self.locked += 1
+        return c, d
+
     def solve(
         self,
         *,
@@ -158,6 +215,7 @@ class BessLp:
         """Best plan given committed positions (net sold, MWh) and today's tradable prices."""
         h, k = self._highs, self.k
         limit = np.where(trade_limit_mwh > 0, trade_limit_mwh, 0.0)
+        limit[: self.locked] = 0.0
         prices = np.concatenate(
             [np.where(limit > 0, buy_price, 0.0), -np.where(limit > 0, sell_price, 0.0)]
         )
@@ -181,7 +239,8 @@ class BessLp:
         )
 
     def dispatch(self, position_mwh: FloatArray) -> Plan:
-        """Physical schedule for fixed positions: least imbalance, then least degradation."""
+        """Physical schedule for fixed positions: no trades, the cheapest way to follow them
+        under the current imbalance costs."""
         zeros = np.zeros(self.k)
         return self.solve(
             position_mwh=position_mwh, buy_price=zeros, sell_price=zeros, trade_limit_mwh=zeros

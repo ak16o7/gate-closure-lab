@@ -7,6 +7,7 @@ from typer.testing import CliRunner
 
 from gateclosure import __version__
 from gateclosure.cli import app
+from gateclosure.report.results import LAST_PHASE
 
 runner = CliRunner()
 
@@ -44,7 +45,14 @@ def test_record_phase_writes_results_json(tmp_path: Path) -> None:
 
 def test_record_phase_rejects_an_unknown_phase(tmp_path: Path) -> None:
     result = runner.invoke(
-        app, ["record-phase", "9", "complete", "--results-path", str(tmp_path / "r.json")]
+        app,
+        [
+            "record-phase",
+            str(LAST_PHASE + 1),
+            "complete",
+            "--results-path",
+            str(tmp_path / "r.json"),
+        ],
     )
     assert result.exit_code != 0
     assert not (tmp_path / "r.json").exists()
