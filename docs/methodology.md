@@ -9,7 +9,7 @@ How every number in this repository is produced. Parameters are read from `confi
 - **Canonical schema:** each trade gets UTC delivery times, its gate closure from `config/markets/*.yaml`, minutes to gate closure, and flags for cross-border, ES-PT and same-agent trades ([SPEC](SPEC.md), section 3.1). Units are in column names.
 - **Time:** OMIE prints local times without a fold marker. In the repeated autumn hour a timestamp is resolved by feasibility (contract opening ≤ t ≤ gate closure); if both folds are feasible the trade is flagged ambiguous and left out of time-sensitive statistics. Counts are in [reports/qa.md](../reports/qa.md).
 - **Unit of `Cantidad`:** MW, confirmed against OMIE's published continuous totals (QA report, section 11).
-- **Validation anchor:** golden tests rebuild OMIE's published per-period VWAP, maximum and minimum from the trades.
+- **Validation anchor:** golden tests rebuild OMIE's published per-period VWAP, maximum and minimum from the trades. They need OMIE's raw files, which are never committed, so they run after `make data` and are skipped on a fresh clone and in CI.
 
 ## Indices
 

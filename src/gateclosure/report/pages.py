@@ -767,7 +767,8 @@ def methodology(ctx: PageContext) -> str:
         "- **Unit of `Cantidad`:** MW, confirmed against OMIE's published continuous totals "
         "(QA report, section 11).",
         "- **Validation anchor:** golden tests rebuild OMIE's published per-period VWAP, "
-        "maximum and minimum from the trades.",
+        "maximum and minimum from the trades. They need OMIE's raw files, which are never "
+        "committed, so they run after `make data` and are skipped on a fresh clone and in CI.",
         "",
         "## Indices",
         "",
