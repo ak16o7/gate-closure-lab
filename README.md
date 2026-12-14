@@ -122,7 +122,7 @@ Rendered from `config/assets/` and `config/backtest/`; edit the configuration, n
 
 ## Documents
 
-- [Desk memo](docs/desk_memo.md): five findings, each with its trading implication, size and caveat.
+- [Desk memo](docs/desk_memo.md): six findings, each with its trading implication, size and caveat.
 - [Methodology](docs/methodology.md): data, indices, statistics, backtest and flow.
 - [Limitations](docs/limitations.md): what the data and models cannot show.
 - [Porting to Germany](docs/porting_to_germany.md): the DE-LU market spec, the EPEX adapter and the quarter-hour ledger.

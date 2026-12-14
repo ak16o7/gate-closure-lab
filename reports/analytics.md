@@ -263,6 +263,36 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 - Slopes: OLS of ID3_gct - DA on one revision at a time over the whole window. R²: OLS on demand, wind and solar revisions, refitted for each month on all earlier months (first test month after 2 training months), scored against a zero forecast (ID3_gct = DA) and against the training mean.
 - Bins in the chart group contracts by residual-load revision; each point is the bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.
 
+## H. The outside option: imbalance settlement against closing late
+
+### 10. Staying open into imbalance settlement cost 14.3 €/MWh short and 17.5 €/MWh long against closing at ID1_gct, yet it was the cheaper choice in 33% and 29% of quarter-hours
+
+![Staying open into imbalance settlement cost 14.3 €/MWh short and 17.5 €/MWh long against closing at ID1_gct, yet it was the cheaper choice in 33% and 29% of quarter-hours](figures/outside_option.png)
+
+*2025-10-01 to 2026-09-10 · N = 345 delivery days · quarter-hours with ID1_gct and REE imbalance prices*
+
+**Trading implication.** Close the position before gate closure: on average the imbalance price is worse than the late continuous price in both directions, most for a short position at 16:00 (28.1 €/MWh) and for a long one at 19:00 (28.1 €/MWh); the tail, not the mean, is the risk of being caught open.
+
+| Statistic | Value | 95% CI | N | Window |
+|---|---|---|---|---|
+| Mean short imbalance price - ID1_gct, €/MWh | 14.33 | 12.77 to 15.87 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Median of the same, €/MWh | 10.23 | 9.05 to 11.31 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 95th percentile, €/MWh | 79.11 | 75.52 to 82.46 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 5th percentile, €/MWh | -41.70 | -45.08 to -38.63 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Share of quarter-hours where staying short was cheaper | 32.9% | 31.2% to 34.6% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Mean ID1_gct - long imbalance price, €/MWh | 17.54 | 16.15 to 18.95 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Median of the same, €/MWh | 13.37 | 11.87 to 15.02 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 95th percentile, €/MWh | 79.17 | 75.82 to 81.94 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| 5th percentile, €/MWh | -39.42 | -42.47 to -36.76 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Share of quarter-hours where staying long paid more | 29.1% | 27.7% to 30.5% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Mean short price - long price, €/MWh | 31.86 | 30.63 to 33.06 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Share of quarter-hours with one single price | 26.2% | 25.2% to 27.1% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| Share of priced quarter-hours with ID1_gct | 99.6% | 99.4% to 99.8% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+
+- A position still open at gate closure is settled at REE's imbalance price for its 15-minute settlement period (e·sios 686 for a long position, 687 for a short one; QA report, section 18). Closing it instead in the last hour before gate closure is priced at ID1_gct, the VWAP of that hour.
+- Staying short costs short price - ID1_gct per MWh; staying long costs ID1_gct - long price. The two add up to the gap between the short and the long price, zero when a single price applies. Quarter-hour contracts only, one per settlement period.
+- Both are ex post: at gate closure the imbalance price is not yet known. Closing late also pays the half-spread and any fee, left out here; the backtest's execution cost is in reports/backtest.md.
+
 ## Settings
 
 From `config/analytics.yaml`:

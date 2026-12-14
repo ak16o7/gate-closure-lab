@@ -25,7 +25,7 @@ How every number in this repository is produced. Parameters are read from `confi
 
 ## Microstructure analytics
 
-Term structure of volume and price variability against minutes to gate closure; gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); the continuous market around the IDA halts; cross-border coupling; concentration of agent volume (HHI, published only as aggregates); with e·sios, how far REE's forecast revisions (H+3 - D+1, residual load = demand - wind - solar) explain ID3_gct - DA, walk-forward like the efficiency model. Details: [reports/analytics.md](../reports/analytics.md).
+Term structure of volume and price variability against minutes to gate closure; gate-closure-relative indices; efficiency (does the price path predict ID3_gct?); the continuous market around the IDA halts; cross-border coupling; concentration of agent volume (HHI, published only as aggregates); with e·sios, how far REE's forecast revisions (H+3 - D+1, residual load = demand - wind - solar) explain ID3_gct - DA, walk-forward like the efficiency model, and the outside option: per quarter-hour, the short imbalance price - ID1_gct (what staying short cost against buying late) and ID1_gct - the long imbalance price (what staying long cost against selling late). Details: [reports/analytics.md](../reports/analytics.md).
 
 ## Backtest
 

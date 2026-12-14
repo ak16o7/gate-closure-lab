@@ -1,4 +1,4 @@
-# Desk memo: five findings
+# Desk memo: six findings
 
 For heads of intraday desks and battery optimisers. Each finding gives the trading implication, its size with a 95% day-block bootstrap interval, N and window, and the caveat that matters most. Generated from `reports/results.json`; details in the reports linked from the [README](../README.md).
 
@@ -36,3 +36,10 @@ For heads of intraday desks and battery optimisers. Each finding gives the tradi
 - **Trading implication.** Quote tighter to solar flow and wider, or skewed, to cross-border flow near gate closure.
 - **Size.** Counterparties outside MIBEL (via SIDC): +0.84 €/MWh (95% CI +0.76 to +0.92; N = 539 delivery days, 2025-03-19 to 2026-09-10). Solar units selling: -0.86 €/MWh (95% CI -1.03 to -0.71; N = 539 delivery days, 2025-03-19 to 2026-09-10).
 - **Caveat.** Markouts are gross of costs and defined only where the contract trades near t + h; they say who gained, not why.
+
+### 6. Missing gate closure is expensive on average, but not always
+
+- **Finding.** Against closing in the last hour before gate closure (ID1_gct), a position left open into imbalance settlement paid more whether it was short or long; staying open was still the cheaper choice in 32.9% (short) and 29.1% (long) of quarter-hours.
+- **Trading implication.** Treat imbalance settlement as a costly outside option, not a free fallback: the deadline is hard, and the risk of being caught open sits in the tail (95th percentile 79.11 €/MWh short, 79.17 €/MWh long).
+- **Size.** Staying short: 14.33 €/MWh (95% CI 12.77 to 15.87; N = 345 delivery days, 2025-10-01 to 2026-09-10). Staying long: 17.54 €/MWh (95% CI 16.15 to 18.95; N = 345 delivery days, 2025-10-01 to 2026-09-10).
+- **Caveat.** Ex post: the imbalance price is not known at gate closure. Closing late also pays the half-spread and fees (B3 paid 1.69 €/MWh); recent months' imbalance prices are still provisional.
