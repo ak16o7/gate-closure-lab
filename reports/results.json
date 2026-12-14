@@ -3019,6 +3019,44 @@
         "start": "2025-10-01"
       }
     },
+    "backtest.b2.fill_vs_id1_gct_eur_mwh": {
+      "ci": {
+        "high": 1.7778045250912367,
+        "level": 0.95,
+        "low": 1.6417544128123593,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B2: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
+      "unit": "EUR/MWh",
+      "value": 1.7072664021886346,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b2.fill_vs_window_eur_mwh": {
+      "ci": {
+        "high": 0.0,
+        "level": 0.95,
+        "low": 0.0,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "unit": "EUR/MWh",
+      "value": 0.0,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
     "backtest.b2.imbalance_cost_eur_per_day": {
       "ci": {
         "high": 1.1958923555019967,
@@ -3297,6 +3335,44 @@
         "start": "2025-10-01"
       }
     },
+    "backtest.b3.fill_vs_id1_gct_eur_mwh": {
+      "ci": {
+        "high": 1.510772212941383,
+        "level": 0.95,
+        "low": 1.2416482745262698,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
+      "unit": "EUR/MWh",
+      "value": 1.3766511214741344,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3.fill_vs_window_eur_mwh": {
+      "ci": {
+        "high": 0.3093026973137816,
+        "level": 0.95,
+        "low": 0.12722143507450553,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "unit": "EUR/MWh",
+      "value": 0.2173770183649841,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
     "backtest.b3.imbalance_cost_eur_per_day": {
       "ci": {
         "high": 15.4799921579036,
@@ -3518,6 +3594,101 @@
         "start": "2025-10-01"
       }
     },
+    "backtest.b3_exp.execution_cost_eur_per_mwh": {
+      "ci": {
+        "high": 1.7158376191993134,
+        "level": 0.95,
+        "low": 1.6210011362043366,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: fill price against the mark at decision time, plus the fee, per MWh traded.",
+      "unit": "EUR/MWh",
+      "value": 1.6688352018021158,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.fill_rate": {
+      "ci": {
+        "high": 0.13626793922165992,
+        "level": 0.95,
+        "low": 0.13000316941005263,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: filled / ordered energy in the continuous market.",
+      "unit": "share",
+      "value": 0.13313290699527336,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.fill_share_last_60min": {
+      "ci": {
+        "high": 0.21678900214262592,
+        "level": 0.95,
+        "low": 0.2055200641589503,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: share of filled energy within 60 min of gate closure.",
+      "unit": "share",
+      "value": 0.211160753974865,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.fill_vs_id1_gct_eur_mwh": {
+      "ci": {
+        "high": 1.678227854157593,
+        "level": 0.95,
+        "low": 1.3822427804084325,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
+      "unit": "EUR/MWh",
+      "value": 1.5293639597062005,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.fill_vs_window_eur_mwh": {
+      "ci": {
+        "high": 0.34348289374434926,
+        "level": 0.95,
+        "low": 0.15298483665168816,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "unit": "EUR/MWh",
+      "value": 0.24909001731548028,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
     "backtest.b3_exp.imbalance_cost_eur_per_day": {
       "ci": {
         "high": 1292.6319193150887,
@@ -3646,6 +3817,25 @@
       "note": "B3_EXP: energy discharged to the grid per day.",
       "unit": "MWh/day",
       "value": 35.14729510471922,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b3_exp.traded_mwh_per_day": {
+      "ci": {
+        "high": 262.31732010869564,
+        "level": 0.95,
+        "low": 248.6652545289855,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3_EXP: energy traded after day-ahead, both sides.",
+      "unit": "MWh/day",
+      "value": 255.36506521739128,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -3867,6 +4057,44 @@
       "note": "B4_M2: share of filled energy within 60 min of gate closure.",
       "unit": "share",
       "value": 0.2893813208053395,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m2.fill_vs_id1_gct_eur_mwh": {
+      "ci": {
+        "high": 0.11602057291477119,
+        "level": 0.95,
+        "low": -0.3200573928992676,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M2: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
+      "unit": "EUR/MWh",
+      "value": -0.09866708362556047,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m2.fill_vs_window_eur_mwh": {
+      "ci": {
+        "high": -2.796396898512461,
+        "level": 0.95,
+        "low": -3.0479496388121126,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "unit": "EUR/MWh",
+      "value": -2.9183054764666383,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4126,6 +4354,44 @@
       "note": "B4_M3: share of filled energy within 60 min of gate closure.",
       "unit": "share",
       "value": 0.4083794914660156,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m3.fill_vs_id1_gct_eur_mwh": {
+      "ci": {
+        "high": 0.2019372704777995,
+        "level": 0.95,
+        "low": -0.1680286266671797,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M3: side x (ID1_gct - fill price), per MWh filled in contracts with an ID1_gct. Positive: the price moved the way the variant traded, by more than the fill cost. Ex post.",
+      "unit": "EUR/MWh",
+      "value": 0.01830818000390858,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.b4_m3.fill_vs_window_eur_mwh": {
+      "ci": {
+        "high": -2.015292715904834,
+        "level": 0.95,
+        "low": -2.243512764466346,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B4_M3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "unit": "EUR/MWh",
+      "value": -2.126048772675822,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -4518,7 +4784,7 @@
     },
     "backtest.qa.max_accounting_error_eur": {
       "ci": null,
-      "n": 8280,
+      "n": 8970,
       "n_counts": "benchmark-days",
       "note": "Largest gap, over every benchmark and day, between cash and fees summed from the trade rows and the running totals.",
       "unit": "EUR",
@@ -4530,7 +4796,7 @@
     },
     "backtest.qa.max_schedule_error_mwh": {
       "ci": null,
-      "n": 8280,
+      "n": 8970,
       "n_counts": "benchmark-days",
       "note": "Largest gap, over every benchmark, day and quarter-hour, between the physical schedule and the net position plus residual imbalance.",
       "unit": "MWh",
@@ -4775,6 +5041,82 @@
       "note": "B3 - B0 with fee_eur_mwh_per_side = 0.3 (B0 changes only with asset settings).",
       "unit": "EUR/MW/yr",
       "value": 21007.651227125083,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.half_spread_scale.1p5.b3_eur_per_mw_year": {
+      "ci": {
+        "high": 90440.04029894611,
+        "level": 0.95,
+        "low": 82910.5947676599,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 with half_spread_scale = 1.5.",
+      "unit": "EUR/MW/yr",
+      "value": 86659.8390775898,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.half_spread_scale.1p5.b3_minus_b0_eur_per_mw_year": {
+      "ci": {
+        "high": 21762.25691285354,
+        "level": 0.95,
+        "low": 19066.780641530375,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 - B0 with half_spread_scale = 1.5 (B0 changes only with asset settings).",
+      "unit": "EUR/MW/yr",
+      "value": 20400.779719073667,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.half_spread_scale.2.b3_eur_per_mw_year": {
+      "ci": {
+        "high": 88115.6468118545,
+        "level": 0.95,
+        "low": 80673.31715434363,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 with half_spread_scale = 2.",
+      "unit": "EUR/MW/yr",
+      "value": 84384.8212601304,
+      "window": {
+        "end": "2026-09-10",
+        "start": "2025-10-01"
+      }
+    },
+    "backtest.sensitivity.half_spread_scale.2.b3_minus_b0_eur_per_mw_year": {
+      "ci": {
+        "high": 19417.24049711289,
+        "level": 0.95,
+        "low": 16833.891858851344,
+        "method": "block_bootstrap_by_delivery_day",
+        "n_resamples": 2000,
+        "seed": 20261209
+      },
+      "n": 345,
+      "n_counts": "delivery days",
+      "note": "B3 - B0 with half_spread_scale = 2 (B0 changes only with asset settings).",
+      "unit": "EUR/MW/yr",
+      "value": 18125.761901614285,
       "window": {
         "end": "2026-09-10",
         "start": "2025-10-01"
@@ -8537,7 +8879,7 @@
       "updated_on": "2026-12-14"
     },
     "8": {
-      "note": "B3_EXP: decisions price an open position at its expected imbalance premium from earlier days only. It leaves 17 MWh/day open and earns 6.4k EUR/MW/yr less than B3, mostly through price moves before gate closure; make all now runs the sensitivities.",
+      "note": "B3_EXP: decisions price an open position at its expected imbalance premium from earlier days only; it earns 6.4k EUR/MW/yr less than B3, mostly through price moves before gate closure. Added fill markouts against the tape and a half-spread sensitivity (x1.5, x2); make all runs the sensitivities.",
       "status": "complete",
       "updated_on": "2026-12-14"
     }

@@ -1,5 +1,7 @@
 # Gate Closure Lab
 
+[![CI](https://github.com/ak16o7/gate-closure-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/ak16o7/gate-closure-lab/actions/workflows/ci.yml)
+
 Gate Closure Lab replays every trade of the Iberian continuous intraday market (OMIE, SIDC) to measure what a 10 MW / 20 MWh battery earns there after realistic execution: with taker fills it earns 89.6k €/MW/yr, while naive fills (all at the window VWAP, no size limit) would report 145.2k.
 
 The thesis: continuous intraday is not a forecasting problem. It is a sequential decision problem with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is market-agnostic: German EPEX trades map onto the same schema through an adapter.
@@ -58,7 +60,7 @@ Details: [reports/flow.md](reports/flow.md).
 
 ## Reproduce in three commands
 
-After `make setup` (uv and pre-commit):
+After `git clone https://github.com/ak16o7/gate-closure-lab` and `make setup` (uv and pre-commit):
 
 ```
 make data     # download OMIE's public files (polite, cached), build the store, QA
@@ -123,7 +125,7 @@ Rendered from `config/assets/` and `config/backtest/`; edit the configuration, n
 | Order rule | re-solve the LP each step; send the change only if it beats doing nothing by more than 2 EUR after costs | `config/backtest/default.yaml` (`strategy`) |
 | Imbalance | LP penalty 10,000 EUR/MWh; settled residual at REE's published imbalance prices per 15 min (e·sios: a long position receives the up price, a short one pays the down price, P.O. 14.4); where none is published, a proxy: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh | `config/backtest/default.yaml` (`strategy`, `settlement`) |
 | Expected-imbalance variant (B3_EXP) | B3 whose decisions price an open position at the mark ± its expected imbalance premium against the late price (id1_gct), by local delivery hour, from the 90 delivery days ending 2 days before the day traded, floored at 0 EUR/MWh; dispatch and settlement as B3 | `config/backtest/default.yaml` (`sensitivities`) |
-| Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8 | `config/backtest/default.yaml` (`sensitivities`) |
+| Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8; half-spread x 1 / 1.5 / 2 | `config/backtest/default.yaml` (`sensitivities`) |
 <!-- backtest-assumptions:end -->
 
 ## Documents

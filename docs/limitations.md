@@ -2,7 +2,7 @@
 
 Stated bluntly, so nobody has to find them.
 
-1. **No order book.** OMIE publishes trades, not orders. Spreads are estimated from trade-to-trade price changes, and every fill model (M0-M3) is an assumption about how an order would have met the tape. Nothing here can say who was the aggressor. Taker fills filled 13.3% of ordered energy (95% CI 13.0% to 13.6%).
+1. **No order book.** OMIE publishes trades, not orders. Spreads are estimated from trade-to-trade price changes, and every fill model (M0-M3) is an assumption about how an order would have met the tape. Nothing here can say who was the aggressor. Taker fills filled 13.3% of ordered energy (95% CI 13.0% to 13.6%). B3's fills end 1.38 €/MWh better than ID1_gct after costs (95% CI 1.24 to 1.51); without the book that cannot be split into price reversion and bid-ask bounce, so the half-spread is stressed: at 2 times the estimate, B3 - B0 is 18.1k €/MW/yr.
 2. **Ex-post auction legs.** B0 and B1 trade the day-ahead and intraday auctions as price takers at the realised clearing prices. No bid could do exactly that.
 3. **The unit of `Cantidad`.** Settled as MW: OMIE's published totals match the summed quantities with a pooled ratio of 1.0004 over 576 quarter-hours. Single quarter-hours differ by a few tenths of a MW for undocumented reasons.
 4. **The cross-border interpretation.** OMIE's file names no counterparty outside MIBEL: such a side has agent, unit and zone all blank. Rebuilt that way, the store matches OMIE's published export, import and internal volumes to within 0.03 GWh (1 month checked; QA report, section 17). Which foreign zone the counterparty is in stays unknown, and flows are not checked against ENTSO-E data. Cross-border trades carry 48.1% of volume.

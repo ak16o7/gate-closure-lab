@@ -70,6 +70,19 @@ B3 - B5 = 3.3k EUR/MW/yr (95% CI 0.9k to 5.9k), so B5 is not an upper bound here
 | B2 energy traded after day-ahead (MWh/day) | 1,104.43 | 1,074.74 to 1,134.12 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | B3 execution cost incl. fee (EUR/MWh) | 1.69 | 1.64 to 1.74 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 
+## Where the continuous value comes from
+
+B3 pays 1.69 EUR/MWh against the mark (half-spread, impact and fee). Measured against the tape that followed, as side x (reference - fill price) per MWh filled, its fills come to 0.22 EUR/MWh against the VWAP of the trades printed in the fill window and 1.38 EUR/MWh against the contract's ID1_gct. These are ex post measures, never decision inputs. The price kept moving the way B3 traded, so a fill was worth more at gate closure than it cost. Repeated over 279 MWh traded a day against 35 MWh of physical throughput, this is where B3's continuous value comes from, and why B3 can beat B5, which trades each contract once at ID3_gct. Trade data cannot split this into reversion of prices that overshot and bid-ask bounce (a mark sitting at the bid when the LP buys, so the true offer was a full spread away); with no order book, the half-spread is the assumption to stress. At 2 times the estimated half-spread, B3 - B0 is 18.1k EUR/MW/yr (95% CI 16.8k to 19.4k) against 23.4k at the estimate.
+
+| Statistic | Value | 95% CI | N | Window |
+|---|---|---|---|---|
+| B3 cost against the mark, incl. fee (EUR/MWh) | 1.69 | 1.64 to 1.74 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B3 fill against the fill window's VWAP (EUR/MWh) | 0.22 | 0.13 to 0.31 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B3 fill against ID1_gct (EUR/MWh) | 1.38 | 1.24 to 1.51 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| M2 (passive) fill against ID1_gct (EUR/MWh) | -0.10 | -0.32 to 0.12 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| M3 (hybrid) fill against ID1_gct (EUR/MWh) | 0.02 | -0.17 to 0.20 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| M0 (naive) fill against ID1_gct (EUR/MWh) | 1.71 | 1.64 to 1.78 | 345 delivery days | 2025-10-01 to 2026-09-10 |
+
 ## Sensitivities
 
 One setting at a time around the defaults; everything else as in the assumptions table. B0 changes only with the asset settings (duration, fee, degradation).
@@ -85,6 +98,9 @@ One setting at a time around the defaults; everything else as in the assumptions
 | Fee (EUR/MWh per side) | 0 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
 | Fee (EUR/MWh per side) | 0.1 | 88.6k | 84.7k to 92.4k | 22.5k | 21.1k to 24.0k |
 | Fee (EUR/MWh per side) | 0.3 | 86.6k | 82.7k to 90.4k | 21.0k | 19.6k to 22.4k |
+| Half-spread (x the estimate) | 1 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
+| Half-spread (x the estimate) | 1.5 | 86.7k | 82.9k to 90.4k | 20.4k | 19.1k to 21.8k |
+| Half-spread (x the estimate) | 2 | 84.4k | 80.7k to 88.1k | 18.1k | 16.8k to 19.4k |
 | Participation cap π | 0.05 | 85.7k | 81.8k to 89.5k | 19.4k | 18.3k to 20.6k |
 | Participation cap π | 0.1 (default) | 89.6k | 85.8k to 93.5k | 23.4k | 21.9k to 24.8k |
 | Participation cap π | 0.25 | 91.8k | 87.9k to 95.7k | 25.5k | 23.8k to 27.2k |
@@ -154,4 +170,4 @@ The Roll estimator itself prices 42.5% of the tradable contract-steps; the rest 
 | Order rule | re-solve the LP each step; send the change only if it beats doing nothing by more than 2 EUR after costs | `config/backtest/default.yaml` (`strategy`) |
 | Imbalance | LP penalty 10,000 EUR/MWh; settled residual at REE's published imbalance prices per 15 min (e·sios: a long position receives the up price, a short one pays the down price, P.O. 14.4); where none is published, a proxy: short pays max(DA, ID1_gct) + 20, long receives min(DA, ID1_gct) - 20 EUR/MWh | `config/backtest/default.yaml` (`strategy`, `settlement`) |
 | Expected-imbalance variant (B3_EXP) | B3 whose decisions price an open position at the mark ± its expected imbalance premium against the late price (id1_gct), by local delivery hour, from the 90 delivery days ending 2 days before the day traded, floored at 0 EUR/MWh; dispatch and settlement as B3 | `config/backtest/default.yaml` (`sensitivities`) |
-| Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8 | `config/backtest/default.yaml` (`sensitivities`) |
+| Sensitivities | π 0.05 / 0.1 / 0.25; Δ 5 / 15 / 60 min; duration 1 / 2 / 4 h; fee 0 / 0.1 / 0.3; degradation 0 / 4 / 8; half-spread x 1 / 1.5 / 2 | `config/backtest/default.yaml` (`sensitivities`) |
