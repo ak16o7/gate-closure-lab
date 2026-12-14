@@ -45,7 +45,7 @@ from gateclosure.strategy.runner import (
     select_benchmarks,
     sensitivity_variants,
 )
-from synthetic_analytics import AGENTS, build_analytics_store
+from synthetic_analytics import AGENTS, build_analytics_store, write_imbalance_prices
 from synthetic_day import EDGES, synthetic_day
 
 CONFIG = Path(__file__).resolve().parents[1] / "config"
@@ -458,6 +458,7 @@ def backtest_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("backtest")
     store = root / "store"
     build_analytics_store(store, SPEC, FIRST, LAST, seed=11)
+    write_imbalance_prices(store, FIRST, LAST, long_price=20.0, short_price=150.0)
     config = root / "config"
     shutil.copytree(CONFIG, config)
     (config / "data.yaml").write_text(
@@ -510,6 +511,12 @@ def test_cli_writes_report_metrics_tables_replay_and_readme(backtest_run: Path) 
     for bench in ("b0", "b1", "b2", "b3", "b4_m2", "b4_m3", "b5"):
         assert f"backtest.{bench}.eur_per_mw_year" in published
     assert "backtest.capture_ratio_b3_over_b5" in published
+    split = [
+        published[f"backtest.b3_exp_minus_b3{part}_eur_per_mw_year"]["value"]
+        for part in ("", ".imbalance_premium", ".trading_at_late")
+    ]
+    assert split[0] == pytest.approx(split[1] + split[2])  # the two parts add up
+    assert "## Imbalance at its expected cost (B3_EXP)" in md
     assert any(k.startswith("backtest.sensitivity.") for k in published)
     for key, m in published.items():
         assert m["n"] >= 1, key

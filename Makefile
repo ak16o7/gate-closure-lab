@@ -62,6 +62,8 @@ flow:
 report:
 	$(CLI) report $(if $(IMAGES),--images,)
 
-# Target-specific values propagate to prerequisites: the full run backtests every benchmark.
+# Target-specific values propagate to prerequisites: the full run backtests every benchmark
+# and every sensitivity, as the published results do.
 all: BENCH := all
+all: SENS := 1
 all: data analytics backtest flow report

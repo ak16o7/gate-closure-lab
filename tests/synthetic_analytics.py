@@ -13,10 +13,12 @@ import numpy as np
 import polars as pl
 
 from gateclosure.analytics.prepare import halt_events
+from gateclosure.ingest.esios import VALUE_COLUMNS
 from gateclosure.spec import MarketSpec
 from gateclosure.store import (
     CONT_PRICES,
     DAY_AHEAD,
+    ESIOS,
     INTRADAY_AUCTIONS,
     save_sessions_index,
     write_session_trades,
@@ -136,3 +138,31 @@ def build_analytics_store(
     write_table(_price_table(contracts), store_dir, CONT_PRICES)
     write_table(_price_table(da_rows), store_dir, DAY_AHEAD)
     write_table(_price_table(ida_rows), store_dir, INTRADAY_AUCTIONS)
+
+
+def write_imbalance_prices(
+    store: Path, first: dt.date, last: dt.date, long_price: float, short_price: float
+) -> None:
+    """Constant e·sios imbalance prices (686 long receives, 687 short pays) every 15 min."""
+    lo = dt.datetime.combine(first, dt.time(), tzinfo=MADRID).astimezone(dt.UTC)
+    hi = dt.datetime.combine(last + dt.timedelta(days=1), dt.time(), tzinfo=MADRID).astimezone(
+        dt.UTC
+    )
+    stamps = pl.datetime_range(lo, hi, "15m", closed="left", eager=True, time_zone="UTC")
+    frames = [
+        pl.DataFrame(
+            {
+                "indicator": name,
+                "indicator_id": indicator_id,
+                "ts_utc": stamps,
+                "geo_id": 8741,
+                "geo_name": "synthetic",
+                "value": value,
+            }
+        ).cast(dict(VALUE_COLUMNS))  # type: ignore[arg-type]
+        for name, indicator_id, value in (
+            ("imbalance_long", 686, long_price),
+            ("imbalance_short", 687, short_price),
+        )
+    ]
+    write_table(pl.concat(frames), store, ESIOS)

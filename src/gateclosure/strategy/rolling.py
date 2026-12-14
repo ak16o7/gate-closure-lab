@@ -23,6 +23,9 @@ EPS_MWH = 1e-7
 BoolArray = NDArray[np.bool_]
 AUCTIONS = ("IDA1", "IDA2", "IDA3")
 KINDS = ("day_ahead", "auctions", "continuous", "perfect_foresight")
+# How a continuous variant's decisions price an open position: the LP penalty (imbalance only
+# where nothing else is feasible) or its expected cost (DayInput.imbalance_*_premium).
+IMBALANCE_MODES = ("penalty", "expected")
 
 
 @dataclass(frozen=True)
@@ -35,10 +38,15 @@ class Variant:
     fill_model: str = ""
     participation_cap: float = 0.10
     step_minutes: int = 15
+    imbalance: str = "penalty"
 
     def __post_init__(self) -> None:
         if self.kind not in KINDS:
             raise ValueError(f"unknown kind {self.kind!r}")
+        if self.imbalance not in IMBALANCE_MODES:
+            raise ValueError(f"unknown imbalance mode {self.imbalance!r}")
+        if self.imbalance != "penalty" and self.kind != "continuous":
+            raise ValueError("only a continuous variant can price imbalance at its expected cost")
         if self.kind == "continuous" and not self.fill_model:
             raise ValueError("a continuous variant needs a fill model")
 
@@ -90,6 +98,11 @@ class DayResult:
     imbalance_cost_eur: float
     imbalance_mwh: float
     imbalance_proxy_mwh: float  # part of imbalance_mwh settled at the proxy
+    # Imbalance cost against closing at the late price (ID1_gct, else day-ahead): what the
+    # residual imbalance cost beyond its value at that price, EUR.
+    imbalance_vs_late_eur: float
+    # The same, as the decisions expected it (premiums x MWh); 0 without premiums.
+    imbalance_expected_eur: float
     discharge_mwh: float
     cycles: float
     traded_mwh: float  # continuous or auction trades after day-ahead, both sides
@@ -162,11 +175,14 @@ def decide(
     cfg: BacktestConfig,
     hold: bool,
     notrade_objective: float | None,
+    expected: tuple[FloatArray, FloatArray] | None = None,
 ) -> tuple[list[Order], float | None]:
     """Orders at step s, from the market state at t (trades before t) and current positions.
 
     Returns the orders and the objective of holding the current positions (cached by the
-    caller until a fill changes them).
+    caller until a fill changes them). With `expected` (premiums of staying short and long,
+    per contract), an open position is priced at the mark plus or minus its premium instead
+    of the penalty; the marks move every step, so nothing is cached then.
     """
     t = int(state.steps_us[s])
     if hold or t < day.open_us:
@@ -175,6 +191,11 @@ def decide(
     tradable = tradable_now(day, state, s, cfg)
     if not tradable.any():
         return [], notrade_objective
+    if expected is not None:
+        base = np.where(np.isfinite(mark), mark, day.da_price)
+        short_premium, long_premium = expected
+        lp.set_imbalance_prices(base + short_premium, base - long_premium)
+        notrade_objective = None
     cost = np.where(tradable, half, 0.0) + asset.fee_eur_mwh_per_side
     m = np.where(tradable, mark, 0.0)
     plan = lp.solve(
@@ -239,13 +260,19 @@ def continuous(
     hold = halted(day, state.steps_us)
     edges = cfg.report.fill_bucket_edges_minutes
     notrade: float | None = None
+    expected = None
+    short_p, long_p = day.imbalance_short_premium, day.imbalance_long_premium
+    if variant.imbalance == "expected" and short_p is not None and long_p is not None:
+        # A day without an estimate (no earlier published prices) is traded like B3:
+        # with nothing to price an open position at, it closes every position it can.
+        expected = (short_p, long_p)
     for s in range(state.n_steps):
         if not hold[s] and state.steps_us[s] >= day.open_us:
             live = tradable_now(day, state, s, cfg)
             log.priced_cells += int(live.sum())
             log.roll_cells += int((live & state.roll_defined[s]).sum())
         orders, notrade = decide(
-            lp, day, state, s, ledger.position, asset, cfg, bool(hold[s]), notrade
+            lp, day, state, s, ledger.position, asset, cfg, bool(hold[s]), notrade, expected
         )
         filled_any = False
         for order in orders:
@@ -317,12 +344,25 @@ def imbalance_prices(
 def settle(
     day: DayInput, ledger: Ledger, lp: BessLp, asset: AssetConfig, cfg: BacktestConfig
 ) -> tuple[Plan, dict[str, float]]:
-    """Dispatch the battery against the final positions and settle the residual imbalance."""
+    """Dispatch the battery against the final positions and settle the residual imbalance.
+
+    The battery follows its positions as closely as it physically can (the penalty again,
+    whatever priced the decisions): imbalance is accepted where unavoidable, never sought.
+    """
+    lp.set_imbalance_penalty()
     plan = lp.dispatch(ledger.position)
     dt_h = day.period_hours
     short_price, long_price, short_proxy, long_proxy = imbalance_prices(day, cfg)
     imbalance_cost = float(plan.short_mwh @ short_price - plan.long_mwh @ long_price)
     proxy_mwh = float(plan.short_mwh @ short_proxy + plan.long_mwh @ long_proxy)
+    late = np.where(np.isfinite(day.id1_gct), day.id1_gct, day.da_price)
+    vs_late = float(plan.short_mwh @ (short_price - late) + plan.long_mwh @ (late - long_price))
+    expected = 0.0
+    if day.imbalance_short_premium is not None and day.imbalance_long_premium is not None:
+        expected = float(
+            plan.short_mwh @ day.imbalance_short_premium
+            + plan.long_mwh @ day.imbalance_long_premium
+        )
     discharge = float(plan.discharge_mw.sum() * dt_h)
     degradation = asset.degradation_eur_per_mwh_discharged * discharge
     cash = float(ledger.cash.sum())
@@ -346,6 +386,8 @@ def settle(
         "imbalance_cost_eur": imbalance_cost,
         "imbalance_mwh": float(plan.long_mwh.sum() + plan.short_mwh.sum()),
         "imbalance_proxy_mwh": proxy_mwh,
+        "imbalance_vs_late_eur": vs_late,
+        "imbalance_expected_eur": expected,
         "discharge_mwh": discharge,
         "cycles": float(
             plan.discharge_mw.sum() * dt_h / asset.one_way_efficiency / asset.energy_mwh
@@ -409,6 +451,8 @@ def run_variant(
         imbalance_cost_eur=totals["imbalance_cost_eur"],
         imbalance_mwh=totals["imbalance_mwh"],
         imbalance_proxy_mwh=totals["imbalance_proxy_mwh"],
+        imbalance_vs_late_eur=totals["imbalance_vs_late_eur"],
+        imbalance_expected_eur=totals["imbalance_expected_eur"],
         discharge_mwh=totals["discharge_mwh"],
         cycles=totals["cycles"],
         traded_mwh=traded - (0.0 if variant.kind == "perfect_foresight" else after_da),

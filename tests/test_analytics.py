@@ -1,6 +1,6 @@
 """Phase 2 analytics: unit tests per module, the no-look-ahead property, and an end-to-end run.
 
-The no-look-ahead rule (CLAUDE.md rule 1) is enforced by truncation invariance: features at
+The no-look-ahead rule (the first ground rule) is enforced by truncation invariance: features at
 decision time t must not change when every trade at or after t is deleted, altered or added.
 """
 
@@ -27,7 +27,6 @@ from gateclosure.analytics.prepare import contract_calendar, halt_events
 from gateclosure.analytics.report import build_charts, gate_closure_lead
 from gateclosure.analytics.summary import DayWindow, ratio, skill, slope
 from gateclosure.cli import app
-from gateclosure.ingest.esios import VALUE_COLUMNS
 from gateclosure.report.results import load_results
 from gateclosure.spec import load_market_spec
 from gateclosure.stats.bootstrap import (
@@ -38,9 +37,8 @@ from gateclosure.stats.bootstrap import (
     pooled_quantile,
     std_from_moments,
 )
-from gateclosure.store import ESIOS, write_table
 from gateclosure.timeutil import TS_DTYPE
-from synthetic_analytics import AGENTS, build_analytics_store, periods
+from synthetic_analytics import AGENTS, build_analytics_store, periods, write_imbalance_prices
 from synthetic_store import START as SMALL_START
 from synthetic_store import build_store
 
@@ -582,35 +580,11 @@ def _seed_results(reports: Path) -> None:
 IMBALANCE_LONG, IMBALANCE_SHORT = -1000.0, 1000.0
 
 
-def _write_imbalance_prices(store: Path, first: dt.date, last: dt.date) -> None:
-    tz = ZoneInfo("Europe/Madrid")
-    lo = dt.datetime.combine(first, dt.time(), tzinfo=tz).astimezone(dt.UTC)
-    hi = dt.datetime.combine(last + dt.timedelta(days=1), dt.time(), tzinfo=tz).astimezone(dt.UTC)
-    stamps = pl.datetime_range(lo, hi, "15m", closed="left", eager=True, time_zone="UTC")
-    frames = [
-        pl.DataFrame(
-            {
-                "indicator": name,
-                "indicator_id": indicator_id,
-                "ts_utc": stamps,
-                "geo_id": 8741,
-                "geo_name": "synthetic",
-                "value": value,
-            }
-        ).cast(dict(VALUE_COLUMNS))  # type: ignore[arg-type]
-        for name, indicator_id, value in (
-            ("imbalance_long", 686, IMBALANCE_LONG),
-            ("imbalance_short", 687, IMBALANCE_SHORT),
-        )
-    ]
-    write_table(pl.concat(frames), store, ESIOS)
-
-
 @pytest.fixture(scope="module")
 def analytics_run(tmp_path_factory: pytest.TempPathFactory) -> Path:
     root = tmp_path_factory.mktemp("analytics")
     build_analytics_store(root / "store", SPEC, FIRST, LAST)
-    _write_imbalance_prices(root / "store", FIRST, LAST)
+    write_imbalance_prices(root / "store", FIRST, LAST, IMBALANCE_LONG, IMBALANCE_SHORT)
     config = _config(root, root / "store", FIRST)
     reports = root / "reports"
     _seed_results(reports)

@@ -38,6 +38,7 @@ DOCS = ("desk_memo.md", "methodology.md", "limitations.md", "porting_to_germany.
 ESIOS_TOKEN = "ESIOS_TOKEN"
 FUNDAMENTALS = "analytics.fundamentals.oos_r2_components"
 OUTSIDE = "analytics.outside."
+B3_EXP = "backtest.b3_exp_minus_b3_eur_per_mw_year"
 PROXY_SHARE = ("backtest.b3.imbalance_proxy_mwh_per_day", "backtest.b3.imbalance_mwh_per_day")
 
 
@@ -253,7 +254,31 @@ def scorecard_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
             f"flow.{ctx.flow.solar_archetype}.sell_markout_h{h}_eur_mwh",
             "signed",
         ),
+        *esios_rows(ctx),
     ]
+
+
+def esios_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
+    """Rows beyond the SPEC's ten, present when the e·sios imbalance prices were used."""
+    r = _R(ctx.results)
+    candidates = [
+        (
+            "Staying short into imbalance vs closing at ID1_gct, €/MWh",
+            OUTSIDE + "mean_short_cost_eur_mwh",
+            "eur",
+        ),
+        (
+            "Staying long into imbalance vs closing at ID1_gct, €/MWh",
+            OUTSIDE + "mean_long_cost_eur_mwh",
+            "eur",
+        ),
+        (
+            "Leaving positions open at expected imbalance cost (B3_EXP - B3), k€/MW/yr",
+            B3_EXP,
+            "keur",
+        ),
+    ]
+    return [row for row in candidates if _has(r, row[1])]
 
 
 def _scorecard(ctx: PageContext) -> str:
@@ -320,10 +345,12 @@ MERMAID = """```mermaid
 flowchart LR
   subgraph Inputs
     OMIE["OMIE public files"]
+    ESIOS["REE e·sios API<br/>imbalance prices, forecasts<br/>(optional token)"]
     EPEX["EPEX trades file<br/>(synthetic fixture only)"]
     SPEC["config/markets/*.yaml<br/>MarketSpec"]
   end
   OMIE --> DL["Polite downloader<br/>rate-limited, cached, manifest"] --> PA["Parsers"]
+  ESIOS --> DL
   PA --> AO["OmieTradesAdapter"]
   EPEX --> AE["EpexTradesAdapter"]
   SPEC --> AO
@@ -409,7 +436,7 @@ def readme(ctx: PageContext) -> str:
         "",
         "```",
         "make data     # download OMIE's public files (polite, cached), build the store, QA",
-        "make all      # analytics, backtest (all benchmarks), participant flow, report",
+        "make all      # analytics, backtest (all benchmarks, sensitivities), flow, report",
         "make report   # README, docs and hero charts from reports/results.json",
         "```",
         "",
@@ -498,8 +525,10 @@ def readme(ctx: PageContext) -> str:
         "alteration. It grants no redistribution licence. This repository therefore never "
         "commits or redistributes raw OMIE files (they stay under the gitignored `data/`) and "
         "publishes only aggregated statistics derived from them, citing OMIE as the source "
-        "([reports/qa.md](reports/qa.md), section 13). EPEX SPOT trade files are sold by "
-        "subscription; none is in this repository.",
+        "([reports/qa.md](reports/qa.md), section 13). REE's e·sios series are fetched with "
+        "a personal token, kept under `data/` like OMIE's files, and appear here only as "
+        "derived statistics. EPEX SPOT trade files are sold by subscription; none is in this "
+        "repository.",
     ]
     return "\n".join(lines).rstrip() + "\n"
 
@@ -653,6 +682,17 @@ def desk_memo(ctx: PageContext) -> str:
     return "\n".join(lines).rstrip() + "\n"
 
 
+def _drift_dominates(r: _R) -> bool:
+    premium = "backtest.b3_exp_minus_b3.imbalance_premium_eur_per_mw_year"
+    trading = "backtest.b3_exp_minus_b3.trading_at_late_eur_per_mw_year"
+    return (
+        _has(r, premium)
+        and _has(r, trading)
+        and r.sign(trading) < 0
+        and abs(r.m(trading).value) > abs(r.m(premium).value)
+    )
+
+
 def _outside_finding(r: _R) -> list[str]:
     short, long_ = OUTSIDE + "mean_short_cost_eur_mwh", OUTSIDE + "mean_long_cost_eur_mwh"
     cheaper, better = OUTSIDE + "share_short_cheaper", OUTSIDE + "share_long_better"
@@ -670,9 +710,24 @@ def _outside_finding(r: _R) -> list[str]:
         "Treat imbalance settlement as a costly outside option, not a free fallback: the "
         "deadline is hard, and the risk of being caught open sits in the tail "
         f"(95th percentile {r.fmt(OUTSIDE + 'p95_short_cost_eur_mwh', 'eur')[0]} €/MWh short, "
-        f"{r.fmt(OUTSIDE + 'p95_long_cost_eur_mwh', 'eur')[0]} €/MWh long).",
+        f"{r.fmt(OUTSIDE + 'p95_long_cost_eur_mwh', 'eur')[0]} €/MWh long)"
+        + (
+            ". A battery that leaves positions open whenever their expected imbalance cost "
+            "looks smaller than closing them earns "
+            + ("less" if r.sign(B3_EXP) < 0 else "more" if r.sign(B3_EXP) > 0 else "no more")
+            + " than one that closes them (B3_EXP - B3 below)"
+            + (
+                ", mostly through price moves before gate closure rather than the imbalance "
+                "price itself."
+                if _drift_dominates(r)
+                else "."
+            )
+            if _has(r, B3_EXP)
+            else "."
+        ),
         f"Staying short: {r.text(short, 'eur', '€/MWh')}. Staying long: "
-        f"{r.text(long_, 'eur', '€/MWh')}.",
+        f"{r.text(long_, 'eur', '€/MWh')}."
+        + (f" B3_EXP - B3 = {r.text(B3_EXP, 'keur', '€/MW/yr')}." if _has(r, B3_EXP) else ""),
         "Ex post: the imbalance price is not known at gate closure. Closing late also pays the "
         "half-spread and fees"
         + (f" (B3 paid {r.fmt(cost, 'eur')[0]} €/MWh)" if _has(r, cost) else "")
@@ -772,6 +827,16 @@ def methodology(ctx: PageContext) -> str:
         "- **Benchmarks:** B0 day-ahead only (ex post, price taker); B1 adds the IDAs at "
         "their realised prices; B2, B3 and B4 add the continuous market under M0, M1, and "
         "M2/M3; B5 perfect foresight at ID3_gct with no costs.",
+        *(
+            [
+                "- **B3_EXP (sensitivity):** B3 whose decisions price a position left open at "
+                "the mark ± its expected imbalance premium (by local delivery hour, from "
+                "earlier days only) instead of the penalty; dispatch and settlement as B3 "
+                "([reports/backtest.md](../reports/backtest.md)).",
+            ]
+            if _has(r, B3_EXP)
+            else []
+        ),
         "- **Settlement:** residual imbalance "
         + _imbalance_settlement(r, bt.settlement.imbalance_premium_eur_mwh)
         + "; a long position receives the up price, a short one pays the down price "
@@ -851,7 +916,14 @@ def limitations(ctx: PageContext) -> str:
         "operator's charges are left out. Residual imbalance is settled "
         + _imbalance_settlement(r, premium)
         + "."
-        + provisional,
+        + provisional
+        + (
+            " B3_EXP, which leaves a position open on purpose when that looks cheaper than "
+            "closing it, is a sensitivity: whether a balance responsible party may do so is "
+            "not assessed here."
+            if _has(r, B3_EXP)
+            else ""
+        ),
         "7. **B5 is not a bound.** Perfect foresight at ID3_gct ignores that trades print "
         "around ID3_gct; B3 captures "
         f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of it (95% CI "

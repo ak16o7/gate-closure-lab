@@ -41,6 +41,8 @@ SCALARS = (
     "imbalance_cost_eur",
     "imbalance_mwh",
     "imbalance_proxy_mwh",
+    "imbalance_vs_late_eur",
+    "imbalance_expected_eur",
     "discharge_mwh",
     "cycles",
     "traded_mwh",
@@ -254,6 +256,61 @@ def _last_hour_share(b: _Builder, results: Sequence[DayResult], edges: Sequence[
         )
 
 
+def _expected_imbalance(b: _Builder) -> None:
+    """B3_EXP against B3: what pricing an open position at its expected cost changed."""
+    if not (b.has("B3_EXP") and b.has("B3")):
+        return
+    diff = b.per_day("B3_EXP", "pnl_eur") - b.per_day("B3", "pnl_eur")
+    b.put(
+        "b3_exp_minus_b3_eur_per_mw_year",
+        b.annual(diff),
+        EUR_MW_YR,
+        "B3 deciding with expected imbalance costs minus B3 with the penalty; both settled "
+        "at the published imbalance prices.",
+    )
+    premium = b.per_day("B3", "imbalance_vs_late_eur") - b.per_day(
+        "B3_EXP", "imbalance_vs_late_eur"
+    )
+    b.put(
+        "b3_exp_minus_b3.imbalance_premium_eur_per_mw_year",
+        b.annual(premium),
+        EUR_MW_YR,
+        "Part of B3_EXP - B3 from the imbalance prices beyond the late price (ID1_gct, else "
+        "day-ahead) on the energy each variant left open.",
+    )
+    b.put(
+        "b3_exp_minus_b3.trading_at_late_eur_per_mw_year",
+        b.annual(diff - premium),
+        EUR_MW_YR,
+        "The rest of B3_EXP - B3: trades, degradation and open energy valued at the late "
+        "price; it holds the price moves between a decision to leave energy open and gate "
+        "closure.",
+    )
+    for variant in ("B3", "B3_EXP"):
+        k = key_of(variant)
+        rows = b.frame.filter(pl.col("variant") == variant)
+        mwh, vs_late, expected = b.win.sums(
+            rows, "imbalance_mwh", "imbalance_vs_late_eur", "imbalance_expected_eur"
+        )
+        if float(mwh.sum()) <= 0:
+            continue
+        b.put(
+            f"{k}.imbalance_cost_vs_late_eur_per_mwh",
+            ratio_of_sums(vs_late, mwh),
+            "EUR/MWh",
+            f"{variant}: residual imbalance cost per MWh beyond closing at the late price "
+            "(ID1_gct, else day-ahead), at the published imbalance prices.",
+        )
+        if variant == "B3_EXP":
+            b.put(
+                f"{k}.imbalance_expected_premium_eur_per_mwh",
+                ratio_of_sums(expected, mwh),
+                "EUR/MWh",
+                "B3_EXP: the same cost as its decisions expected it, from premiums estimated "
+                "on earlier days only.",
+            )
+
+
 def _comparisons(b: _Builder) -> None:
     def pair(a: str, c: str) -> FloatArray:
         return b.per_day(a, "pnl_eur") - b.per_day(c, "pnl_eur")
@@ -440,6 +497,7 @@ def summarize(
     for variant in sorted(variants):
         _variant_metrics(b, variant, asset.fee_eur_mwh_per_side, edges)
     _comparisons(b)
+    _expected_imbalance(b)
     _last_hour_share(b, results, edges)
     if b.has("B3"):
         b3 = frame.filter(pl.col("variant") == "B3")

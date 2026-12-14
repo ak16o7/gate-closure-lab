@@ -35,7 +35,7 @@ def test_scorecard_has_every_row_of_the_readme_contract(ctx: pages.PageContext) 
     readme = pages.readme(ctx)
     rows = [line for line in readme.splitlines() if line.startswith("| ")]
     labels = [label for label, _, _ in pages.scorecard_rows(ctx)]
-    assert len(labels) == 10
+    assert len(labels) == 10 + len(pages.esios_rows(ctx))  # SPEC's ten, then e·sios rows
     for label in labels:
         assert any(row.startswith(f"| {label} |") for row in rows), label
     assert "```mermaid" in readme

@@ -20,6 +20,7 @@ from gateclosure.strategy.runner import (
     backtest_days,
     benchmarks,
     day_inputs,
+    published_imbalance_prices,
     run_days,
     sensitivity_variants,
 )
@@ -80,8 +81,15 @@ def run_backtest(
         raise ValueError(f"no complete delivery days from {start} in {store_dir}")
     table = benchmarks(asset, cfg)
     variants = [table[name] for name in chosen]
+    expected = None
     if sensitivities:
         variants += sensitivity_variants(asset, cfg)
+        expected = cfg.sensitivities.expected_imbalance
+        if expected is not None and published_imbalance_prices(store_dir, spec, cfg) is None:
+            # Without published prices there is nothing to estimate the premiums from.
+            log("backtest: B3_EXP left out, the store has no published imbalance prices")
+            variants = [v for v in variants if v.imbalance == "penalty"]
+            expected = None
     stats: list[pl.DataFrame] = []
     skipped: list[dt.date] = []
     spread: dict[dt.date, float] = {}
@@ -96,7 +104,15 @@ def run_backtest(
         )
 
     inputs = day_inputs(
-        store_dir, spec, cfg, id_cfg, days, log=log, stats_out=stats, skipped_out=skipped
+        store_dir,
+        spec,
+        cfg,
+        id_cfg,
+        days,
+        log=log,
+        stats_out=stats,
+        skipped_out=skipped,
+        expected=expected,
     )
     results = run_days(inputs, variants, cfg, workers=workers, on_day=seen)
     if not results:

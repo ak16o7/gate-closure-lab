@@ -69,6 +69,19 @@ sensitivities:
   duration_hours: [1, 2, 4]
   fee_eur_mwh_per_side: [0.0, 0.10, 0.30]
   degradation_eur_per_mwh_discharged: [0.0, 4.0, 8.0]
+  # B3_EXP: B3 whose decisions price an open position at its expected imbalance cost instead
+  # of the LP penalty, so it may leave a position open when closing it costs more. Expected
+  # cost per local delivery hour: mean of short price - late price and late price - long
+  # price (late price: reference_index) over
+  # the lookback days ending lag_days before the day traded (REE publishes imbalance prices
+  # after delivery), floored at min_premium_eur_mwh. The battery still follows its schedule
+  # as closely as it can, and settlement uses the published prices as for every benchmark.
+  # Runs only when the store has published imbalance prices.
+  expected_imbalance:
+    reference_index: id1_gct
+    lookback_days: 90
+    lag_days: 2
+    min_premium_eur_mwh: 0.0
 
 report:
   # Bucket edges for "fills by minutes to gate closure".

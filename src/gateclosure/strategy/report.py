@@ -209,6 +209,21 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             + imbalance_settlement_text(cfg),
             "backtest:strategy, settlement",
         ],
+        *(
+            [
+                [
+                    "Expected-imbalance variant (B3_EXP)",
+                    f"B3 whose decisions price an open position at the mark ± its expected "
+                    f"imbalance premium against the late price ({exp.reference_index}), by "
+                    f"local delivery hour, from the {exp.lookback_days} delivery days ending "
+                    f"{exp.lag_days} days before the day traded, floored at "
+                    f"{exp.min_premium_eur_mwh:g} EUR/MWh; dispatch and settlement as B3",
+                    "backtest:sensitivities",
+                ]
+            ]
+            if (exp := sens.expected_imbalance) is not None
+            else []
+        ),
         [
             "Sensitivities",
             f"π {values(sens.participation_cap)}; Δ {values(sens.step_minutes)} min; duration "
@@ -557,6 +572,116 @@ def _sensitivity(n: _Numbers, frame: pl.DataFrame) -> str:
     )
 
 
+def expected_imbalance_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
+    """B3_EXP against B3, when the sensitivity ran."""
+    exp = cfg.sensitivities.expected_imbalance
+    diff = "b3_exp_minus_b3_eur_per_mw_year"
+    if exp is None or not n.has(diff):
+        return []
+    ref = exp.reference_index.upper().replace("_GCT", "_gct")
+    if n.below_zero(diff):
+        verdict = "earns less"
+        implication = (
+            "Leaving a position open because its expected imbalance cost looks small does not "
+            "pay: the penalty rule, which closes every position it can, earns more."
+        )
+    elif n.above_zero(diff):
+        verdict = "earns more"
+        implication = (
+            "Pricing the outside option at its expected cost pays: closing every position "
+            "whatever it costs leaves money on the table."
+        )
+    else:
+        verdict = "earns no measurably different amount"
+        implication = (
+            "Whether an open position is penalised or priced makes no measurable difference."
+        )
+    lines = [
+        "## Imbalance at its expected cost (B3_EXP)",
+        "",
+        "B3_EXP is B3 with one change: its decisions price a position left open at the mark "
+        f"plus the expected cost of staying short (short imbalance price - {ref}) or minus that "
+        f"of staying long ({ref} - long imbalance price), instead of the "
+        f"{cfg.strategy.imbalance_penalty_eur_mwh:,.0f} EUR/MWh penalty. The expected costs are "
+        f"means by local delivery hour over the {exp.lookback_days} delivery days ending "
+        f"{exp.lag_days} days before the day traded (REE publishes imbalance prices after "
+        "delivery), floored at "
+        f"{exp.min_premium_eur_mwh:g} EUR/MWh. The battery still follows its positions as "
+        "closely as it physically can, and both variants are settled at the published "
+        "imbalance prices.",
+        "",
+        f"B3_EXP leaves {fmt(n.v('b3_exp.imbalance_mwh_per_day'), 2)} MWh/day open against "
+        f"{fmt(n.v('b3.imbalance_mwh_per_day'), 3)} for B3, and {verdict}: "
+        f"{n.k(diff)} EUR/MW/yr (95% CI {n.ci_k(diff)}; {n.m(diff).n} delivery days, "
+        f"{n.m(diff).window.start} to {n.m(diff).window.end}). {implication}",
+        "",
+    ]
+    lines += _expected_split(n, ref)
+    rows = [
+        ("b3_exp.eur_per_mw_year", "B3_EXP, EUR/MW/yr", True),
+        (diff, "B3_EXP - B3, EUR/MW/yr", True),
+        (PREMIUM_PART, f"  of which imbalance prices beyond {ref}, EUR/MW/yr", True),
+        (TRADING_PART, f"  of which trading, open energy valued at {ref}, EUR/MW/yr", True),
+        ("b3_exp.imbalance_mwh_per_day", "B3_EXP residual imbalance, MWh/day", False),
+        ("b3.imbalance_mwh_per_day", "B3 residual imbalance, MWh/day", False),
+        (
+            "b3_exp.imbalance_cost_vs_late_eur_per_mwh",
+            f"B3_EXP: imbalance cost beyond closing at {ref}, EUR/MWh (realised)",
+            False,
+        ),
+        (
+            "b3_exp.imbalance_expected_premium_eur_per_mwh",
+            "B3_EXP: the same, as its decisions expected it, EUR/MWh",
+            False,
+        ),
+    ]
+    body = []
+    for key, label, keur in rows:
+        if not n.has(key):
+            continue
+        m = n.m(key)
+        value, ci = (n.k(key), n.ci_k(key)) if keur else (fmt(m.value, 2), _ci(m))
+        body.append([label, value, ci, f"{m.n} {m.n_counts}"])
+    lines += [table(["Statistic", "Value", "95% CI", "N"], body), ""]
+    return lines
+
+
+PREMIUM_PART = "b3_exp_minus_b3.imbalance_premium_eur_per_mw_year"
+TRADING_PART = "b3_exp_minus_b3.trading_at_late_eur_per_mw_year"
+
+
+def _expected_split(n: _Numbers, ref: str) -> list[str]:
+    """Where B3_EXP - B3 comes from: the imbalance premium, or the trading around it."""
+    if not (n.has(PREMIUM_PART) and n.has(TRADING_PART)):
+        return []
+    realised = "b3_exp.imbalance_cost_vs_late_eur_per_mwh"
+    expected = "b3_exp.imbalance_expected_premium_eur_per_mwh"
+    text = (
+        f"The difference splits in two. Imbalance prices beyond {ref} on the energy left open "
+        f"account for {n.k(PREMIUM_PART)} EUR/MW/yr (95% CI {n.ci_k(PREMIUM_PART)}); the "
+        f"trading itself, with open energy valued at {ref}, for {n.k(TRADING_PART)} "
+        f"(95% CI {n.ci_k(TRADING_PART)})."
+    )
+    if n.has(realised) and n.has(expected):
+        text += (
+            f" Per MWh left open, the premium came to {fmt(n.v(realised), 2)} EUR/MWh against "
+            f"the {fmt(n.v(expected), 2)} the decisions expected."
+        )
+    if n.below_zero(TRADING_PART) and abs(n.v(TRADING_PART)) > abs(n.v(PREMIUM_PART)):
+        text += (
+            " Most of the loss is therefore not the imbalance price: it sits in the price moves "
+            "between a decision to leave energy open and gate closure, which a premium "
+            f"measured against {ref} does not price. Energy left open stays exposed to the "
+            "market until gate closure, and on these data that exposure cost more than "
+            "closing would have."
+        )
+    return [text, ""]
+
+
+def _ci(m: Metric) -> str:
+    return f"{fmt(m.ci.low, 2)} to {fmt(m.ci.high, 2)}" if m.ci else "n/a"
+
+
 def auction_gap_text(gaps: dict[str, list[str]]) -> str:
     """One sentence on the auction-days B1 had to skip, by cause."""
     causes = {
@@ -731,6 +856,7 @@ def render(
             _sensitivity(n, tables["sensitivity"]),
             "",
         ]
+    lines += expected_imbalance_section(n, cfg)
     lines += [
         "## Spread estimates and the fallback",
         "",

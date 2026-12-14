@@ -123,12 +123,28 @@ class SettlementConfig(_Frozen):
     imbalance_premium_eur_mwh: float = Field(ge=0)
 
 
+class ExpectedImbalanceConfig(_Frozen):
+    """B3_EXP: B3 whose decisions price imbalance at its expected cost instead of a penalty.
+
+    The expected cost per local delivery hour is the mean of (short price - ID1_gct) and
+    (ID1_gct - long price) over the quarter-hours of the `lookback_days` delivery days that
+    end `lag_days` before the day traded, floored at `min_premium_eur_mwh`.
+    """
+
+    # Late price an open position is measured against (an index of config/analytics.yaml).
+    reference_index: Literal["id1_gct", "id3_gct"]
+    lookback_days: int = Field(ge=1)
+    lag_days: int = Field(ge=1)
+    min_premium_eur_mwh: float = Field(ge=0)
+
+
 class SensitivityConfig(_Frozen):
     participation_cap: tuple[float, ...] = ()
     step_minutes: tuple[int, ...] = ()
     duration_hours: tuple[float, ...] = ()
     fee_eur_mwh_per_side: tuple[float, ...] = ()
     degradation_eur_per_mwh_discharged: tuple[float, ...] = ()
+    expected_imbalance: ExpectedImbalanceConfig | None = None
 
 
 class ChartConfig(_Frozen):

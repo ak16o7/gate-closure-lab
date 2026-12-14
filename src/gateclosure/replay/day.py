@@ -48,6 +48,10 @@ class DayInput:
     # Published imbalance prices per contract (EUR/MWh), NaN where none; None without them.
     imbalance_long_price: FloatArray | None = None
     imbalance_short_price: FloatArray | None = None
+    # Expected cost of staying short (short price - late price) and long (late price - long
+    # price) per contract, EUR/MWh, estimated from earlier days only; None without them.
+    imbalance_short_premium: FloatArray | None = None
+    imbalance_long_premium: FloatArray | None = None
 
     @property
     def n_contracts(self) -> int:
@@ -82,6 +86,8 @@ class DayInput:
             bucket_edges_minutes=self.bucket_edges_minutes,
             imbalance_long_price=self.imbalance_long_price,
             imbalance_short_price=self.imbalance_short_price,
+            imbalance_short_premium=self.imbalance_short_premium,
+            imbalance_long_premium=self.imbalance_long_premium,
         )
 
 

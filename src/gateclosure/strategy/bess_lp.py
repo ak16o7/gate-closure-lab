@@ -12,8 +12,9 @@ Per quarter-hour k (length dt hours), with committed net sold position P_k (MWh)
 
 Objective (minimised, EUR): sum_k buy_price_k buy_k - sell_price_k sell_k
 + degradation dt discharge_k + penalty (long_k + short_k). Its negative is the plan's value net
-of degradation. The model is built once per day; each solve only changes costs and bounds, so
-HiGHS warm-starts from the previous basis.
+of degradation. `set_imbalance_prices` replaces the penalty by prices: short_k then costs
+short_price_k per MWh and long_k earns long_price_k. The model is built once per day; each
+solve only changes costs and bounds, so HiGHS warm-starts from the previous basis.
 """
 
 from dataclasses import dataclass
@@ -124,7 +125,27 @@ class BessLp:
         self._highs.setOptionValue("output_flag", False)
         self._highs.passModel(lp)
         self._trade_cols = np.concatenate([self._col["buy"], self._col["sell"]])
+        self._slack_cols = np.concatenate([self._col["long"], self._col["short"]])
+        self._penalty = imbalance_penalty_eur_mwh
         self._balance_rows = np.arange(k, 2 * k, dtype=np.int32)
+
+    def set_imbalance_prices(self, short_price: FloatArray, long_price: FloatArray) -> None:
+        """Price imbalance instead of penalising it: a short MWh costs short_price, a long MWh
+        earns long_price. short_price >= long_price everywhere, or long and short together
+        would be a free source of value and the LP unbounded."""
+        if short_price.shape != (self.k,) or long_price.shape != (self.k,):
+            raise ValueError("one imbalance price per period")
+        if not (np.isfinite(short_price).all() and np.isfinite(long_price).all()):
+            raise ValueError("imbalance prices must be finite")
+        if (short_price < long_price).any():
+            raise ValueError("the short price must not lie below the long price")
+        costs = np.concatenate([-long_price, short_price])
+        self._highs.changeColsCost(2 * self.k, self._slack_cols, costs)
+
+    def set_imbalance_penalty(self) -> None:
+        """Back to the penalty: imbalance only where nothing else is feasible."""
+        costs = np.full(2 * self.k, self._penalty)
+        self._highs.changeColsCost(2 * self.k, self._slack_cols, costs)
 
     def solve(
         self,

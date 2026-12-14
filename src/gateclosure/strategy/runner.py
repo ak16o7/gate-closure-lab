@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 import polars as pl
 
-from gateclosure.analytics import indices
+from gateclosure.analytics import indices, outside_option
 from gateclosure.analytics.collect import load_chunk, month_chunks
 from gateclosure.analytics.config import IndicesConfig
 from gateclosure.analytics.prepare import contract_calendar, halt_events, timed, zone_leg
@@ -24,7 +24,7 @@ from gateclosure.imbalance import (
     contract_imbalance_prices,
     imbalance_price_table,
 )
-from gateclosure.replay.day import DayInput, to_us, trade_arrays
+from gateclosure.replay.day import DayInput, FloatArray, to_us, trade_arrays
 from gateclosure.replay.state import decision_steps, market_state
 from gateclosure.spec import MarketSpec
 from gateclosure.store import (
@@ -34,12 +34,13 @@ from gateclosure.store import (
     complete_delivery_dates,
     read_table,
 )
-from gateclosure.strategy.config import AssetConfig, BacktestConfig
+from gateclosure.strategy.config import AssetConfig, BacktestConfig, ExpectedImbalanceConfig
 from gateclosure.strategy.rolling import DayResult, Variant, run_variant
 from gateclosure.timeutil import local_wall_time_to_utc
 
 BENCHMARKS = ("B0", "B1", "B2", "B3", "B4_M2", "B4_M3", "B5")
 HEADLINE = "B3"
+EXPECTED = "B3_EXP"  # B3 deciding with expected imbalance costs (a sensitivity)
 
 
 def benchmarks(asset: AssetConfig, cfg: BacktestConfig) -> dict[str, Variant]:
@@ -134,6 +135,18 @@ def sensitivity_variants(asset: AssetConfig, cfg: BacktestConfig) -> list[Varian
         if deg != asset.degradation_eur_per_mwh_discharged:
             changed = asset.model_copy(update={"degradation_eur_per_mwh_discharged": deg})
             with_asset(f"degradation_eur_per_mwh_discharged={deg:g}", changed)
+    if sens.expected_imbalance is not None:
+        out.append(
+            Variant(
+                EXPECTED,
+                "continuous",
+                asset,
+                "M1",
+                base.participation_cap,
+                base.step_minutes,
+                imbalance="expected",
+            )
+        )
     return out
 
 
@@ -163,6 +176,67 @@ def published_imbalance_prices(
     return imbalance_price_table(store_dir, spec)
 
 
+PREMIUM_SUMS = ("quarter_hours", "short_cost_sum", "long_cost_sum")
+HOURS = 24
+
+
+def daily_premiums(
+    contracts: pl.DataFrame,
+    contract_prices: pl.DataFrame,
+    reference: str,
+    period_minutes: int,
+) -> pl.DataFrame:
+    """Per delivery day and local hour: quarter-hours with a late price and both published
+    imbalance prices, and their summed costs of staying short and long (EUR/MWh)."""
+    if contracts.is_empty():
+        return pl.DataFrame(
+            schema={"delivery_date": pl.Date(), "hour_local": pl.Int8()}
+            | {c: pl.Float64() for c in PREMIUM_SUMS}
+        )
+    obs = outside_option.observations(
+        contracts,
+        contract_prices,
+        reference=f"{reference}_eur_mwh",
+        start=contracts.get_column("delivery_date").min(),  # type: ignore[arg-type]
+        period_minutes=period_minutes,
+        single_tolerance_eur_mwh=0.0,
+    )
+    return (
+        obs.filter(pl.col(outside_option.DEFINED) > 0)
+        .group_by("delivery_date", "hour_local")
+        .agg(
+            pl.len().cast(pl.Float64).alias("quarter_hours"),
+            pl.col(outside_option.SHORT_COST).sum().alias("short_cost_sum"),
+            pl.col(outside_option.LONG_COST).sum().alias("long_cost_sum"),
+        )
+        .sort("delivery_date", "hour_local")
+    )
+
+
+def expected_premiums(
+    daily: pl.DataFrame, day: dt.date, cfg: ExpectedImbalanceConfig
+) -> tuple[FloatArray, FloatArray] | None:
+    """(short, long) premium by local hour 0-23 for `day`, from the `lookback_days` delivery
+    days ending `lag_days` before it; an hour without data takes the window's mean. None if
+    the window holds no data. Floored at `min_premium_eur_mwh`."""
+    last = day - dt.timedelta(days=cfg.lag_days)
+    first = last - dt.timedelta(days=cfg.lookback_days - 1)
+    window = daily.filter(pl.col("delivery_date").is_between(first, last))
+    n_all, s_all, l_all = (float(window.get_column(c).sum()) for c in PREMIUM_SUMS)
+    if n_all <= 0:
+        return None
+    short = np.full(HOURS, s_all / n_all)
+    long_ = np.full(HOURS, l_all / n_all)
+    by_hour = window.group_by("hour_local").agg(pl.col(c).sum() for c in PREMIUM_SUMS)
+    for row in by_hour.iter_rows(named=True):
+        h, n = int(row["hour_local"]), float(row["quarter_hours"])
+        if 0 <= h < HOURS and n > 0:
+            short[h] = row["short_cost_sum"] / n
+            long_[h] = row["long_cost_sum"] / n
+    floor = cfg.min_premium_eur_mwh
+    return np.maximum(short, floor), np.maximum(long_, floor)
+
+
 def day_input(
     day: dt.date,
     calendar: pl.DataFrame,
@@ -173,6 +247,7 @@ def day_input(
     spec: MarketSpec,
     cfg: BacktestConfig,
     imbalance: pl.DataFrame | None = None,
+    premiums: tuple[FloatArray, FloatArray] | None = None,
 ) -> DayInput:
     cal = calendar.filter(pl.col("delivery_date") == day).sort("delivery_start_utc")
     cal = cal.join(contract_ids, on="delivery_start_utc", how="left")
@@ -204,6 +279,10 @@ def day_input(
     if imbalance is not None:
         per = contract_imbalance_prices(cal, imbalance, spec.imbalance.settlement_period_minutes)
         long_price, short_price = _floats(per, LONG_PRICE), _floats(per, SHORT_PRICE)
+    short_premium = long_premium = None
+    if premiums is not None:
+        hours = cal.get_column("hour_local").to_numpy().astype(np.int64)
+        short_premium, long_premium = premiums[0][hours], premiums[1][hours]
     return DayInput(
         day=day,
         period_hours=minutes[0] / 60.0,
@@ -227,6 +306,8 @@ def day_input(
         bucket_edges_minutes=edges,
         imbalance_long_price=long_price,
         imbalance_short_price=short_price,
+        imbalance_short_premium=short_premium,
+        imbalance_long_premium=long_premium,
     )
 
 
@@ -240,11 +321,14 @@ def day_inputs(
     log: Callable[[str], None] = lambda _: None,
     stats_out: list[pl.DataFrame] | None = None,
     skipped_out: list[dt.date] | None = None,
+    expected: ExpectedImbalanceConfig | None = None,
 ) -> Iterator[DayInput]:
     """Inputs for `days`, month by month. Cost fallbacks use only earlier delivery days.
 
     The per-day trade-pair statistics of `days` themselves are appended to `stats_out`; days
-    without a complete day-ahead curve are skipped and appended to `skipped_out`.
+    without a complete day-ahead curve are skipped and appended to `skipped_out`. With
+    `expected` and published imbalance prices, each day also carries expected imbalance
+    premiums from the days ending `expected.lag_days` before it.
     """
     zone = spec.zone
     edges = cfg.costs.fallback_bucket_edges_minutes
@@ -257,13 +341,40 @@ def day_inputs(
     if imbalance is None:
         log("backtest: residual imbalance at the proxy (no published imbalance prices)")
     lookback = dt.timedelta(days=cfg.costs.fallback_lookback_days)
+    if expected is not None and imbalance is not None:
+        lookback = max(lookback, dt.timedelta(days=expected.lookback_days + expected.lag_days))
     excluded = set(cfg.exclude_days)
     available = [
         d
         for d in complete_delivery_dates(store_dir, start=min(days) - lookback)
         if d not in excluded
     ]
+    period = spec.imbalance.settlement_period_minutes
+    premium_calendar = premium_prices = None
+    if expected is not None and imbalance is not None:
+        premium_calendar = contract_calendar(
+            read_table(store_dir, CONT_PRICES),
+            read_table(store_dir, DAY_AHEAD),
+            sorted({*available, *days}),
+            spec,
+        )
+        premium_prices = contract_imbalance_prices(premium_calendar, imbalance, period)
+    elif expected is not None:
+        log("backtest: no published imbalance prices, so no expected imbalance premiums")
+
+    def premiums_of(trades: pl.DataFrame, part: Sequence[dt.date]) -> pl.DataFrame | None:
+        if expected is None or premium_calendar is None or premium_prices is None:
+            return None
+        ids = indices.contract_indices(trades, id_cfg).select(
+            "delivery_start_utc", f"{expected.reference_index}_eur_mwh"
+        )
+        contracts = premium_calendar.filter(pl.col("delivery_date").is_in(part)).join(
+            ids, on="delivery_start_utc", how="left"
+        )
+        return daily_premiums(contracts, premium_prices, expected.reference_index, period)
+
     stats_parts: list[pl.DataFrame] = []
+    premium_parts: list[pl.DataFrame] = []
     seen: set[dt.date] = set()
     for chunk in month_chunks(days):
         log(f"backtest: {chunk[0]:%Y-%m} ({len(chunk)} days)")
@@ -274,9 +385,17 @@ def day_inputs(
             if chunk[0] - lookback <= d < chunk[-1] and d not in seen and d not in chunk
         ]
         for part in month_chunks(missing):
-            stats_parts.append(daily_cost_stats(_zone_trades(store_dir, part, zone), edges, pair_s))
+            part_trades = _zone_trades(store_dir, part, zone)
+            stats_parts.append(daily_cost_stats(part_trades, edges, pair_s))
+            earlier = premiums_of(part_trades, part)
+            if earlier is not None:
+                premium_parts.append(earlier)
         zone_trades = _zone_trades(store_dir, chunk, zone)
         stats_parts.append(daily_cost_stats(zone_trades, edges, pair_s))
+        own = premiums_of(zone_trades, chunk)
+        if own is not None:
+            premium_parts.append(own)
+        daily = pl.concat(premium_parts) if premium_parts else None
         if stats_out is not None:
             stats_out.append(stats_parts[-1].filter(pl.col("delivery_date").is_in(chunk)))
         seen.update(missing, chunk)
@@ -285,7 +404,14 @@ def day_inputs(
             "delivery_start_utc", "id1_gct_eur_mwh", "id3_gct_eur_mwh"
         )
         for day in chunk:
-            item = day_input(day, calendar, zone_trades, ids, ida, stats, spec, cfg, imbalance)
+            premiums = None
+            if expected is not None and daily is not None:
+                premiums = expected_premiums(daily, day, expected)
+                if premiums is None:
+                    log(f"backtest: {day} has no expected imbalance premiums")
+            item = day_input(
+                day, calendar, zone_trades, ids, ida, stats, spec, cfg, imbalance, premiums
+            )
             if not np.isfinite(item.da_price).all():
                 # Every benchmark starts from the day-ahead schedule; without a full
                 # day-ahead curve the day cannot be scored.
