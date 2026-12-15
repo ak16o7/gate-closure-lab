@@ -21,7 +21,7 @@ import polars as pl
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl
 
 from gateclosure.config import DEFAULT_CONFIG_DIR, load_yaml_model
-from gateclosure.ingest.downloader import Outcome, PoliteDownloader
+from gateclosure.ingest.downloader import Downloader, Outcome
 from gateclosure.ingest.sources import FileRequest, HttpPolicy, month_end
 from gateclosure.store import ESIOS, write_table
 
@@ -189,7 +189,7 @@ class EsiosSummary:
 
 
 def download_indicators(
-    downloader: PoliteDownloader,
+    downloader: Downloader,
     spec: EsiosSpec,
     start: dt.date,
     end: dt.date,

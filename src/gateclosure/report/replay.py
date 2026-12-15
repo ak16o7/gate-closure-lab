@@ -1,6 +1,6 @@
 """reports/replay_<date>.html: one delivery day of the headline strategy, step by step.
 
-Three contracts (those where B3 filled the most energy), each with the trade tape aggregated
+Three contracts (those where B3 filled the most energy), each with its trades aggregated
 to one-minute VWAP prints (marker area by volume), the mark the strategy saw, gate closure,
 the auction halts, B3's orders (at the mark when sent) and fills (inside the following step),
 then the state of charge of B0 and B3. Times are shown in market local time.
@@ -43,7 +43,7 @@ def pick_contracts(replay: ReplayDay, n: int = N_CONTRACTS) -> list[int]:
     return sorted(order[:n])
 
 
-def _minute_tape(
+def _minute_trades(
     ts: np.ndarray, price: np.ndarray, energy: np.ndarray
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     if ts.size == 0:
@@ -79,7 +79,7 @@ def replay_figure(replay: ReplayDay, tz: ZoneInfo, divergence_eur_mwh: float) ->
     for row, j in enumerate(contracts, start=1):
         first = row == 1
         rows = day.contract_trades(j)
-        when, vwap, volume, count = _minute_tape(
+        when, vwap, volume, count = _minute_trades(
             day.trade_ts_us[rows], day.trade_price[rows], day.trade_energy[rows]
         )
         scale = float(volume.max()) if volume.size else 1.0
@@ -88,7 +88,7 @@ def replay_figure(replay: ReplayDay, tz: ZoneInfo, divergence_eur_mwh: float) ->
             y=vwap,
             mode="markers",
             name="Trades, one-minute VWAP (area by volume)",
-            legendgroup="tape",
+            legendgroup="trades",
             showlegend=first,
             marker={
                 "size": 5 + 13 * np.sqrt(volume / scale),

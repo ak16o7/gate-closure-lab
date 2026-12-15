@@ -172,7 +172,7 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
         ["Minimum order", f"{asset.min_order_mw:g} MW (orders are rounded down)", "assets"],
         ["Reference zone", cfg.reference_zone, "backtest:reference_zone"],
         [
-            "Decision clock",
+            "Decision steps",
             f"every {cfg.replay.step_minutes} min (UTC grid) from contract opening to the last "
             "gate closure. No orders during auction halts. A decision at t sees only trades "
             "before t",
@@ -679,7 +679,7 @@ def doubled_spread_key(cfg: BacktestConfig) -> str | None:
 
 
 def fill_markout_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
-    """Where B3's continuous value comes from: its fills against the tape that followed."""
+    """Where B3's continuous value comes from: its fills against the trades that followed."""
     cost, window, late = (
         "b3.execution_cost_eur_per_mwh",
         "b3.fill_vs_window_eur_mwh",
@@ -689,7 +689,7 @@ def fill_markout_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
         return []
     text = (
         f"B3 pays {fmt(n.v(cost), 2)} EUR/MWh against the mark (half-spread, impact and fee). "
-        "Measured against the tape that followed, as side x (reference - fill price) per MWh "
+        "Measured against the trades that followed, as side x (reference - fill price) per MWh "
         f"filled, its fills come to {fmt(n.v(window), 2)} EUR/MWh against the VWAP of the trades "
         f"printed in the fill window and {fmt(n.v(late), 2)} EUR/MWh against the contract's "
         "ID1_gct. These are ex post measures, never decision inputs."
@@ -893,7 +893,8 @@ def render(
         f"{boot.seed if boot else 'n/a'}). Benchmarks run on the same days, so differences "
         "are paired by day.",
         "- **What this cannot show:** OMIE publishes trades, not orders. Every fill model is an "
-        "assumption about how an order would have met the tape. None sees the order book.",
+        "assumption about how an order would have filled against the recorded trades. None "
+        "sees the order book.",
         "",
         "## Headline",
         "",
@@ -1079,7 +1080,7 @@ def render(
         lines.append(
             f"- **Replay.** [{replay_file}]({replay_file}) replays the day with the largest mean "
             f"|ID3_gct - day-ahead| ({fmt(n.v('replay.mean_abs_id3_minus_da_eur_mwh'), 1)} "
-            "EUR/MWh): three contracts with the one-minute trade tape, the mark, gate closure, "
+            "EUR/MWh): three contracts with one-minute trade prices, the mark, gate closure, "
             "halts, B3's orders and fills, and the state of charge."
         )
     lines += [

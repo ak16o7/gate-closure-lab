@@ -1,4 +1,4 @@
-"""Fills against the tape that followed, and the half-spread sensitivity."""
+"""Fills against the trades that followed, and the half-spread sensitivity."""
 
 import math
 from pathlib import Path

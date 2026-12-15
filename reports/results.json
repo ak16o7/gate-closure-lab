@@ -591,7 +591,7 @@
     },
     "analytics.concentration.hhi_120_240min": {
       "ci": {
-        "high": 1004.0147014733542,
+        "high": 1004.014701473354,
         "level": 0.95,
         "low": 925.9996741163366,
         "method": "block_bootstrap_by_delivery_day",
@@ -612,7 +612,7 @@
       "ci": {
         "high": 880.8923115783855,
         "level": 0.95,
-        "low": 819.5415444228237,
+        "low": 819.5415444228236,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -631,7 +631,7 @@
       "ci": {
         "high": 1171.817201741851,
         "level": 0.95,
-        "low": 1067.1298428493817,
+        "low": 1067.1298428493815,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -640,7 +640,7 @@
       "n_counts": "delivery days",
       "note": "Mean over days of the daily HHI of agent volume traded 240-480 min before GC. Iberian legs only, no agent named.",
       "unit": "HHI (0-10,000)",
-      "value": 1117.8693646119007,
+      "value": 1117.8693646119004,
       "window": {
         "end": "2026-09-10",
         "start": "2025-03-19"
@@ -650,7 +650,7 @@
       "ci": {
         "high": 866.4919818403329,
         "level": 0.95,
-        "low": 816.3199554456412,
+        "low": 816.3199554456411,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -667,7 +667,7 @@
     },
     "analytics.concentration.hhi_480_plusmin": {
       "ci": {
-        "high": 1472.2532307973065,
+        "high": 1472.253230797306,
         "level": 0.95,
         "low": 1346.9385788432248,
         "method": "block_bootstrap_by_delivery_day",
@@ -686,9 +686,9 @@
     },
     "analytics.concentration.hhi_60_120min": {
       "ci": {
-        "high": 871.5566502456177,
+        "high": 871.5566502456178,
         "level": 0.95,
-        "low": 806.9297286649705,
+        "low": 806.9297286649706,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -783,7 +783,7 @@
       "ci": {
         "high": 79.6825877396413,
         "level": 0.95,
-        "low": 20.27545763760049,
+        "low": 20.275457637600493,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1161,7 +1161,7 @@
     },
     "analytics.efficiency.mae_skill_tau_120min": {
       "ci": {
-        "high": 0.007916704931004895,
+        "high": 0.007916704931004567,
         "level": 0.95,
         "low": -0.003307428234676187,
         "method": "block_bootstrap_by_delivery_day",
@@ -1180,7 +1180,7 @@
     },
     "analytics.efficiency.mae_skill_tau_15min": {
       "ci": {
-        "high": -0.011820100912739561,
+        "high": -0.011820100912739573,
         "level": 0.95,
         "low": -0.02435358486228783,
         "method": "block_bootstrap_by_delivery_day",
@@ -1199,9 +1199,9 @@
     },
     "analytics.efficiency.mae_skill_tau_180min": {
       "ci": {
-        "high": 0.005707562646664214,
+        "high": 0.005707562646665078,
         "level": 0.95,
-        "low": -0.006583738905462317,
+        "low": -0.006583738905462944,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1210,7 +1210,7 @@
       "n_counts": "delivery days",
       "note": "Decision at GC - 180 min. 32,046 contracts out of sample, walk-forward by month after 2 training months.",
       "unit": "1 - MAE/MAE(zero)",
-      "value": -0.0004421543285095808,
+      "value": -0.00044215432850935876,
       "window": {
         "end": "2026-09-10",
         "start": "2025-05-01"
@@ -1218,7 +1218,7 @@
     },
     "analytics.efficiency.mae_skill_tau_30min": {
       "ci": {
-        "high": -0.005297664248468721,
+        "high": -0.005297664248468727,
         "level": 0.95,
         "low": -0.016068884230176394,
         "method": "block_bootstrap_by_delivery_day",
@@ -1239,7 +1239,7 @@
       "ci": {
         "high": 0.011930329790335198,
         "level": 0.95,
-        "low": -0.006096518810805444,
+        "low": -0.006096518810805455,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1248,7 +1248,7 @@
       "n_counts": "delivery days",
       "note": "Decision at GC - 360 min. 18,472 contracts out of sample, walk-forward by month after 2 training months.",
       "unit": "1 - MAE/MAE(zero)",
-      "value": 0.0031008001054746437,
+      "value": 0.0031008001054745327,
       "window": {
         "end": "2026-09-10",
         "start": "2025-05-01"
@@ -1275,9 +1275,9 @@
     },
     "analytics.efficiency.oos_r2_tau_120min": {
       "ci": {
-        "high": 0.02350820337790409,
+        "high": 0.023508203377903446,
         "level": 0.95,
-        "low": -0.0003776498019635051,
+        "low": -0.00037764980196329967,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1286,7 +1286,7 @@
       "n_counts": "delivery days",
       "note": "Decision at GC - 120 min. 34,733 contracts out of sample, walk-forward by month after 2 training months.",
       "unit": "R^2 vs zero forecast",
-      "value": 0.011297945687085753,
+      "value": 0.011297945687085531,
       "window": {
         "end": "2026-09-10",
         "start": "2025-05-01"
@@ -1313,9 +1313,9 @@
     },
     "analytics.efficiency.oos_r2_tau_180min": {
       "ci": {
-        "high": 0.021261448184458003,
+        "high": 0.021261448184457576,
         "level": 0.95,
-        "low": -0.0020315999383270613,
+        "low": -0.0020315999383268336,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1332,9 +1332,9 @@
     },
     "analytics.efficiency.oos_r2_tau_30min": {
       "ci": {
-        "high": 0.02152016415952981,
+        "high": 0.021520164159529804,
         "level": 0.95,
-        "low": -0.0006634927268632608,
+        "low": -0.0006634927268632663,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1351,9 +1351,9 @@
     },
     "analytics.efficiency.oos_r2_tau_360min": {
       "ci": {
-        "high": 0.06419230902973708,
+        "high": 0.06419230902973912,
         "level": 0.95,
-        "low": -0.014673724129413,
+        "low": -0.014673724129413666,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -1362,7 +1362,7 @@
       "n_counts": "delivery days",
       "note": "Decision at GC - 360 min. 18,472 contracts out of sample, walk-forward by month after 2 training months.",
       "unit": "R^2 vs zero forecast",
-      "value": 0.0235490799567859,
+      "value": 0.023549079956786234,
       "window": {
         "end": "2026-09-10",
         "start": "2025-05-01"
@@ -1372,7 +1372,7 @@
       "ci": {
         "high": 0.032538463967429716,
         "level": 0.95,
-        "low": -0.025043065031164144,
+        "low": -0.025043065031164137,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -3220,7 +3220,7 @@
       },
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "note": "B2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
       "value": 0.0,
       "window": {
@@ -3593,7 +3593,7 @@
       },
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "note": "B3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
       "value": 0.22049036884924247,
       "window": {
@@ -3966,7 +3966,7 @@
       },
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B3_EXP: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "note": "B3_EXP: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
       "value": 0.2601570203081891,
       "window": {
@@ -4014,9 +4014,9 @@
     },
     "backtest.b3_exp.imbalance_expected_premium_eur_per_mwh": {
       "ci": {
-        "high": 0.6152048614378912,
+        "high": 0.6152048614378911,
         "level": 0.95,
-        "low": 0.3685142077183877,
+        "low": 0.36851420771838767,
         "method": "block_bootstrap_by_delivery_day",
         "n_resamples": 2000,
         "seed": 20261209
@@ -4472,7 +4472,7 @@
       },
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B4_M2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "note": "B4_M2: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
       "value": -2.8884510788762907,
       "window": {
@@ -4826,7 +4826,7 @@
       },
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B4_M3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex post, never a decision input.",
+      "note": "B4_M3: side x (VWAP of the trades printed in the fill window (t, t + Δ] - fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex post, never a decision input.",
       "unit": "EUR/MWh",
       "value": -2.1051905715006076,
       "window": {
@@ -9414,7 +9414,7 @@
       "updated_on": "2026-12-09"
     },
     "1": {
-      "note": "Data layer: polite downloader, OMIE parsers, canonical Parquet store, QA report, golden tests on 6 days, Cantidad confirmed MW. make check green.",
+      "note": "Data layer: rate-limited downloader, OMIE parsers, canonical Parquet store, QA report, golden tests on 6 days, Cantidad confirmed MW. make check green.",
       "status": "complete",
       "updated_on": "2026-12-09"
     },
@@ -9439,7 +9439,7 @@
       "updated_on": "2026-12-14"
     },
     "6": {
-      "note": "REE e·sios inputs: token from the environment or a gitignored .env, monthly indicator downloads through the polite downloader (manifest, refetch until settled). Backtest residual imbalance settled at published 15-minute imbalance prices (P.O. 14.4), proxy only where none is published. Forecast revisions H+3 - D+1 (demand, wind, solar PV) against ID3_gct - DA, walk-forward. QA section 18 documents sources and coverage. ENTSO-E not used.",
+      "note": "REE e·sios inputs: token from the environment or a gitignored .env, monthly indicator downloads through the downloader (manifest, refetch until settled). Backtest residual imbalance settled at published 15-minute imbalance prices (P.O. 14.4), proxy only where none is published. Forecast revisions H+3 - D+1 (demand, wind, solar PV) against ID3_gct - DA, walk-forward. QA section 18 documents sources and coverage. ENTSO-E not used.",
       "status": "complete",
       "updated_on": "2026-12-14"
     },
@@ -9449,7 +9449,7 @@
       "updated_on": "2026-12-14"
     },
     "8": {
-      "note": "B3_EXP: decisions price an open position at its expected imbalance premium, estimated from earlier days only. Added fill markouts against the tape and a half-spread sensitivity (x1.5, x2). make all runs the sensitivities. Its result was restated in phase 9.",
+      "note": "B3_EXP: decisions price an open position at its expected imbalance premium, estimated from earlier days only. Added fill markouts against the trades that followed and a half-spread sensitivity (x1.5, x2). make all runs the sensitivities. Its result was restated in phase 9.",
       "status": "complete",
       "updated_on": "2026-12-14"
     },

@@ -6,7 +6,7 @@ asset: bess_default
 exclude_days: []
 
 replay:
-  # Decision clock: steps on a grid of step_minutes (UTC) from the contracts' opening to the
+  # Decisions run on a grid of step_minutes (UTC) from the contracts' opening to the
   # last gate closure of the delivery day.
   step_minutes: 15
 

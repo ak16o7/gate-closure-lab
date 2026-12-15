@@ -251,7 +251,7 @@ def _variant_metrics(b: _Builder, variant: str, fee: float, edges: Sequence[int]
                 ratio_of_sums(window, window_mwh),
                 "EUR/MWh",
                 f"{variant}: side x (VWAP of the trades printed in the fill window (t, t + Δ] - "
-                "fill price), per MWh filled. Positive: the fill beat the tape that followed. Ex "
+                "fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex "
                 "post, never a decision input.",
             )
         if float(late_mwh.sum()) > 0:

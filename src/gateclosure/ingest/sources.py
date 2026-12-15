@@ -44,7 +44,7 @@ class DatasetSpec(BaseModel):
 
 
 class HttpPolicy(BaseModel):
-    """How politely one source is fetched: identity, pace, timeout and retries."""
+    """How one source is fetched: identity, pace, timeout and retries."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 

@@ -1,13 +1,13 @@
 # Microstructure analytics (Phase 2)
 
-Produced by `gateclosure analytics` on 2026-12-14. Every number below is read from `reports/results.json`. Chart data are in `reports/analytics/*.csv`.
+Produced by `gateclosure analytics` on 2026-12-15. Every number below is read from `reports/results.json`. Chart data are in `reports/analytics/*.csv`.
 
 - **Window:** complete delivery days 2025-03-19 to 2026-09-10 (N = 539 days). Days left out by config: none.
 - **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics use trades with an ES leg, as OMIE's published ES prices do. Volume and flow statistics use every trade once.
 - **Intervals:** 95% percentile intervals from a bootstrap that resamples whole delivery days (2000 resamples, seed 20261209). Fitted models are scored out of sample only, walk-forward by month.
 - **What this cannot show:** OMIE publishes trades, not orders, so nothing here describes the order book, bid-ask spreads or depth.
 
-## A. Term structure: liquidity and price variability against the clock
+## A. Term structure: liquidity and price variability before gate closure
 
 ### 1. 34.2% of volume trades in the last hour before gate closure, against 0.0% in the last hour before delivery
 
@@ -50,14 +50,14 @@ Produced by `gateclosure analytics` on 2026-12-14. Every number below is read fr
 | Contracts with a price for IDFull | 100.0% | 100.0% to 100.0% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Contracts with a price for ID3_gct | 99.8% | 99.6% to 99.9% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Contracts with a price for ID1_gct | 99.4% | 99.1% to 99.7% | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Contracts with a price for delivery-clock ID3 | 99.7% | 99.4% to 99.8% | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Contracts with a price for delivery-clock ID1 | 0.0% | 0.0% to 0.0% | 539 delivery days | 2025-03-19 to 2026-09-10 |
+| Contracts with a price for ID3 before delivery | 99.7% | 99.4% to 99.8% | 539 delivery days | 2025-03-19 to 2026-09-10 |
+| Contracts with a price for ID1 before delivery | 0.0% | 0.0% to 0.0% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Volume inside the ID3_gct window | 53.8% | 53.1% to 54.5% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 | Volume inside the ID1_gct window | 33.8% | 33.2% to 34.3% | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Volume inside the delivery-clock ID3 window | 41.8% | 41.2% to 42.5% | 539 delivery days | 2025-03-19 to 2026-09-10 |
-| Volume inside the delivery-clock ID1 window | 0.0% | 0.0% to 0.0% | 539 delivery days | 2025-03-19 to 2026-09-10 |
+| Volume inside the ID3 before delivery window | 41.8% | 41.2% to 42.5% | 539 delivery days | 2025-03-19 to 2026-09-10 |
+| Volume inside the ID1 before delivery window | 0.0% | 0.0% to 0.0% | 539 delivery days | 2025-03-19 to 2026-09-10 |
 
-- ID3_gct = VWAP over [GC - 3 h, GC]. ID1_gct = VWAP over [GC - 1 h, GC]. ID3 and ID1 on the delivery clock = VWAP over [start - 3 h, start) and [start - 1 h, start), as EPEX defines them.
+- ID3_gct = VWAP over [GC - 3 h, GC]. ID1_gct = VWAP over [GC - 1 h, GC]. ID3 and ID1 before delivery = VWAP over [start - 3 h, start) and [start - 1 h, start), as EPEX defines them.
 - Gate closure follows the 24 hourly rounds in config/markets/es.yaml: every quarter-hour of a delivery hour closes together, before the hour starts.
 
 ### 3. ID3_gct settles a median 8.2 €/MWh away from the day-ahead price, and 21.4% of quarter-hours are more than 20 €/MWh away

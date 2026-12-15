@@ -1,4 +1,4 @@
-"""Polite downloader on a mocked transport: no network is ever touched."""
+"""The downloader on a mocked transport: no network is ever touched."""
 
 import datetime as dt
 import hashlib
@@ -12,9 +12,9 @@ import pytest
 
 from gateclosure.ingest.downloader import (
     OFFLINE_ENV,
+    Downloader,
     OfflineError,
     Outcome,
-    PoliteDownloader,
     load_manifest,
 )
 from gateclosure.ingest.omie_download import download_window
@@ -50,7 +50,7 @@ def source() -> SourceSpec:
 
 def make(
     source: SourceSpec, raw: Path, handler: Callable[[httpx.Request], httpx.Response]
-) -> tuple[PoliteDownloader, FakeClock, list[str]]:
+) -> tuple[Downloader, FakeClock, list[str]]:
     calls: list[str] = []
     clock = FakeClock()
 
@@ -60,7 +60,7 @@ def make(
         return handler(request)
 
     client = httpx.Client(transport=httpx.MockTransport(record))
-    downloader = PoliteDownloader(
+    downloader = Downloader(
         source, raw, client=client, clock=clock.clock, sleep=clock.sleep, now=lambda: NOW
     )
     return downloader, clock, calls

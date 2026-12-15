@@ -82,8 +82,8 @@ INDEX_LABELS = {
     "idfull": "IDFull",
     "id3_gct": "ID3_gct",
     "id1_gct": "ID1_gct",
-    "id3_del": "delivery-clock ID3",
-    "id1_del": "delivery-clock ID1",
+    "id3_del": "ID3 before delivery",
+    "id1_del": "ID1 before delivery",
 }
 
 
@@ -279,7 +279,7 @@ def build_charts(
     out.append(
         Chart(
             name="term_structure",
-            section="A. Term structure: liquidity and price variability against the clock",
+            section="A. Term structure: liquidity and price variability before gate closure",
             title=(
                 f"{n.pct('analytics.term.share_volume_last_60min_before_gct')} of volume "
                 "trades in the last hour before gate closure, against "
@@ -392,7 +392,7 @@ def build_charts(
             ],
             notes=[
                 "ID3_gct = VWAP over [GC - 3 h, GC]. ID1_gct = VWAP over [GC - 1 h, GC]. "
-                "ID3 and ID1 on the delivery clock = VWAP over [start - 3 h, start) and "
+                "ID3 and ID1 before delivery = VWAP over [start - 3 h, start) and "
                 "[start - 1 h, start), as EPEX defines them.",
                 "Gate closure follows the 24 hourly rounds in "
                 f"config/markets/{spec.zone.lower()}.yaml: "

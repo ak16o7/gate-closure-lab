@@ -1,4 +1,4 @@
-"""The polite downloader: the only code in this repository that touches the network.
+"""The downloader: the only code in this repository that touches the network.
 
 * At most one request per `min_interval_seconds` (measured between request starts).
 * Retries with exponential backoff on timeouts, connection errors, 429 and 5xx.
@@ -77,7 +77,7 @@ def _utc_now() -> dt.datetime:
     return dt.datetime.now(dt.UTC)
 
 
-class PoliteDownloader:
+class Downloader:
     def __init__(
         self,
         source: HttpPolicy,
@@ -105,7 +105,7 @@ class PoliteDownloader:
     def close(self) -> None:
         self._client.close()
 
-    def __enter__(self) -> "PoliteDownloader":
+    def __enter__(self) -> "Downloader":
         return self
 
     def __exit__(self, *exc: object) -> None:

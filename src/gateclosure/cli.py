@@ -24,7 +24,7 @@ from gateclosure.flow.config import load_flow_config
 from gateclosure.flow.disclosure import DisclosureError
 from gateclosure.flow.run import run_flow
 from gateclosure.ingest.build import build_prices, build_trades
-from gateclosure.ingest.downloader import Outcome, PoliteDownloader
+from gateclosure.ingest.downloader import Downloader, Outcome
 from gateclosure.ingest.esios import (
     build_esios,
     download_indicators,
@@ -116,10 +116,10 @@ def download(
     ] = None,
     config_dir: ConfigDirOption = DEFAULT_CONFIG_DIR,
 ) -> None:
-    """Fetch OMIE files into data/raw/ through the polite, cached downloader."""
+    """Fetch OMIE files into data/raw/ through the rate-limited, cached downloader."""
     data_cfg = load_data_config(config_dir)
     source = load_source("omie", config_dir)
-    with PoliteDownloader(source, data_cfg.raw_dir) as downloader:
+    with Downloader(source, data_cfg.raw_dir) as downloader:
         summary = download_window(
             downloader,
             source,
@@ -151,7 +151,7 @@ def esios(
         typer.echo(f"{spec.token_env} not set (environment or .env): skipping e·sios")
         return
     last = end.date() if end else _last_delivery(data_cfg.store_dir, data_cfg.store_start)
-    with PoliteDownloader(spec, data_cfg.raw_dir, headers=esios_headers(spec)) as downloader:
+    with Downloader(spec, data_cfg.raw_dir, headers=esios_headers(spec)) as downloader:
         summary = download_indicators(downloader, spec, data_cfg.store_start, last, log=typer.echo)
     counts = ", ".join(f"{o.value}={summary.count(o)}" for o in Outcome)
     typer.echo(f"e·sios to {last}: {counts}")
@@ -441,7 +441,8 @@ def report(
     images: Annotated[
         bool,
         typer.Option(
-            "--images/--no-images", help="Render hero charts to PNG (needs a Chromium browser)."
+            "--images/--no-images",
+            help="Render the README charts to PNG (needs a Chromium browser).",
         ),
     ] = False,
 ) -> None:
@@ -449,10 +450,10 @@ def report(
     ctx = pages.load_context(config_dir, reports_dir)
     if images:
         charts_cfg = ctx.backtest.report.charts
-        rendered = pages.render_hero_pngs(
+        rendered = pages.render_readme_pngs(
             ctx, width=charts_cfg.width_px, height=charts_cfg.height_px, scale=charts_cfg.scale
         )
-        typer.echo(f"rendered {len(rendered)} hero charts to PNG")
+        typer.echo(f"rendered {len(rendered)} README charts to PNG")
         ctx = pages.load_context(config_dir, reports_dir)
     try:
         written = pages.write_pages(ctx, root)

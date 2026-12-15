@@ -12,7 +12,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from gateclosure.ingest.downloader import Outcome, PoliteDownloader
+from gateclosure.ingest.downloader import Downloader, Outcome
 from gateclosure.ingest.sources import (
     FileRequest,
     SourceSpec,
@@ -59,7 +59,7 @@ class DownloadSummary:
 
 
 def _fetch_all(
-    downloader: PoliteDownloader,
+    downloader: Downloader,
     requests: Iterable[tuple[FileRequest, bool]],
     summary: DownloadSummary,
     log: Callable[[str], None],
@@ -73,7 +73,7 @@ def _fetch_all(
 
 
 def _fetch_versions(
-    downloader: PoliteDownloader, request: FileRequest, force: bool, max_version: int
+    downloader: Downloader, request: FileRequest, force: bool, max_version: int
 ) -> tuple[FileRequest, Outcome]:
     """Fetch version 1, or the first later version that exists when version 1 is missing.
 
@@ -95,7 +95,7 @@ def _fetch_versions(
 
 
 def download_trades(
-    downloader: PoliteDownloader,
+    downloader: Downloader,
     source: SourceSpec,
     start: dt.date,
     today: dt.date,
@@ -124,7 +124,7 @@ def download_trades(
 
 
 def download_window(
-    downloader: PoliteDownloader,
+    downloader: Downloader,
     source: SourceSpec,
     *,
     start: dt.date,

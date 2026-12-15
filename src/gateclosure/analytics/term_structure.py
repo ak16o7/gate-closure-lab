@@ -1,7 +1,7 @@
 """A. Term structure: liquidity and price variability against time to gate closure.
 
-Two clocks are compared: minutes to gate closure and minutes to delivery start. Trades are
-bucketed by the time left on each clock (bucket 0 holds the last `width` minutes).
+Two time axes are compared: minutes to gate closure and minutes to delivery start. Trades are
+bucketed by the time left on each axis (bucket 0 holds the last `width` minutes).
 
 * Volume and trade counts use every timed trade once (the whole Iberian market).
 * Price variability uses trades with a leg in the reference zone. Per contract, the VWAP of

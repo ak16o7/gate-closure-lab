@@ -150,10 +150,10 @@ def term_structure(table: pl.DataFrame, title: str, subtitle: str, horizon: int)
         horizontal_spacing=0.05,
         vertical_spacing=0.16,
         subplot_titles=(
-            "<b>Gate-closure clock</b> · share of volume per 5 minutes",
-            "<b>Delivery clock</b> · share of volume per 5 minutes",
-            "<b>Gate-closure clock</b> · change of the 5-minute VWAP, EUR/MWh",
-            "<b>Delivery clock</b> · change of the 5-minute VWAP, EUR/MWh",
+            "<b>Minutes to gate closure</b> · share of volume per 5 minutes",
+            "<b>Minutes to delivery</b> · share of volume per 5 minutes",
+            "<b>Minutes to gate closure</b> · change of the 5-minute VWAP, EUR/MWh",
+            "<b>Minutes to delivery</b> · change of the 5-minute VWAP, EUR/MWh",
         ),
     )
     stds = [v for v in table.get_column("std_change_eur_mwh").to_list() if v is not None]
@@ -227,10 +227,10 @@ def term_structure(table: pl.DataFrame, title: str, subtitle: str, horizon: int)
 
 INDEX_LABELS = {
     "idfull": "IDFull (whole session)",
-    "id3_gct": "ID3, gate-closure clock",
-    "id1_gct": "ID1, gate-closure clock",
-    "id3_del": "ID3, delivery clock (EPEX)",
-    "id1_del": "ID1, delivery clock (EPEX)",
+    "id3_gct": "ID3 before gate closure",
+    "id1_gct": "ID1 before gate closure",
+    "id3_del": "ID3 before delivery (EPEX)",
+    "id1_del": "ID1 before delivery (EPEX)",
 }
 
 

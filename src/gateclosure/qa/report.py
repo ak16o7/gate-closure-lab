@@ -715,7 +715,7 @@ def _render(**ctx: Any) -> str:
         "SPEC Phase 4 asks for official unit master data first. OMIE publishes it on "
         "<https://www.omie.es/en/list-agents> (read 2026-12-09), section *List of units*, as "
         "<https://www.omie.es/sites/default/files/dados/listados/LISTA_UNIDADES.XLS>, with the "
-        "agents in LISTA_AGENTES.XLS beside it. The polite downloader stores each fetch as a "
+        "agents in LISTA_AGENTES.XLS beside it. The downloader stores each fetch as a "
         "dated copy under `data/raw/` (datasets `lista_unidades` and `lista_agentes` in "
         "`config/sources/omie.yaml`).\n\n"
         "- **Fields used:** unit code (to join the trades' unit columns), unit type, zone and "

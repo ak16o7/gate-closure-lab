@@ -32,11 +32,11 @@ B5 trades every contract at its ID3_gct with perfect foresight and no costs. B3 
 
 ## Three charts
 
-### Liquidity and price variability against the clock
+### Liquidity and price variability before gate closure
 
-![Liquidity and price variability against the clock](reports/figures/term_structure.png)
+![Liquidity and price variability before gate closure](reports/figures/term_structure.png)
 
-34.2% of volume trades in the last hour before gate closure, and 5-minute price moves average 5.27 €/MWh in the last 30 minutes against 2.97 €/MWh 4-6 hours out. *Implication:* liquidity and price risk arrive together. Size and urgency of orders should follow the clock to gate closure.
+34.2% of volume trades in the last hour before gate closure, and 5-minute price moves average 5.27 €/MWh in the last 30 minutes against 2.97 €/MWh 4-6 hours out. *Implication:* liquidity and price risk arrive together. Size and urgency of orders should depend on the time left to gate closure.
 
 Details: [reports/analytics.md](reports/analytics.md).
 
@@ -65,9 +65,9 @@ Details: [reports/flow.md](reports/flow.md).
 After `git clone https://github.com/ak16o7/gate-closure-lab` and `make setup` (uv and pre-commit):
 
 ```
-make data     # download OMIE's public files (polite, cached), build the store, QA
+make data     # download OMIE's public files (rate-limited, cached), build the store, QA
 make all      # analytics, backtest (all benchmarks, sensitivities), flow, report
-make report   # README, docs and hero charts from reports/results.json
+make report   # README, docs and charts from reports/results.json
 ```
 
 `make check` runs ruff, `mypy --strict src` and the offline test suite.
@@ -82,7 +82,7 @@ flowchart LR
     EPEX["EPEX trades file<br/>(synthetic fixture only)"]
     SPEC["config/markets/*.yaml<br/>MarketSpec"]
   end
-  OMIE --> DL["Polite downloader<br/>rate-limited, cached, manifest"] --> PA["Parsers"]
+  OMIE --> DL["Downloader<br/>rate-limited, cached, manifest"] --> PA["Parsers"]
   ESIOS --> DL
   PA --> AO["OmieTradesAdapter"]
   EPEX --> AE["EpexTradesAdapter"]
@@ -120,7 +120,7 @@ Rendered from `config/assets/` and `config/backtest/`. Edit the configuration, n
 | Fees | OMIE operator fee 13.31 EUR per MW of available power per month from 2025-01-01 (117 EUR/MW/yr at 73% availability), then 14.36 EUR per MW of available power per month from 2026-01-01 (126 EUR/MW/yr at 73% availability). No fee per MWh traded | `config/assets/bess_default.yaml` |
 | Minimum order | 0.1 MW (orders are rounded down) | `config/assets/bess_default.yaml` |
 | Reference zone | ES | `config/backtest/default.yaml` (`reference_zone`) |
-| Decision clock | every 15 min (UTC grid) from contract opening to the last gate closure. No orders during auction halts. A decision at t sees only trades before t | `config/backtest/default.yaml` (`replay`) |
+| Decision steps | every 15 min (UTC grid) from contract opening to the last gate closure. No orders during auction halts. A decision at t sees only trades before t | `config/backtest/default.yaml` (`replay`) |
 | Mark | VWAP of the last 15 min before t, else the last trade, else day-ahead. A contract whose last trade is older than 60 min is not traded | `config/backtest/default.yaml` (`mark`) |
 | Half-spread | Roll estimator on trade-to-trade price changes over the last 60 min (at least 10 pairs, negative autocovariance), otherwise the median \|price change\| of price-changing pairs under 60 s apart, by minutes to gate closure, from the 14 previous delivery days | `config/backtest/default.yaml` (`costs`) |
 | Volatility sigma | std of trade-to-trade price changes over the same window (at least 10), else the same kind of fallback | `config/backtest/default.yaml` (`costs`) |
@@ -150,21 +150,21 @@ Rendered from `config/assets/` and `config/backtest/`. Edit the configuration, n
 | `make analytics` | microstructure analytics |
 | `make backtest` | replay and BESS benchmarks (`BENCH=all`, `SENS=1` for sensitivities) |
 | `make flow` | participant archetypes, markouts and liquidity provision |
-| `make report` | README and docs from `results.json` (`IMAGES=1` renders hero PNGs) |
+| `make report` | README and docs from `results.json` (`IMAGES=1` also renders the charts as PNG) |
 | `make all` | data, analytics, backtest, flow, report |
 
 Optional input: `ESIOS_TOKEN`, a personal token for REE's e·sios API, set in the environment or in a gitignored `.env` file and never committed. With it, `make data` also fetches Spanish imbalance prices, which settle the backtest's residual imbalance, and REE's demand, wind and solar forecasts, which feed the forecast-revision analysis. Without it both fall back as described in [docs/limitations.md](docs/limitations.md).
 
 Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU make (on Windows: `winget install ezwinports.make`). Static charts need a Chromium-based browser: Chrome is found by default. For another, set `BROWSER_PATH` to its executable.
 
-## Ground rules
+## Rules
 
 - No look-ahead: a decision at time t sees only trades with `trade_ts_utc < t`. A truncation-invariance test enforces it.
 - UTC everywhere internally. Local time only at parsing and in plot labels.
 - Units in column names. Price changes in €/MWh, never log returns.
 - Every published number comes from `reports/results.json`, with its N, its window and a block-bootstrap confidence interval by delivery day.
 - Public outputs are aggregated by archetype. No firm names, agent codes or unit codes.
-- Network access only through the polite downloader. Tests and CI never touch the network.
+- Network access only through the downloader (at most one request per second, cached, with a manifest). Tests and CI never touch the network.
 
 ## Data and terms of use
 

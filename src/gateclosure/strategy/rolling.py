@@ -120,7 +120,7 @@ class DayResult:
     orders: int
     ordered_mwh: float
     slippage_eur: float  # fill price against the mark at decision time
-    # Fills against the tape that followed (ex post): see ExecutionLog.
+    # Fills against the trades that followed (ex post): see ExecutionLog.
     fill_vs_window_eur: float
     fill_window_mwh: float
     fill_vs_late_eur: float

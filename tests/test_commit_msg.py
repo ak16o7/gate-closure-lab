@@ -24,7 +24,7 @@ hook = _load()
 @pytest.mark.parametrize(
     "message",
     [
-        "feat: add polite downloader",
+        "feat: add downloader",
         "fix(ingest): parse midnight timestamps without a time part\n\nBody text.",
         "chore!: drop python 3.11",
         "# comment line\ntest: cover A/B contract labels",

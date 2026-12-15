@@ -176,7 +176,7 @@ def frame(rows: list[dict[str, object]]) -> pl.DataFrame:
     )
 
 
-TAPE = [
+TRADES = [
     trade(START_A, 40, 50.0, 1.0),
     trade(START_A, 26, 60.0, 1.0),
     trade(START_A, 24, 70.0, 3.0),
@@ -188,7 +188,7 @@ TAPE = [
 
 
 def test_reference_prices_use_the_contracts_own_window_then_id1_after_gate_closure() -> None:
-    trades = frame(TAPE).sort("delivery_start_utc", "trade_ts_utc")
+    trades = frame(TRADES).sort("delivery_start_utc", "trade_ts_utc")
     id1 = pl.Series([400 / 6] * 4 + [500.0] * 2)
     refs = reference_prices(trades, (5, 15, 30), 2.5, id1)
     # Trade at GC-40: +5 -> [GC-37.5, GC-32.5] is empty. +15 -> trades at -26 and -24.
@@ -203,7 +203,7 @@ def test_reference_prices_use_the_contracts_own_window_then_id1_after_gate_closu
 
 
 def test_reference_prices_require_contract_time_order() -> None:
-    trades = frame(TAPE)
+    trades = frame(TRADES)
     shuffled = trades.reverse()
     with pytest.raises(ValueError, match="sorted"):
         reference_prices(shuffled, (5,), 2.5, pl.Series([0.0] * shuffled.height))
@@ -224,7 +224,7 @@ def _archetypes() -> pl.DataFrame:
 
 def test_markouts_have_the_right_sign_and_sum_to_zero_over_both_legs() -> None:
     rows = [
-        *TAPE,
+        *TRADES,
         trade(START_A, 39, 52.0, 2.0, buyer=None, seller="A3"),  # cross-border import
         trade(START_A, 38, 51.0, 4.0, buyer="A1", seller="A1", self_trade=True),
         trade(START_A, 37, 51.0, 1.0, buyer="A9", seller="A2"),  # A9U is not registered

@@ -1,4 +1,4 @@
-"""Decision clock and per-contract market state, built only from trades before each step.
+"""Decision steps and per-contract market state, built only from trades before each step.
 
 For every step t and contract j (arrays of shape (steps, contracts)):
 

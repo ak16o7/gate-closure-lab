@@ -4,14 +4,14 @@ For heads of intraday desks and battery optimisers. Each finding gives the tradi
 
 ### 1. Naive fills inflate a battery's intraday value
 
-- **Finding.** Filling every order at the window VWAP, with no size limit, reports far more value than paying the spread and impact on a participation-capped share of the tape.
+- **Finding.** Filling every order at the window VWAP, with no size limit, reports far more value than paying the spread and impact on a participation-capped share of traded volume.
 - **Trading implication.** Any continuous-intraday business case for a battery should state its fill model. Without one, discount the intraday uplift heavily.
 - **Size.** B2 - B3 = 55.1k €/MW/yr (95% CI 52.3k to 58.1k, N = 345 delivery days, 2025-10-01 to 2026-09-10). Naive fills report 61.0% more than taker fills.
 - **Caveat.** Every fill model is an assumption about orders the data does not show: OMIE publishes trades, not the order book.
 
 ### 2. The continuous market pays, but most of the uplift depends on the fill price
 
-- **Finding.** Re-optimising every 15 minutes on top of the day-ahead schedule, paying the half-spread, impact and fees and taking at most 10% of the tape's volume per step, earns more than the day-ahead schedule alone.
+- **Finding.** Re-optimising every 15 minutes on top of the day-ahead schedule, paying the half-spread, impact and fees and taking at most 10% of traded volume per step, earns more than the day-ahead schedule alone.
 - **Trading implication.** Keep a battery's day-ahead schedule open to the continuous market, but do not book the uplift on one fill model. Priced from the trades in the window after the decision, it is less than half as large, and without order-book data neither price bounds what a real taker would get. Most of the modelled value needs fills close to the price the decision saw.
 - **Size.** B3 - B0 = 24.0k €/MW/yr (95% CI 22.6k to 25.3k, N = 345 delivery days, 2025-10-01 to 2026-09-10). Fills priced from the last trade before the decision: 23.3k €/MW/yr (95% CI 21.9k to 24.8k). From the fill window's VWAP: 4.4k €/MW/yr (95% CI 3.5k to 5.4k). At 2 times the estimated half-spread: 18.6k €/MW/yr (95% CI 17.4k to 19.8k, N = 345 delivery days, 2025-10-01 to 2026-09-10).
 - **Caveat.** With no order book the half-spread is an estimate, and the value rests on fills that end 1.39 €/MWh better than ID1_gct after costs. Trade data cannot split that into price reversion and bid-ask bounce. Residual imbalance is settled at REE's published imbalance prices (e·sios, 15-minute settlement periods).
@@ -21,7 +21,7 @@ For heads of intraday desks and battery optimisers. Each finding gives the tradi
 - **Finding.** Volume crowds into the last hour before gate closure, and 5-minute price moves are largest there.
 - **Trading implication.** Plan to trade late for size but price the risk: moves grow as volume arrives, so urgency should be a function of minutes to gate closure.
 - **Size.** Share of volume in the last 60 min: 34.2% (95% CI 33.7% to 34.7%, N = 539 delivery days, 2025-03-19 to 2026-09-10). Mean |5-min VWAP change|, last 30 min: 5.27 €/MWh (95% CI 5.11 to 5.45). 240-360 min out: 2.97 €/MWh (95% CI 2.87 to 3.06).
-- **Caveat.** Spain closes in hourly rounds, 60 to 105 minutes before delivery. The clock is minutes to gate closure, not to delivery.
+- **Caveat.** Spain closes in hourly rounds, 60 to 105 minutes before delivery. Measure time to gate closure, not to delivery.
 
 ### 4. The price path alone barely forecasts the late price
 

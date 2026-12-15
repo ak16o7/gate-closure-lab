@@ -113,7 +113,7 @@ gate-closure-lab/
     store.py             # parquet partitioned by delivery_date
     qa/                  # data-quality checks -> reports/qa.md
     analytics/           # term_structure, indices, efficiency, auctions, coupling, concentration
-    replay/              # event-driven clock, per-contract market state (no look-ahead)
+    replay/              # decision steps, per-contract market state (no look-ahead)
     execution/           # fill models M0..M3, spread and impact estimators
     strategy/            # bess_lp (HiGHS), rolling_intrinsic, benchmarks
     flow/                # archetypes, markouts, liquidity provision
@@ -241,10 +241,10 @@ Also compute the EPEX-style delivery-relative ID3 and ID1, to show why they brea
 
 **Acceptance:** `reports/analytics.md` with at most 8 charts, each with a finding-style title, the data window and N in the subtitle, and a trading implication.
 
-### Phase 3: Replay engine and BESS rolling intrinsic (the centrepiece)
+### Phase 3: Replay engine and BESS rolling intrinsic
 
 **Replay**
-- An event-driven clock with step Δ (default 15 min).
+- Decision steps every Δ (default 15 min).
 - Per-contract market state is built only from trades with `ts < t`.
 - Contract lifecycle: opens → trading → halts → gate closure → delivery.
 
@@ -339,7 +339,7 @@ Present them as one compact table or heatmap.
 **Artefacts**
 - A value waterfall chart from B0 through B3, with the inflation bar and B5.
 - A sensitivity table.
-- `reports/replay_<date>.html`: a plotly replay of one volatile day. For three contracts it shows the trade tape, the mark, the gate-closure line, shaded halts, and the strategy's orders and fills. It also shows the SoC path.
+- `reports/replay_<date>.html`: a plotly replay of one volatile day. For three contracts it shows the trades, the mark, the gate-closure line, shaded halts, and the strategy's orders and fills. It also shows the SoC path.
 
 ### Phase 4: Participant flow (only possible with OMIE)
 
@@ -415,7 +415,7 @@ Present them as one compact table or heatmap.
 | Backtest inflation B2 − B3 | | |
 | Markout of solar-heavy sellers at +15 min, €/MWh | | |
 
-3. **Three hero charts:** the liquidity and volatility term structure, the BESS value waterfall with the inflation bar, and markouts by archetype.
+3. **Three charts:** the liquidity and volatility term structure, the BESS value waterfall with the inflation bar, and markouts by archetype.
 4. **"Reproduce in three commands"** (`make data`, `make all`, `make report`).
 5. A Mermaid architecture diagram.
 6. An assumptions table generated from the config.

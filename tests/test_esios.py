@@ -18,7 +18,7 @@ from gateclosure.analytics.config import load_analytics_config
 from gateclosure.cli import app
 from gateclosure.envfile import load_env_file
 from gateclosure.imbalance import LONG_PRICE, SHORT_PRICE, contract_imbalance_prices
-from gateclosure.ingest.downloader import Outcome, PoliteDownloader, load_manifest
+from gateclosure.ingest.downloader import Downloader, Outcome, load_manifest
 from gateclosure.ingest.esios import (
     EsiosSpec,
     MissingTokenError,
@@ -143,7 +143,7 @@ def test_the_token_goes_in_a_header_never_into_the_manifest(
     client = httpx.Client(
         transport=httpx.MockTransport(handler), headers=esios_headers(only, {"ESIOS_TOKEN": SECRET})
     )
-    with PoliteDownloader(only, tmp_path, client=client, sleep=lambda _: None) as downloader:
+    with Downloader(only, tmp_path, client=client, sleep=lambda _: None) as downloader:
         summary = download_indicators(downloader, only, dt.date(2026, 3, 1), dt.date(2026, 3, 31))
     assert summary.count(Outcome.DOWNLOADED) == 1
     assert seen[0].headers["x-api-key"] == SECRET

@@ -166,7 +166,7 @@ def test_an_impossible_position_is_absorbed_as_imbalance_not_a_soc_breach() -> N
 
 # Fill models ---------------------------------------------------------------------------------
 
-tapes = st.lists(
+fill_windows = st.lists(
     st.tuples(st.floats(-50, 300, allow_nan=False), st.floats(0.05, 5, allow_nan=False)),
     min_size=0,
     max_size=40,
@@ -183,19 +183,19 @@ orders = st.builds(
 )
 
 
-def split(tape: list[tuple[float, float]]) -> tuple[np.ndarray, np.ndarray]:
-    if not tape:
+def split(window: list[tuple[float, float]]) -> tuple[np.ndarray, np.ndarray]:
+    if not window:
         return np.zeros(0), np.zeros(0)
-    p, e = zip(*tape, strict=True)
+    p, e = zip(*window, strict=True)
     return np.asarray(p), np.asarray(e)
 
 
 @settings(max_examples=200, deadline=None)
-@given(order=orders, tape=tapes, cap=st.sampled_from([0.05, 0.1, 0.25]))
+@given(order=orders, window=fill_windows, cap=st.sampled_from([0.05, 0.1, 0.25]))
 def test_m2_fills_only_against_prints_through_the_limit(
-    order: Order, tape: list[tuple[float, float]], cap: float
+    order: Order, window: list[tuple[float, float]], cap: float
 ) -> None:
-    p, e = split(tape)
+    p, e = split(window)
     fill = fill_m2(order, p, e, cap)
     limit = order.mark - order.side * order.half_spread
     through = p < limit if order.side == BUY else p > limit
@@ -208,11 +208,11 @@ def test_m2_fills_only_against_prints_through_the_limit(
 
 
 @settings(max_examples=200, deadline=None)
-@given(order=orders, tape=tapes, cap=st.sampled_from([0.05, 0.1, 0.25]))
+@given(order=orders, window=fill_windows, cap=st.sampled_from([0.05, 0.1, 0.25]))
 def test_m1_fills_at_most_the_participation_cap_and_pays_the_spread(
-    order: Order, tape: list[tuple[float, float]], cap: float
+    order: Order, window: list[tuple[float, float]], cap: float
 ) -> None:
-    _p, e = split(tape)
+    _p, e = split(window)
     fill = fill_m1(order, e, cap, kappa=1.0)
     volume = e.sum()
     assert fill.qty_mwh <= cap * volume + 1e-12

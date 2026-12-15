@@ -57,7 +57,7 @@ German products overlap: an hour, its two half-hours and its four quarter-hours 
 
 ## What is needed to run Germany for real
 
-1. Licensed EPEX Continuous_Trades files under `data/raw/` (never committed, there is no polite downloader for paid data).
+1. Licensed EPEX Continuous_Trades files under `data/raw/` (never committed, the downloader does not fetch paid data).
 2. A store build that reads them with `read_continuous_trades` and `EpexTradesAdapter(load_market_spec("DE_LU"))`.
 3. Day-ahead prices for DE-LU (ENTSO-E, with `ENTSOE_TOKEN`) and reBAP for settlement instead of the Iberian proxy.
 4. A decision on the cross-zonal gate closure per border once the derogations are known.

@@ -214,16 +214,20 @@ def _rule_minutes(spec: MarketSpec, scope: Scope, day: dt.date) -> str:
 
 
 @dataclass(frozen=True)
-class Hero:
+class ReadmeChart:
     name: str
     heading: str
     report: str
 
 
-HEROES = (
-    Hero("term_structure", "Liquidity and price variability against the clock", "analytics.md"),
-    Hero("backtest_waterfall", "What a battery earns, and what naive fills add", "backtest.md"),
-    Hero("flow_markouts", "Who gains after trading: markouts by archetype", "flow.md"),
+README_CHARTS = (
+    ReadmeChart(
+        "term_structure", "Liquidity and price variability before gate closure", "analytics.md"
+    ),
+    ReadmeChart(
+        "backtest_waterfall", "What a battery earns, and what naive fills add", "backtest.md"
+    ),
+    ReadmeChart("flow_markouts", "Who gains after trading: markouts by archetype", "flow.md"),
 )
 
 
@@ -311,12 +315,12 @@ def _scorecard(ctx: PageContext) -> str:
     return table(["Metric", "Value", "95% CI", "N", "Window"], rows)
 
 
-def _hero(ctx: PageContext, hero: Hero) -> list[str]:
+def _readme_chart(ctx: PageContext, chart: ReadmeChart) -> list[str]:
     r = _R(ctx.results)
-    png, page = f"{hero.name}.png", f"{hero.name}.html"
-    report = f"reports/{hero.report}"
+    png, page = f"{chart.name}.png", f"{chart.name}.html"
+    report = f"reports/{chart.report}"
     if png in ctx.figures:
-        picture = f"![{hero.heading}](reports/figures/{png})"
+        picture = f"![{chart.heading}](reports/figures/{png})"
         if page in ctx.figures:
             picture += f"\n\n[Interactive version](reports/figures/{page})"
     elif page in ctx.figures:
@@ -326,7 +330,7 @@ def _hero(ctx: PageContext, hero: Hero) -> list[str]:
         )
     else:
         picture = f"*No chart in this run. See [{report}]({report}).*"
-    if hero.name == "term_structure":
+    if chart.name == "term_structure":
         late = ctx.analytics.term_structure.late_window_minutes
         early = ctx.analytics.term_structure.early_window_minutes
         share = r.fmt("market.share_volume_last_60min_before_gct", "share")[0]
@@ -337,9 +341,9 @@ def _hero(ctx: PageContext, hero: Hero) -> list[str]:
             f"moves average {r.fmt(lk, 'eur')[0]} €/MWh in the last {late[1]} minutes against "
             f"{r.fmt(ek, 'eur')[0]} €/MWh {early[0] // 60}-{early[1] // 60} hours out. "
             "*Implication:* liquidity and price risk arrive together. Size and urgency of "
-            "orders should follow the clock to gate closure."
+            "orders should depend on the time left to gate closure."
         )
-    elif hero.name == "backtest_waterfall":
+    elif chart.name == "backtest_waterfall":
         line = (
             f"Continuous trading with taker fills adds {r.text(UPLIFT, 'keur', '€/MW/yr')} over "
             "day-ahead alone. Naive fills would add "
@@ -365,7 +369,16 @@ def _hero(ctx: PageContext, hero: Hero) -> list[str]:
             "*Implication:* it matters who is on the other side. Quote tighter to solar "
             "sellers and more carefully to cross-border flow."
         )
-    return [f"### {hero.heading}", "", picture, "", line, "", f"Details: [{report}]({report}).", ""]
+    return [
+        f"### {chart.heading}",
+        "",
+        picture,
+        "",
+        line,
+        "",
+        f"Details: [{report}]({report}).",
+        "",
+    ]
 
 
 MERMAID = """```mermaid
@@ -376,7 +389,7 @@ flowchart LR
     EPEX["EPEX trades file<br/>(synthetic fixture only)"]
     SPEC["config/markets/*.yaml<br/>MarketSpec"]
   end
-  OMIE --> DL["Polite downloader<br/>rate-limited, cached, manifest"] --> PA["Parsers"]
+  OMIE --> DL["Downloader<br/>rate-limited, cached, manifest"] --> PA["Parsers"]
   ESIOS --> DL
   PA --> AO["OmieTradesAdapter"]
   EPEX --> AE["EpexTradesAdapter"]
@@ -456,17 +469,17 @@ def readme(ctx: PageContext) -> str:
         "## Three charts",
         "",
     ]
-    for hero in HEROES:
-        lines += _hero(ctx, hero)
+    for chart in README_CHARTS:
+        lines += _readme_chart(ctx, chart)
     lines += [
         "## Reproduce in three commands",
         "",
         f"After `git clone {REPO_URL}` and `make setup` (uv and pre-commit):",
         "",
         "```",
-        "make data     # download OMIE's public files (polite, cached), build the store, QA",
+        "make data     # download OMIE's public files (rate-limited, cached), build the store, QA",
         "make all      # analytics, backtest (all benchmarks, sensitivities), flow, report",
-        "make report   # README, docs and hero charts from reports/results.json",
+        "make report   # README, docs and charts from reports/results.json",
         "```",
         "",
         "`make check` runs ruff, `mypy --strict src` and the offline test suite.",
@@ -513,7 +526,8 @@ def readme(ctx: PageContext) -> str:
                 ["`make flow`", "participant archetypes, markouts and liquidity provision"],
                 [
                     "`make report`",
-                    "README and docs from `results.json` (`IMAGES=1` renders hero PNGs)",
+                    "README and docs from `results.json` (`IMAGES=1` also renders the charts "
+                    "as PNG)",
                 ],
                 ["`make all`", "data, analytics, backtest, flow, report"],
             ],
@@ -531,7 +545,7 @@ def readme(ctx: PageContext) -> str:
         "browser: Chrome is found by default. For another, set `BROWSER_PATH` to its "
         "executable.",
         "",
-        "## Ground rules",
+        "## Rules",
         "",
         "- No look-ahead: a decision at time t sees only trades with `trade_ts_utc < t`. A "
         "truncation-invariance test enforces it.",
@@ -540,8 +554,8 @@ def readme(ctx: PageContext) -> str:
         "- Every published number comes from `reports/results.json`, with its N, its window "
         "and a block-bootstrap confidence interval by delivery day.",
         "- Public outputs are aggregated by archetype. No firm names, agent codes or unit codes.",
-        "- Network access only through the polite downloader. Tests and CI never touch the "
-        "network.",
+        "- Network access only through the downloader (at most one request per second, "
+        "cached, with a manifest). Tests and CI never touch the network.",
         "",
         "## Data and terms of use",
         "",
@@ -601,7 +615,7 @@ def desk_memo(ctx: PageContext) -> str:
         lines += _finding(
             "1. Naive fills inflate a battery's intraday value",
             "Filling every order at the window VWAP, with no size limit, reports far more value "
-            "than paying the spread and impact on a participation-capped share of the tape.",
+            "than paying the spread and impact on a participation-capped share of traded volume.",
             "Any continuous-intraday business case for a battery should state its fill model. "
             "Without one, discount the intraday uplift heavily.",
             f"B2 - B3 = {r.text(infl, 'keur', '€/MW/yr')}. Naive fills report "
@@ -635,7 +649,7 @@ def desk_memo(ctx: PageContext) -> str:
         "Re-optimising every "
         f"{ctx.backtest.replay.step_minutes} minutes on top of the day-ahead schedule, "
         f"paying the half-spread, impact and fees and taking at most "
-        f"{100 * fills.participation_cap:g}% of the tape's volume per step, "
+        f"{100 * fills.participation_cap:g}% of traded volume per step, "
         + (
             "earns more than the day-ahead schedule alone."
             if r.sign(up) > 0
@@ -703,7 +717,7 @@ def desk_memo(ctx: PageContext) -> str:
         f"change|, last {late[1]} min: {r.fmt(lk, 'eur')[0]} €/MWh (95% CI "
         f"{r.fmt(lk, 'eur')[1]}). {early[0]}-{early[1]} min out: {r.fmt(ek, 'eur')[0]} €/MWh "
         f"(95% CI {r.fmt(ek, 'eur')[1]}).",
-        f"{_iberian_lead(ctx)}. The clock is minutes to gate closure, not to delivery.",
+        f"{_iberian_lead(ctx)}. Measure time to gate closure, not to delivery.",
     )
 
     taus = ctx.analytics.efficiency.taus_minutes
@@ -847,7 +861,7 @@ def methodology(ctx: PageContext) -> str:
         "",
         "- **Source:** OMIE's public trade files (every continuous trade with contract, both "
         "sides' agent, unit and zone, price, quantity and match time), day-ahead and IDA "
-        "prices, and OMIE's per-period continuous statistics, fetched by one polite "
+        "prices, and OMIE's per-period continuous statistics, fetched by one "
         "downloader (rate-limited, cached, with a SHA-256 manifest).",
         "- **REE e·sios (optional):** peninsular imbalance prices per 15-minute settlement "
         "period and REE's hourly demand, wind and solar forecasts at two horizons (D+1, H+3), "
@@ -915,7 +929,7 @@ def methodology(ctx: PageContext) -> str:
         f"{bt.strategy.terminal_soc_penalty_eur_mwh:,.0f} €/MWh penalty in the LP). What the "
         "battery still holds above or below that at the end of the day is valued at the day's "
         "mean day-ahead price, net of the efficiency loss (and of degradation for a surplus).",
-        f"- **Replay:** a decision clock every {bt.replay.step_minutes} minutes from the "
+        f"- **Replay:** a decision every {bt.replay.step_minutes} minutes from the "
         "contracts' opening to the last gate closure. A decision at t sees only trades before "
         "t. A truncation-invariance test (deleting every trade after t changes nothing before "
         "t) enforces it.",
@@ -999,8 +1013,8 @@ def limitations(ctx: PageContext) -> str:
         "",
         "1. **No order book.** OMIE publishes trades, not orders. Spreads are estimated from "
         "trade-to-trade price changes, and every fill model (M0-M3) is an assumption about how "
-        "an order would have met the tape. Nothing here can say who was the aggressor. Taker "
-        "fills filled "
+        "an order would have filled against the recorded trades. Nothing here can say who was "
+        "the aggressor. Taker fills filled "
         f"{r.fmt('backtest.b3.fill_rate', 'share')[0]} of ordered energy (95% CI "
         f"{r.fmt('backtest.b3.fill_rate', 'share')[1]})."
         + (
@@ -1230,8 +1244,8 @@ def porting(ctx: PageContext) -> str:
         "",
         "## What is needed to run Germany for real",
         "",
-        "1. Licensed EPEX Continuous_Trades files under `data/raw/` (never committed, there is "
-        "no polite downloader for paid data).",
+        "1. Licensed EPEX Continuous_Trades files under `data/raw/` (never committed, the "
+        "downloader does not fetch paid data).",
         "2. A store build that reads them with `read_continuous_trades` and "
         '`EpexTradesAdapter(load_market_spec("DE_LU"))`.',
         "3. Day-ahead prices for DE-LU (ENTSO-E, with `ENTSOE_TOKEN`) and reBAP for "
@@ -1265,17 +1279,17 @@ def write_pages(ctx: PageContext, root: Path) -> list[Path]:
     return written
 
 
-def render_hero_pngs(ctx: PageContext, *, width: int, height: int, scale: float) -> list[Path]:
-    """Static images of the hero charts that exist only as HTML (needs a Chromium browser)."""
+def render_readme_pngs(ctx: PageContext, *, width: int, height: int, scale: float) -> list[Path]:
+    """Static images of the README charts that exist only as HTML (needs a Chromium browser)."""
     out = []
     figures = ctx.reports_dir / "figures"
-    for hero in HEROES:
-        page = figures / f"{hero.name}.html"
+    for chart in README_CHARTS:
+        page = figures / f"{chart.name}.html"
         if page.exists():
             fig = charts.figure_from_html(page)
             out.append(
                 charts.save_png(
-                    fig, figures / f"{hero.name}.png", width=width, height=height, scale=scale
+                    fig, figures / f"{chart.name}.png", width=width, height=height, scale=scale
                 )
             )
     return out
