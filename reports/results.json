@@ -4014,7 +4014,7 @@
     },
     "backtest.b3_exp.imbalance_expected_premium_eur_per_mwh": {
       "ci": {
-        "high": 0.6152048614378911,
+        "high": 0.6152048614378912,
         "level": 0.95,
         "low": 0.36851420771838767,
         "method": "block_bootstrap_by_delivery_day",
@@ -5211,7 +5211,7 @@
       },
       "n": 345,
       "n_counts": "delivery days",
-      "note": "B3 / B5: P&L of the headline strategy over one-shot perfect foresight at ID3_gct.",
+      "note": "B3 / B5: P&L of the headline strategy over perfect foresight with one price per quarter-hour (ID3_gct).",
       "unit": "share",
       "value": 1.045805371284204,
       "window": {

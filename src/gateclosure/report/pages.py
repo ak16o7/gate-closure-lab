@@ -249,11 +249,11 @@ def scorecard_rows(ctx: PageContext) -> list[tuple[str, str, str]]:
         ("+ continuous, naive fills (B2), k€/MW/yr", "backtest.b2.eur_per_mw_year", "keur"),
         ("+ continuous, realistic fills (B3), k€/MW/yr", "backtest.b3.eur_per_mw_year", "keur"),
         (
-            "Perfect foresight at ID3_gct, no costs (B5), k€/MW/yr",
+            "Perfect foresight, one price per quarter-hour, no costs (B5), k€/MW/yr",
             "backtest.b5.eur_per_mw_year",
             "keur",
         ),
-        ("Capture ratio B3 / B5", "backtest.capture_ratio_b3_over_b5", "share"),
+        ("B3 / B5 (B5 is not a ceiling)", "backtest.capture_ratio_b3_over_b5", "share"),
         (
             "Backtest inflation B2 - B3, k€/MW/yr",
             "backtest.inflation_b2_minus_b3_eur_per_mw_year",
@@ -429,16 +429,26 @@ def readme(ctx: PageContext) -> str:
             "€/MW/yr, and naive fills report no measurably different value"
         )
     capture = "backtest.capture_ratio_b3_over_b5"
+    window_b3 = "backtest.sensitivity.taker_price.window.b3_eur_per_mw_year"
     b5_note = (
-        "B5 trades every contract at its ID3_gct with perfect foresight and no costs. B3 trades "
-        "individual prints, which scatter around ID3_gct, so B5 is a reference rather than an "
-        "upper bound: "
+        "B5 knows every price in advance but trades each quarter-hour once, at its ID3_gct (the "
+        "average price of the contract's last three hours of trading), with no costs. B3 can "
+        "trade the same contract several times as its price moves, selling high and buying "
+        "back low, which B5 cannot. So B5 is a reference, not a ceiling: "
         + (
-            "B3 earns more than B5 (the capture ratio's interval lies above 100%)."
+            "B3 earns more than B5 (the whole interval of B3 / B5 lies above 100%)."
             if r.above(capture, 1.0)
-            else "the capture ratio's interval includes 100%."
+            else "the interval of B3 / B5 includes 100%."
             if r.above(capture, 1.0) is None
             else "here B3 stays below it."
+        )
+        + (
+            " That lead depends on the fill price. With taker fills priced from the trades "
+            f"after each decision instead of the mark, B3 earns {r.fmt(window_b3, 'keur')[0]} "
+            "€/MW/yr"
+            + (", below B5." if r.v(window_b3) < r.v("backtest.b5.eur_per_mw_year") else ".")
+            if _has(r, window_b3)
+            else ""
         )
     )
     lines = [
@@ -960,7 +970,9 @@ def methodology(ctx: PageContext) -> str:
         f"{bt.strategy.hysteresis_eur:g} € after estimated costs.",
         "- **Benchmarks:** B0 day-ahead only (ex post, price taker). B1 adds the IDAs at "
         "their realised prices. B2, B3 and B4 add the continuous market under M0, M1, and "
-        "M2/M3. B5 perfect foresight at ID3_gct with no costs.",
+        "M2/M3. B5 perfect foresight with one price per quarter-hour (the realised ID3_gct) "
+        "and no costs. It is a reference, not a ceiling, because re-trading a contract as its "
+        "price moves can earn more.",
         *(
             [
                 "- **B3_EXP (sensitivity):** B3 whose decisions price a position left open at "
@@ -1081,10 +1093,11 @@ def limitations(ctx: PageContext) -> str:
             if _has(r, B3_EXP)
             else ""
         ),
-        "7. **B5 is not a bound.** Perfect foresight at ID3_gct ignores that trades print "
-        "around ID3_gct. B3 captures "
-        f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of it (95% CI "
-        f"{r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[1]}).",
+        "7. **B5 is not a ceiling.** B5 knows every price in advance but trades each "
+        "quarter-hour once, at its ID3_gct. Re-trading a contract as its price moves can earn "
+        f"more, and B3 earns {r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[0]} of B5 "
+        f"(95% CI {r.fmt('backtest.capture_ratio_b3_over_b5', 'share')[1]}). How much of that "
+        "lead is real depends on the fill price (item 6).",
         f"8. **Markouts are defined only where the contract trades near t + h.** At +{h} min, "
         f"{r.fmt(f'flow.{solar}.markout_defined_share_h{h}', 'share')[0]} of solar volume has "
         "a reference price. The rest is not known to behave the same.",

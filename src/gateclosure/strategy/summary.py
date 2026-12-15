@@ -431,7 +431,8 @@ def _comparisons(b: _Builder) -> None:
             "capture_ratio_b3_over_b5",
             ratio_of_sums(b.per_day("B3", "pnl_eur"), b.per_day("B5", "pnl_eur")),
             "share",
-            "B3 / B5: P&L of the headline strategy over one-shot perfect foresight at ID3_gct.",
+            "B3 / B5: P&L of the headline strategy over perfect foresight with one price per "
+            "quarter-hour (ID3_gct).",
         )
     for a in ("B2", "B3"):
         if b.has(a) and b.has("B5"):

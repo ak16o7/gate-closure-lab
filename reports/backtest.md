@@ -13,7 +13,7 @@ Produced by `gateclosure backtest` on 2026-12-15. Every number below is read fro
 The headline strategy (B3: day-ahead schedule, then rolling re-optimisation in the continuous market with taker fills) earns **90.2k EUR/MW/yr** (95% CI 86.4k to 94.1k).
 That is 24.0k (22.6k to 25.3k) more than day-ahead alone, and the interval excludes zero.
 The same decision rule with naive fills (M0: the whole order at the next window's VWAP, no size limit) reports 145.3k EUR/MW/yr, 61.0% more (55.1k EUR/MW/yr): the gap between what most backtests do and the taker model.
-B3 captures 104.6% of B5, the one-shot perfect-foresight schedule at realised ID3_gct prices without costs.
+B3 earns 104.6% of B5. B5 knows every price in advance but trades each quarter-hour once, at its realised ID3_gct, without costs.
 B3 - B5 = 4.0k EUR/MW/yr (95% CI 1.6k to 6.4k), so B5 is not an upper bound here: a strategy that re-trades through the session can sell high and buy back low within a contract, which a single trade at one index price cannot.
 
 | Benchmark | EUR/MW/yr | 95% CI | Cycles/day | Discharged MWh/day | Daily P&L P5 | P95 | Worst day | Residual imbalance MWh/day | Execution cost EUR/MWh |
@@ -24,7 +24,7 @@ B3 - B5 = 4.0k EUR/MW/yr (95% CI 1.6k to 6.4k), so B5 is not an upper bound here
 | B3 B0 + continuous, M1 taker fills (headline) | 90.2k | 86.4k to 94.1k | 1.87 | 35.1 | 900 | 4,142 | 433 | 0.165 | 1.69 |
 | B4 B0 + continuous, M2 passive fills | 74.0k | 70.6k to 77.5k | 1.82 | 34.2 | 637 | 3,532 | 381 | 1.217 | -0.83 |
 | B4 B0 + continuous, M3 hybrid fills | 76.0k | 72.6k to 79.6k | 1.86 | 34.8 | 659 | 3,595 | 333 | 0.226 | 0.13 |
-| B5 perfect foresight at ID3_gct, no costs | 86.3k | 82.6k to 89.8k | 1.98 | 37.1 | 818 | 3,890 | 251 | 0.004 | n/a |
+| B5 perfect foresight, one price per quarter-hour (ID3_gct), no costs | 86.3k | 82.6k to 89.8k | 1.98 | 37.1 | 818 | 3,890 | 251 | 0.004 | n/a |
 
 ## Continuous trading with taker fills adds 24.0k EUR/MW/yr over day-ahead alone. Naive fills would report 61.0% more than the taker model
 
@@ -42,7 +42,7 @@ B3 - B5 = 4.0k EUR/MW/yr (95% CI 1.6k to 6.4k), so B5 is not an upper bound here
 | B4 M3 - B0 (hybrid) | 9,729.41 | 8,922.78 to 10,569.31 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | B2 - B3 (fill-model inflation) | 55,070.21 | 52,300.25 to 58,123.02 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | (B2 - B3) / B3 | 61.0% | 57.2% to 65.1% | 345 delivery days | 2025-10-01 to 2026-09-10 |
-| B3 / B5 (capture ratio) | 104.6% | 101.8% to 107.6% | 345 delivery days | 2025-10-01 to 2026-09-10 |
+| B3 / B5 | 104.6% | 101.8% to 107.6% | 345 delivery days | 2025-10-01 to 2026-09-10 |
 | B3 - B5 | 3,952.25 | 1,552.37 to 6,449.11 | 345 delivery days | 2025-10-01 to 2026-09-10 |
 
 ## Continuous trading beats day-ahead alone in every month

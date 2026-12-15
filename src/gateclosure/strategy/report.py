@@ -30,7 +30,7 @@ BENCH_LABELS = {
     "B3": "B3 B0 + continuous, M1 taker fills (headline)",
     "B4_M2": "B4 B0 + continuous, M2 passive fills",
     "B4_M3": "B4 B0 + continuous, M3 hybrid fills",
-    "B5": "B5 perfect foresight at ID3_gct, no costs",
+    "B5": "B5 perfect foresight, one price per quarter-hour (ID3_gct), no costs",
 }
 TAKER_LEVEL = {"mark": "mark", "last": "last trade before t", "window": "window VWAP"}
 SENSITIVITY_LABELS = {
@@ -399,14 +399,14 @@ def waterfall(n: _Numbers) -> Figure | None:
         _label_above(fig, n, "B2<br>naive backtest", "b2.eur_per_mw_year")
     if n.has("b5.eur_per_mw_year"):
         fig.add_bar(
-            x=["B5<br>perfect foresight"],
+            x=["B5<br>perfect foresight,<br>one price per QH"],
             y=[n.v("b5.eur_per_mw_year")],
             marker={"color": charts.SURFACE, "line": {"color": charts.INK, "width": 1.5}},
             showlegend=False,
             hovertemplate="B5: %{y:,.0f} EUR/MW/yr<extra></extra>",
             **_bar_error(n, "b5.eur_per_mw_year"),
         )
-        _label_above(fig, n, "B5<br>perfect foresight", "b5.eur_per_mw_year")
+        _label_above(fig, n, "B5<br>perfect foresight,<br>one price per QH", "b5.eur_per_mw_year")
     direction = "adds" if uplift >= 0 else "loses"
     title = (
         f"Continuous trading with taker fills {direction} {abs(uplift) / 1000:,.1f}k EUR/MW/yr "
@@ -925,8 +925,8 @@ def render(
         )
     if n.has("capture_ratio_b3_over_b5"):
         lines.append(
-            f"B3 captures {n.pct('capture_ratio_b3_over_b5')} of B5, the one-shot perfect-"
-            "foresight schedule at realised ID3_gct prices without costs."
+            f"B3 earns {n.pct('capture_ratio_b3_over_b5')} of B5. B5 knows every price in "
+            "advance but trades each quarter-hour once, at its realised ID3_gct, without costs."
         )
         key = "b3_minus_b5_eur_per_mw_year"
         why = (
@@ -969,7 +969,7 @@ def render(
                             False,
                         ),
                         ("inflation_b2_over_b3_share", "(B2 - B3) / B3", True),
-                        ("capture_ratio_b3_over_b5", "B3 / B5 (capture ratio)", True),
+                        ("capture_ratio_b3_over_b5", "B3 / B5", True),
                         ("b3_minus_b5_eur_per_mw_year", "B3 - B5", False),
                     ],
                 )
