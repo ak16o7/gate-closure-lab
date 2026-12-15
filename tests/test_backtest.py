@@ -393,7 +393,13 @@ def test_cash_pnl_and_schedule_reconcile(
     operator_fee = asset.operator_fee_eur_per_day(day.day)
     end_gap = d["soc_mwh"][-1] - asset.terminal_soc_share * asset.energy_mwh
     assert result.end_soc_gap_mwh == pytest.approx(end_gap, abs=1e-6)
-    assert result.end_soc_value_eur == pytest.approx(end_gap * day.da_price.mean(), abs=1e-6)
+    eta, price = asset.one_way_efficiency, day.da_price.mean()
+    end_value = (
+        end_gap * eta * (price - asset.degradation_eur_per_mwh_discharged)
+        if end_gap >= 0
+        else end_gap * price / eta
+    )
+    assert result.end_soc_value_eur == pytest.approx(end_value, abs=1e-6)
     assert result.pnl_eur == pytest.approx(
         cash - fees - operator_fee - degradation - imbalance + result.end_soc_value_eur, abs=1e-6
     )

@@ -132,7 +132,7 @@ class DayResult:
     accounting_error_eur: float
     schedule_error_mwh: float
     # Stored energy at the end of the day above (+) or below (-) the terminal state of charge,
-    # MWh, and its value at the end-of-day energy price (part of pnl_eur).
+    # MWh, and its value as grid energy (`end_of_day_value`, part of pnl_eur).
     end_soc_gap_mwh: float = 0.0
     end_soc_value_eur: float = 0.0
     detail: dict[str, object] | None = None
@@ -454,10 +454,20 @@ def imbalance_prices(
 
 
 def end_of_day_price(day: DayInput, cfg: BacktestConfig) -> float:
-    """EUR/MWh for stored energy above or below the terminal state of charge."""
+    """EUR/MWh of grid energy at the end of the day."""
     if cfg.settlement.end_of_day_energy_price == "day_ahead_mean":
         return float(np.mean(day.da_price))
     raise ValueError(f"unknown end-of-day price {cfg.settlement.end_of_day_energy_price!r}")
+
+
+def end_of_day_value(asset: AssetConfig, gap_mwh: float, price_eur_mwh: float) -> float:
+    """Value of stored energy above (+) or below (-) the terminal state of charge, as the grid
+    energy it stands for. A surplus would be sold after the discharge loss and pays
+    degradation on the way out. A shortfall would be bought back, plus the charge loss."""
+    eta = asset.one_way_efficiency
+    if gap_mwh >= 0:
+        return gap_mwh * eta * (price_eur_mwh - asset.degradation_eur_per_mwh_discharged)
+    return gap_mwh * price_eur_mwh / eta
 
 
 def settle(
@@ -473,7 +483,7 @@ def settle(
     Every quarter-hour is locked by now (`close_gates`), so the schedule below is the one the
     battery ran: it followed its positions as closely as it physically could, and imbalance is
     what it could not deliver or absorb. Energy stored above or below the terminal state of
-    charge at the end of the day is valued at the end-of-day energy price.
+    charge at the end of the day is valued as grid energy (`end_of_day_value`).
     """
     close_gates(lp, battery, day, ledger, math.inf)
     lp.set_imbalance_penalty()
@@ -493,7 +503,7 @@ def settle(
     discharge = float(plan.discharge_mw.sum() * dt_h)
     degradation = asset.degradation_eur_per_mwh_discharged * discharge
     end_gap = battery.soc_mwh - asset.terminal_soc_share * asset.energy_mwh
-    end_value = end_gap * end_of_day_price(day, cfg)
+    end_value = end_of_day_value(asset, end_gap, end_of_day_price(day, cfg))
     cash = float(ledger.cash.sum())
     fees = float(ledger.fees.sum())
     operator_fee = asset.operator_fee_eur_per_day(day.day)

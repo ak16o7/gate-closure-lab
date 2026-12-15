@@ -19,7 +19,12 @@ from gateclosure.replay.state import decision_steps, market_state
 from gateclosure.strategy import bess_lp
 from gateclosure.strategy.bess_lp import BessLp
 from gateclosure.strategy.config import load_asset_config, load_backtest_config
-from gateclosure.strategy.rolling import DayResult, quarter_hour_dispatch, run_variant
+from gateclosure.strategy.rolling import (
+    DayResult,
+    end_of_day_value,
+    quarter_hour_dispatch,
+    run_variant,
+)
 from gateclosure.strategy.runner import benchmarks
 from synthetic_day import synthetic_day
 
@@ -217,6 +222,16 @@ def test_the_battery_state_at_t_ignores_trades_after_t(day: DayInput) -> None:
         a = np.asarray(full.detail[key] if full.detail else [])[closed]
         b = np.asarray(part.detail[key] if part.detail else [])[closed]
         np.testing.assert_allclose(a, b, atol=1e-9, err_msg=key)
+
+
+def test_energy_left_at_the_end_of_the_day_is_valued_as_grid_energy() -> None:
+    price = 80.0
+    surplus = end_of_day_value(ASSET, 1.0, price)
+    shortfall = end_of_day_value(ASSET, -1.0, price)
+    assert surplus == pytest.approx(ETA * (price - ASSET.degradation_eur_per_mwh_discharged))
+    assert shortfall == pytest.approx(-price / ETA)
+    assert surplus < price < -shortfall  # a round trip through the battery never pays
+    assert end_of_day_value(ASSET, 0.0, price) == 0.0
 
 
 # Taker fills priced from the window ----------------------------------------------------------

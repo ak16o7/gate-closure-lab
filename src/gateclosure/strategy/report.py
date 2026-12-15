@@ -144,7 +144,8 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             f"{pct(asset.terminal_soc_share, 0)} (missing that costs "
             f"{cfg.strategy.terminal_soc_penalty_eur_mwh:,.0f} EUR/MWh in the LP). Energy "
             "the battery still holds above or below that at the end of the day is valued at "
-            "the day's mean day-ahead price",
+            "the day's mean day-ahead price, net of the efficiency loss (and of degradation "
+            "for a surplus)",
             "assets + backtest:strategy, settlement",
         ],
         [
@@ -777,15 +778,14 @@ def taker_price_section(n: _Numbers, cfg: BacktestConfig) -> list[str]:
             "execution-price model, not on the battery's flexibility."
         )
     elif n.v(window) < 0.5 * n.v(base):
-        text += (
-            " Most of the uplift at the mark rests on the execution-price model. What is left "
-            "at the window price is the part a taker could count on."
-        )
+        text += " Most of the uplift at the mark rests on the execution-price model."
     else:
         text += " Most of the uplift survives fills at the level the market moved to."
     text += (
-        " The truth for a real taker lies between the last trade and the window: it fills at "
-        "the book when its order arrives, which the trade data do not show."
+        " The three are scenarios, not bounds. A real taker fills against the order book "
+        "when its order arrives and could do better or worse than any of them, which trade "
+        "data cannot show. The intervals measure how much the result varies across days, not "
+        "how far the fill model may be off."
     )
     return ["## Execution price", "", text, ""]
 
@@ -881,7 +881,7 @@ def render(
         "battery follows its final position as closely as its power, state of charge and "
         "cycle budget allow, and every later decision starts from what it actually did. A day "
         f"can therefore end off the {pct(asset.terminal_soc_share, 0)} target, and that energy "
-        "is valued at the day's mean day-ahead price"
+        "is valued at the day's mean day-ahead price, net of the efficiency loss"
         + (
             f" (B3: {fmt(n.v('b3.end_soc_abs_gap_mwh_per_day'), 2)} MWh/day off target on "
             f"average, net value {fmt(n.v('b3.end_soc_value_eur_per_day'), 1)} EUR/day)."

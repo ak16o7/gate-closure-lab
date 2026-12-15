@@ -647,11 +647,11 @@ def desk_memo(ctx: PageContext) -> str:
             "measurably above zero. Test the execution price, ideally against order-book data, "
             "before counting on it."
             if rests_on_price
-            else "Keep a battery's day-ahead schedule open to the continuous market, but size "
-            "the business case on the conservative fill price. Priced from the trades in the "
-            "window after the decision, the uplift is less than half as large. The rest needs "
-            "fills close to the price the decision saw, which takes fast execution and depth "
-            "at that moment."
+            else "Keep a battery's day-ahead schedule open to the continuous market, but do not "
+            "book the uplift on one fill model. Priced from the trades in the window after the "
+            "decision, it is less than half as large, and without order-book data neither price "
+            "bounds what a real taker would get. Most of the modelled value needs fills close "
+            "to the price the decision saw."
             if mostly_price
             else "Keep a battery's day-ahead schedule open to the continuous market. The value "
             "is in re-optimising against price moves as they happen, not in forecasting the "
@@ -914,7 +914,7 @@ def methodology(ctx: PageContext) -> str:
         f"{100 * ctx.asset.terminal_soc_share:g}% (a soft target with a "
         f"{bt.strategy.terminal_soc_penalty_eur_mwh:,.0f} €/MWh penalty in the LP). What the "
         "battery still holds above or below that at the end of the day is valued at the day's "
-        "mean day-ahead price.",
+        "mean day-ahead price, net of the efficiency loss (and of degradation for a surplus).",
         f"- **Replay:** a decision clock every {bt.replay.step_minutes} minutes from the "
         "contracts' opening to the last gate closure. A decision at t sees only trades before "
         "t. A truncation-invariance test (deleting every trade after t changes nothing before "
@@ -1042,7 +1042,8 @@ def limitations(ctx: PageContext) -> str:
         "minutes before the decision, while its volume comes from the minutes after it"
         + (
             f". Priced from that window instead, B3 - B0 is {r.fmt(UPLIFT_WINDOW, 'keur')[0]} "
-            f"€/MW/yr against {r.fmt(UPLIFT, 'keur')[0]} (backtest report, Execution price)"
+            f"€/MW/yr against {r.fmt(UPLIFT, 'keur')[0]} (backtest report, Execution price). "
+            "These are two scenarios, not bounds on what a real taker would get"
             if _has(r, UPLIFT_WINDOW)
             else ""
         )

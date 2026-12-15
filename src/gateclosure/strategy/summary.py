@@ -199,7 +199,8 @@ def _variant_metrics(b: _Builder, variant: str, fee: float, edges: Sequence[int]
         f"{k}.end_soc_value_eur_per_day",
         mean_of_days(b.per_day(variant, "end_soc_value_eur")),
         "EUR/day",
-        f"{variant}: that energy valued at the day's mean day-ahead price (part of the P&L).",
+        f"{variant}: that energy valued at the day's mean day-ahead price, net of the "
+        "efficiency loss and, for a surplus, degradation (part of the P&L).",
     )
     b.put(
         f"{k}.imbalance_proxy_mwh_per_day",

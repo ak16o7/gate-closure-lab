@@ -126,7 +126,7 @@ class SettlementConfig(_Frozen):
     # proxy elsewhere. "proxy": the proxy only.
     imbalance_prices: Literal["esios", "proxy"] = "proxy"
     imbalance_premium_eur_mwh: float = Field(ge=0)
-    # Price of the energy a day ends above (or below) the terminal state of charge.
+    # Grid price for the energy a day ends above (or below) the terminal state of charge.
     end_of_day_energy_price: Literal["day_ahead_mean"] = "day_ahead_mean"
 
 

@@ -73,8 +73,9 @@ settlement:
   imbalance_premium_eur_mwh: 20.0
   # The battery is dispatched quarter-hour by quarter-hour from its final positions, so a day
   # can end off the terminal state of charge. Each day still starts at the initial one. The
-  # energy above (or below) the terminal state of charge is valued at the day's mean
-  # day-ahead price.
+  # energy above (or below) the terminal state of charge is valued as grid energy at the day's
+  # mean day-ahead price: a surplus after the discharge loss and degradation, a shortfall
+  # including the charge loss.
   end_of_day_energy_price: day_ahead_mean
 
 # One-at-a-time sensitivities around the defaults, run for B0 and B3 (make backtest SENS=1).
