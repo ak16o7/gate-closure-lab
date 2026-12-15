@@ -4,7 +4,7 @@
 
 Gate Closure Lab replays every trade of the Iberian continuous intraday market (OMIE, SIDC) to measure what a 10 MW / 20 MWh battery earns there after realistic execution: with taker fills it earns 90.2k €/MW/yr, while naive fills (all at the window VWAP, no size limit) would report 145.3k.
 
-The idea behind it: continuous intraday is less a forecasting problem than a sequential decision problem with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is market-agnostic: German EPEX trades map onto the same schema through an adapter.
+The idea behind it: continuous intraday is less a forecasting problem than a sequential decision problem ([Boukas et al., 2021](https://doi.org/10.1007/s10994-021-06020-8)) with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is market-agnostic: German EPEX trades map onto the same schema through an adapter.
 
 ## Headline scorecard
 
@@ -165,6 +165,10 @@ Requirements: [uv](https://docs.astral.sh/uv/) (it installs Python 3.12) and GNU
 - Every published number comes from `reports/results.json`, with its N, its window and a block-bootstrap confidence interval by delivery day.
 - Public outputs are aggregated by archetype. No firm names, agent codes or unit codes.
 - Network access only through the downloader (at most one request per second, cached, with a manifest). Tests and CI never touch the network.
+
+## References
+
+- Boukas, I., Ernst, D., Théate, T., Bolland, A., Huynen, A., Buchwald, M., Wynants, C. and Cornélusse, B. (2021). A deep reinforcement learning framework for continuous intraday market bidding. *Machine Learning*, 110(9), 2335-2387. [doi:10.1007/s10994-021-06020-8](https://doi.org/10.1007/s10994-021-06020-8). Preprint: [arXiv:2004.05940](https://arxiv.org/abs/2004.05940).
 
 ## Data and terms of use
 

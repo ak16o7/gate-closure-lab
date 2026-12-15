@@ -142,3 +142,11 @@ def test_figures_read_back_from_their_html_page(tmp_path: Path) -> None:
     assert list(back.data[0].x) == [1, 2, 3]
     assert list(back.data[0].y) == [4.5, -1.25, 0.0]
     assert back.data[0].name == "series"
+
+
+def test_readme_cites_the_sequential_decision_framing(ctx: pages.PageContext) -> None:
+    readme = pages.readme(ctx)
+    assert f"sequential decision problem ([Boukas et al., 2021]({pages.BOUKAS_2021_DOI}))" in readme
+    references = readme.split("## References", 1)[1].split("\n## ", 1)[0]
+    assert "*Machine Learning*, 110(9), 2335-2387" in references
+    assert pages.BOUKAS_2021_DOI in references

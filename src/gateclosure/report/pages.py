@@ -38,6 +38,7 @@ DOCS = ("desk_memo.md", "methodology.md", "limitations.md", "porting_to_germany.
 ESIOS_TOKEN = "ESIOS_TOKEN"
 FUNDAMENTALS = "analytics.fundamentals.oos_r2_components"
 REPO_URL = "https://github.com/ak16o7/gate-closure-lab"
+BOUKAS_2021_DOI = "https://doi.org/10.1007/s10994-021-06020-8"
 OUTSIDE = "analytics.outside."
 B3_EXP = "backtest.b3_exp_minus_b3_eur_per_mw_year"
 FILL_VS_LATE = "backtest.b3.fill_vs_id1_gct_eur_mwh"
@@ -450,10 +451,10 @@ def readme(ctx: PageContext) -> str:
         f"after realistic execution: {why}.",
         "",
         "The idea behind it: continuous intraday is less a forecasting problem than a sequential "
-        "decision problem with limited liquidity, a hard deadline (gate closure) and an outside "
-        "option (imbalance settlement). The edge comes from information, flexibility and "
-        "execution. The engine is market-agnostic: German EPEX trades map onto the same "
-        "schema through an adapter.",
+        f"decision problem ([Boukas et al., 2021]({BOUKAS_2021_DOI})) with limited liquidity, a "
+        "hard deadline (gate closure) and an outside option (imbalance settlement). The edge "
+        "comes from information, flexibility and execution. The engine is market-agnostic: "
+        "German EPEX trades map onto the same schema through an adapter.",
         "",
         "## Headline scorecard",
         "",
@@ -556,6 +557,14 @@ def readme(ctx: PageContext) -> str:
         "- Public outputs are aggregated by archetype. No firm names, agent codes or unit codes.",
         "- Network access only through the downloader (at most one request per second, "
         "cached, with a manifest). Tests and CI never touch the network.",
+        "",
+        "## References",
+        "",
+        "- Boukas, I., Ernst, D., Théate, T., Bolland, A., Huynen, A., Buchwald, M., Wynants, C. "
+        "and Cornélusse, B. (2021). A deep reinforcement learning framework for continuous "
+        "intraday market bidding. *Machine Learning*, 110(9), 2335-2387. "
+        f"[doi:10.1007/s10994-021-06020-8]({BOUKAS_2021_DOI}). Preprint: "
+        "[arXiv:2004.05940](https://arxiv.org/abs/2004.05940).",
         "",
         "## Data and terms of use",
         "",
