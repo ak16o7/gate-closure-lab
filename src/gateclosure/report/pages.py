@@ -477,8 +477,8 @@ def readme(ctx: PageContext) -> str:
         "The idea behind it: continuous intraday is less a forecasting problem than a sequential "
         f"decision problem ([Boukas et al., 2021]({BOUKAS_2021_DOI})) with limited liquidity, a "
         "hard deadline (gate closure) and an outside option (imbalance settlement). The edge "
-        "comes from information, flexibility and execution. The engine is market-agnostic: "
-        "German EPEX trades map onto the same schema through an adapter.",
+        "comes from information, flexibility and execution. The engine is designed such that "
+        "it is market-agnostic.",
         "",
         "## Headline scorecard",
         "",
