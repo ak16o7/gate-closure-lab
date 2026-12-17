@@ -115,13 +115,14 @@ def targets(zone_trades: pl.DataFrame, decisions: pl.DataFrame, id1_minutes: int
 
 
 def observations(features: pl.DataFrame, target: pl.DataFrame) -> pl.DataFrame:
-    """Contracts with both features and a target, with y_eur_mwh = target - vwap_tau."""
-    return (
-        features.join(target, on="delivery_start_utc")
-        .filter(pl.col("target_vwap_eur_mwh").is_not_null())
-        .with_columns(
-            (pl.col("target_vwap_eur_mwh") - pl.col("vwap_tau_eur_mwh")).alias("y_eur_mwh")
-        )
+    """Contracts with features, with y_eur_mwh = target - vwap_tau, null where the contract
+    did not trade in the target window.
+
+    Features are known at the decision, the target only later, so unscored contracts stay
+    in: the walk-forward takes each month's first decision over all of them.
+    """
+    return features.join(target, on="delivery_start_utc", how="left").with_columns(
+        (pl.col("target_vwap_eur_mwh") - pl.col("vwap_tau_eur_mwh")).alias("y_eur_mwh")
     )
 
 
@@ -148,7 +149,9 @@ def walk_forward(
         return design_matrix(frame)
 
     tested = []
-    splits = monthly_splits(obs, min_train_months, decided="decision_utc", known="gate_closure_utc")
+    splits = monthly_splits(
+        obs, min_train_months, decided="decision_utc", known="gate_closure_utc", scored="y_eur_mwh"
+    )
     for _, train, test in splits:
         y = train.get_column("y_eur_mwh").to_numpy()
         beta, *_ = np.linalg.lstsq(design(train), y, rcond=None)

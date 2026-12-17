@@ -764,16 +764,84 @@ def test_monthly_splits_leave_out_rows_known_after_the_first_test_decision() -> 
         return dt.datetime(2026, month, day, hour, tzinfo=dt.UTC)
 
     # Row 2 (April) is still open when May's first decision is made, so May never trains on it.
+    # Row 4 is May's first decision. It has no target, but it still sets the cutoff: whether
+    # it gets one depends on trades after the decision.
     obs = pl.DataFrame(
         {
-            "month": [dt.date(2026, m, 1) for m in (3, 4, 4, 5)],
-            "decided": [at(3, 1, 0), at(4, 1, 0), at(4, 30, 15), at(4, 30, 16)],
-            "known": [at(3, 1, 5), at(4, 1, 5), at(4, 30, 21), at(5, 1, 0)],
-            "row": [0, 1, 2, 3],
+            "month": [dt.date(2026, m, 1) for m in (3, 4, 4, 5, 5)],
+            "decided": [at(3, 1, 0), at(4, 1, 0), at(4, 30, 15), at(4, 30, 16), at(4, 30, 14)],
+            "known": [at(3, 1, 5), at(4, 1, 5), at(4, 30, 15), at(5, 1, 0), at(4, 30, 23)],
+            "y": [1.0, 2.0, 3.0, 4.0, None],
+            "row": [0, 1, 2, 3, 4],
         }
     )
     splits = {
-        month: train.get_column("row").to_list()
-        for month, train, _ in monthly_splits(obs, 1, decided="decided", known="known")
+        month: (train.get_column("row").to_list(), test.get_column("row").to_list())
+        for month, train, test in monthly_splits(
+            obs, 1, decided="decided", known="known", scored="y"
+        )
     }
-    assert splits == {dt.date(2026, 4, 1): [0], dt.date(2026, 5, 1): [0, 1]}
+    assert splits == {dt.date(2026, 4, 1): ([0], [1, 2]), dt.date(2026, 5, 1): ([0, 1], [3])}
+
+
+def _forecast_with_unscored_neighbour(*, late_print: bool) -> float:
+    """Forecast at 18:00 Madrid on 30 April for delivery at 01:00 on 1 May. Only the
+    midnight contract's 22:30 print, after that decision, differs between the two runs."""
+    spec = load_market_spec("ES")
+    cfg = load_analytics_config()
+    madrid = ZoneInfo("Europe/Madrid")
+    minute = dt.timedelta(minutes=1)
+    contracts, tape = [], []
+    for date, hour, da, target in [
+        ("2026-03-14", 1, 40.0, 40.0),
+        ("2026-03-15", 18, 40.0, 40.0),
+        ("2026-04-02", 18, 40.0, 40.0),
+        ("2026-04-30", 18, 50.0, 60.0),
+        ("2026-05-01", 0, 50.0, 40.0),
+        ("2026-05-01", 1, 50.0, 40.0),
+    ]:
+        day = dt.date.fromisoformat(date)
+        start = dt.datetime.combine(day, dt.time(hour), tzinfo=madrid).astimezone(dt.UTC)
+        gate = start - 60 * minute
+        contracts.append((day, start, gate, hour, day.replace(day=1), da))
+        tape.append((start, gate, gate - 361 * minute, 40.0, 1.0))
+        if hour != 0 or late_print:
+            tape.append((start, gate, gate - 30 * minute, target, 1.0))
+    cal = pl.DataFrame(
+        contracts,
+        orient="row",
+        schema=[
+            "delivery_date",
+            "delivery_start_utc",
+            "gate_closure_utc",
+            "hour_local",
+            "month",
+            "da_price_eur_mwh",
+        ],
+    )
+    trades = pl.DataFrame(
+        tape,
+        orient="row",
+        schema=[
+            "delivery_start_utc",
+            "gate_closure_utc",
+            "trade_ts_utc",
+            "price_eur_mwh",
+            "energy_mwh",
+        ],
+    )
+    times = efficiency.decision_times(cal, 360)
+    halts = halt_events(spec, cfg.auctions.halts, cal["delivery_date"].to_list())
+    features = efficiency.decision_features(
+        efficiency.trades_before(trades, times), times, halts, cfg.efficiency
+    )
+    targets = efficiency.targets(trades, times, cfg.indices.id1_minutes)
+    obs = efficiency.observations(features, targets).select(EFFICIENCY_COLUMNS)
+    forecasts = efficiency.walk_forward(obs, cfg.efficiency.min_train_months)
+    return float(forecasts.filter(pl.col("hour_local") == 1)["y_hat_eur_mwh"].item())
+
+
+def test_a_later_trade_cannot_move_the_monthly_training_cutoff() -> None:
+    assert _forecast_with_unscored_neighbour(late_print=False) == pytest.approx(
+        _forecast_with_unscored_neighbour(late_print=True), abs=1e-8
+    )

@@ -70,10 +70,15 @@ def hourly_revisions(esios: pl.DataFrame, config: FundamentalsConfig) -> pl.Data
 
 
 def observations(contracts: pl.DataFrame, revisions: pl.DataFrame, start: dt.date) -> pl.DataFrame:
-    """Contracts from `start` with an ID3_gct - DA spread and revisions for their hour."""
+    """Contracts from `start` with revisions for their hour, and their ID3_gct - DA spread,
+    null where the contract did not trade in the ID3 window.
+
+    The spread is known only after the forecast, so contracts without one stay in for the
+    walk-forward's monthly cutoff. Use `scored` for statistics of the spread itself.
+    """
     hour = pl.col("delivery_start_utc").dt.truncate("1h").cast(revisions.schema[HOUR])
     return (
-        contracts.filter((pl.col("delivery_date") >= start) & pl.col(SPREAD).is_not_null())
+        contracts.filter(pl.col("delivery_date") >= start)
         .with_columns(hour.alias(HOUR))
         .join(revisions, on=HOUR)
         .select(
@@ -91,6 +96,11 @@ def observations(contracts: pl.DataFrame, revisions: pl.DataFrame, start: dt.dat
     )
 
 
+def scored(obs: pl.DataFrame) -> pl.DataFrame:
+    """The observations with an ID3_gct - DA spread."""
+    return obs.filter(pl.col(TARGET).is_not_null())
+
+
 def _design(frame: pl.DataFrame, features: tuple[str, ...]) -> NDArray[np.float64]:
     columns = [np.ones(frame.height)]
     columns += [frame.get_column(f).to_numpy().astype(np.float64) for f in features]
@@ -106,7 +116,9 @@ def walk_forward(
     months only. With no features the forecast is the training mean.
     """
     tested = []
-    splits = monthly_splits(obs, min_train_months, decided=FORECAST_MADE, known="gate_closure_utc")
+    splits = monthly_splits(
+        obs, min_train_months, decided=FORECAST_MADE, known="gate_closure_utc", scored=TARGET
+    )
     for _, train, test in splits:
         y = train.get_column(TARGET).to_numpy()
         beta, *_ = np.linalg.lstsq(_design(train, features), y, rcond=None)

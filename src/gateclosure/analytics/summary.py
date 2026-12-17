@@ -476,14 +476,15 @@ def fundamentals_summary(agg: Aggregates, cfg: AnalyticsConfig, d: DayWindow) ->
     f_cfg = cfg.fundamentals
     if f_cfg is None or agg.revisions is None:
         return Summary({}, {})
-    obs = fundamentals.observations(agg.contracts, agg.revisions, cfg.da_quarter_hour_start)
+    all_obs = fundamentals.observations(agg.contracts, agg.revisions, cfg.da_quarter_hour_start)
+    obs = fundamentals.scored(all_obs)
     if obs.is_empty():
         return Summary({}, {})
     k = f_cfg.min_train_months
     metrics: dict[str, Metric] = {}
-    mean_only = efficiency.daily_scores(fundamentals.walk_forward(obs, (), k))
+    mean_only = efficiency.daily_scores(fundamentals.walk_forward(all_obs, (), k))
     for name, features in fundamentals.MODELS.items():
-        predicted = fundamentals.walk_forward(obs, features, k)
+        predicted = fundamentals.walk_forward(all_obs, features, k)
         if predicted.is_empty():
             continue
         scores = efficiency.daily_scores(predicted)
