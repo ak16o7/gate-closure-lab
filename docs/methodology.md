@@ -18,7 +18,7 @@ How every number in this repository is produced. Parameters are read from `confi
 
 ## Statistics
 
-- **Intervals:** 95% percentile intervals from a block bootstrap that resamples whole delivery days (2,000 resamples, seed 20261209), because trades within a day are dependent.
+- **Intervals:** 95% percentile intervals from a circular block bootstrap that resamples runs of 7 consecutive delivery days (2,000 resamples, seed 20261209). Trades within a day are dependent, and results carry over from one day to the next.
 - **N and window** accompany every statistic in `results.json`.
 - **Fitted models** are evaluated walk-forward by month (expanding window, first test month after 2 months). In-sample fits are never reported as performance.
 - **Price changes** are in €/MWh. Prices can be negative, so no log returns.
@@ -42,8 +42,8 @@ The analytics report ([reports/analytics.md](../reports/analytics.md)) covers:
 - **Physical dispatch:** in delivery order. Once a quarter-hour's gate closes its position is final, and the battery follows it as closely as its power, state of charge and cycle budget allow. Within a quarter-hour it may charge and discharge, but never more than its rated power in total. That quarter-hour is then fixed, so every later decision starts from what the battery actually did, and a test checks that its state at t does not change when every trade after t is deleted. Plans aim to end the day at 50% (a soft target with a 1,000 €/MWh penalty in the LP). What the battery still holds above or below that at the end of the day is valued at the day's mean day-ahead price, net of the efficiency loss (and of degradation for a surplus).
 - **Replay:** a decision every 15 minutes from the contracts' opening to the last gate closure. A decision at t sees only trades before t. A truncation-invariance test (deleting every trade after t changes nothing before t) enforces it.
 - **Mark:** VWAP of the last 15 minutes, else the last trade. Contracts whose last trade is older than 60 minutes are not traded.
-- **Costs:** half-spread from the Roll estimator over 60 minutes, with a fallback by minutes-to-gate-closure bucket from earlier days. Impact κσ√(q/V). OMIE's fixed operator fee per MW of available power (it charges no fee per MWh, QA report, section 14).
-- **Fill models:** M0 naive (all at the window VWAP, no size limit). M1 taker (mark ± half-spread + impact, at most 10% of window volume). M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it). M3 hybrid (M2 until 30 minutes before gate closure, then M1). Sensitivity: M1 priced from the last trade before t, or from the VWAP of the fill window itself, instead of the mark.
+- **Costs:** half-spread from the Roll estimator over 60 minutes, with a fallback by minutes-to-gate-closure bucket from the 14 delivery days ending 2 days before the traded day (the day before is still trading). Impact κσ√(q/V). OMIE's fixed operator fee per MW of available power (it charges no fee per MWh, QA report, section 14).
+- **Fill models:** M0 naive (all at the window VWAP, no size limit). M1 taker (mark ± half-spread + impact, at most 10% of window volume). M2 passive (a limit at mark ∓ half-spread fills only against trades printing through it). M3 hybrid (M2 until 30 minutes before gate closure, then M1). Sensitivity: M1 priced from the last trade before t, or from the VWAP of the fill window itself, instead of the mark. The fill window of a decision at t is [t, t + 15 min), cut at gate closure. The SPEC writes (t, t + Δ]. With that form a trade stamped exactly at the next decision time would fill an order of the earlier decision, so what happened before that time would depend on a trade not yet printed. The truncation test covers this tie.
 - **Decision rule:** a HiGHS LP re-optimises the schedule over all open contracts (rolling intrinsic) and sends orders only if the plan beats holding by more than 2 € after estimated costs.
 - **Benchmarks:** B0 day-ahead only (ex post, price taker). B1 adds the IDAs at their realised prices. B2, B3 and B4 add the continuous market under M0, M1, and M2/M3. B5 perfect foresight with one price per quarter-hour (the realised ID3_gct) and no costs. It is a reference, not a ceiling, because re-trading a contract as its price moves can earn more.
 - **B3_EXP (sensitivity):** B3 whose decisions price a position left open at the mark ± its expected imbalance premium (by local delivery hour, from earlier days only) instead of the penalty. Dispatch and settlement as B3 ([reports/backtest.md](../reports/backtest.md)).
@@ -53,8 +53,8 @@ The analytics report ([reports/analytics.md](../reports/analytics.md)) covers:
 ## Participant flow
 
 - **Archetypes** from OMIE's register of offering units (technology of each unit), mapped in `config/flow.yaml`. The blank side of a cross-border trade is its own group.
-- **Markouts:** side x (VWAP of the contract in t + h ± 2.5 min - price) for h in 5, 15, 30 minutes. ID1_gct when t + h is after gate closure. Volume-weighted, by archetype and minutes-to-gate-closure bucket.
-- **Disclosure rule:** a group or cell is published only with at least 5 agents and no agent above 50% of its volume.
+- **Markouts:** side x (VWAP of the contract in t + h ± 2.5 min - price) for h in 5, 15, 30 minutes, a window that starts after the trade. Volume-weighted, by archetype and minutes-to-gate-closure bucket. Where t + h is after gate closure the SPEC compares with ID1_gct instead. That average can include the trade itself, so it is reported apart, never pooled.
+- **Disclosure rule:** a group or cell is published only with at least 5 agents and no agent above 50% of its volume. Where published totals would let a reader solve for an empty cell (every hour's net positions sum to zero, for example), further cells are left empty until none can be.
 
 ## Portability
 
