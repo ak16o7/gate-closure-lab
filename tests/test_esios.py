@@ -339,15 +339,21 @@ def test_each_quarter_hour_takes_its_delivery_hours_revision() -> None:
         {
             "delivery_date": [dt.date(2026, 3, 30)] * 5,
             "delivery_start_utc": starts,
+            "gate_closure_utc": [s - dt.timedelta(hours=1) for s in starts],
             "month": [dt.date(2026, 3, 1)] * 5,
             "hour_local": [12] * 5,
             fundamentals.SPREAD: [1.0, 2.0, 3.0, 4.0, 5.0],
         },
-        schema_overrides={"delivery_start_utc": pl.Datetime("us", "UTC")},
+        schema_overrides={
+            "delivery_start_utc": pl.Datetime("us", "UTC"),
+            "gate_closure_utc": pl.Datetime("us", "UTC"),
+        },
     )
     obs = fundamentals.observations(contracts, revisions, dt.date(2026, 3, 1))
     assert obs.height == 4  # the fifth quarter-hour is in the next hour, without a revision
     assert obs.get_column(fundamentals.RESIDUAL).to_list() == [2.0] * 4
+    made = obs.get_column(fundamentals.FORECAST_MADE).to_list()
+    assert made == [hour - dt.timedelta(minutes=fundamentals.H3_LEAD_MINUTES)] * 4
 
 
 def test_walk_forward_fits_only_on_earlier_months() -> None:
@@ -356,8 +362,17 @@ def test_walk_forward_fits_only_on_earlier_months() -> None:
     rows = []
     for month in months:
         slope = 10.0 if month < dt.date(2026, 4, 1) else -10.0  # April breaks the relationship
+        mid = dt.datetime.combine(month.replace(day=15), dt.time(12), tzinfo=UTC)
         for x in rng.normal(0, 1, 200):
-            rows.append({"month": month, fundamentals.RESIDUAL: x, fundamentals.TARGET: slope * x})
+            rows.append(
+                {
+                    "month": month,
+                    "gate_closure_utc": mid,
+                    fundamentals.FORECAST_MADE: mid - dt.timedelta(hours=2),
+                    fundamentals.RESIDUAL: x,
+                    fundamentals.TARGET: slope * x,
+                }
+            )
     obs = pl.DataFrame(rows)
     predicted = fundamentals.walk_forward(obs, (fundamentals.RESIDUAL,), 2)
     assert sorted(predicted.get_column("month").unique().to_list()) == months[2:]

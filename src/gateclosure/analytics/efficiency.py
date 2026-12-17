@@ -17,11 +17,12 @@ Target: ID1_gct - vwap_tau. When tau is shorter than the ID1 window, part of tha
 before t and is already known. The target then uses only the part at or after t (VWAP over
 [max(t, GC - 1h), GC]), so a zero forecast is the martingale benchmark at every tau.
 
-Model: ordinary least squares, walk-forward by month with an expanding window. Out-of-sample
-R^2 = 1 - SSE(model) / SSE(zero forecast). The hit rate is the share of correct signs.
+Model: ordinary least squares, walk-forward by month with an expanding window. A training
+contract must have closed (its target is known at gate closure) before the test month's
+first decision, so the last contracts of the month before, still open then, are left out.
+Out-of-sample R^2 = 1 - SSE(model) / SSE(zero forecast). The hit rate is the share of
+correct signs.
 """
-
-import datetime as dt
 
 import numpy as np
 import polars as pl
@@ -29,6 +30,7 @@ from numpy.typing import NDArray
 
 from gateclosure.analytics.config import EfficiencyConfig
 from gateclosure.analytics.prepare import ENERGY, GCT, TS, vwap_where
+from gateclosure.analytics.splits import monthly_splits
 
 DECISION = pl.col("decision_utc")
 NUMERIC_FEATURES = (
@@ -145,15 +147,9 @@ def walk_forward(
             return np.ones((frame.height, 1))
         return design_matrix(frame)
 
-    months: list[dt.date] = sorted(obs.get_column("month").unique().to_list())
     tested = []
-    for i, month in enumerate(months):
-        if i < min_train_months:
-            continue
-        train = obs.filter(pl.col("month") < month)
-        test = obs.filter(pl.col("month") == month)
-        if train.is_empty() or test.is_empty():
-            continue
+    splits = monthly_splits(obs, min_train_months, decided="decision_utc", known="gate_closure_utc")
+    for _, train, test in splits:
         y = train.get_column("y_eur_mwh").to_numpy()
         beta, *_ = np.linalg.lstsq(design(train), y, rcond=None)
         tested.append(test.with_columns(pl.Series("y_hat_eur_mwh", design(test) @ beta)))

@@ -45,6 +45,8 @@ from gateclosure.store import (
 EFFICIENCY_COLUMNS = (
     "delivery_date",
     "delivery_start_utc",
+    "gate_closure_utc",
+    "decision_utc",
     "month",
     "hour_local",
     *efficiency.NUMERIC_FEATURES,

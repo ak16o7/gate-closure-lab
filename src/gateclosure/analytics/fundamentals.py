@@ -16,7 +16,9 @@ The revisions therefore explain the late price. They do not predict it at the wi
 start, and nothing here is a trading signal.
 
 Model: ordinary least squares, walk-forward by month with an expanding window, scored out of
-sample against the zero forecast (ID3_gct = DA) and against the training-mean forecast.
+sample against the zero forecast (ID3_gct = DA) and against the training-mean forecast. A
+training contract must have closed before the first H+3 forecast of the test month was made,
+so the last contracts of the month before, still open then, are left out.
 """
 
 import datetime as dt
@@ -26,6 +28,7 @@ import polars as pl
 from numpy.typing import NDArray
 
 from gateclosure.analytics.config import FundamentalsConfig
+from gateclosure.analytics.splits import monthly_splits
 
 SERIES = ("demand", "wind", "solar")
 REVISIONS = tuple(f"{s}_rev_gw" for s in SERIES)
@@ -34,6 +37,9 @@ HOUR = "hour_utc"
 TARGET = "y_eur_mwh"
 SPREAD = "id3_gct_minus_da_eur_mwh"
 MODELS: dict[str, tuple[str, ...]] = {"residual": (RESIDUAL,), "components": REVISIONS}
+# The H+3 forecast of an hour is made three hours before it (REE's definition).
+H3_LEAD_MINUTES = 180
+FORECAST_MADE = "forecast_made_utc"
 
 
 def hourly_revisions(esios: pl.DataFrame, config: FundamentalsConfig) -> pl.DataFrame:
@@ -73,6 +79,8 @@ def observations(contracts: pl.DataFrame, revisions: pl.DataFrame, start: dt.dat
         .select(
             "delivery_date",
             "delivery_start_utc",
+            "gate_closure_utc",
+            (pl.col(HOUR) - pl.duration(minutes=H3_LEAD_MINUTES)).alias(FORECAST_MADE),
             "month",
             "hour_local",
             pl.col(SPREAD).alias(TARGET),
@@ -97,15 +105,9 @@ def walk_forward(
     Each test month is predicted by OLS on an intercept and `features`, fitted on all earlier
     months only. With no features the forecast is the training mean.
     """
-    months: list[dt.date] = sorted(obs.get_column("month").unique().to_list())
     tested = []
-    for i, month in enumerate(months):
-        if i < min_train_months:
-            continue
-        train = obs.filter(pl.col("month") < month)
-        test = obs.filter(pl.col("month") == month)
-        if train.is_empty() or test.is_empty():
-            continue
+    splits = monthly_splits(obs, min_train_months, decided=FORECAST_MADE, known="gate_closure_utc")
+    for _, train, test in splits:
         y = train.get_column(TARGET).to_numpy()
         beta, *_ = np.linalg.lstsq(_design(train, features), y, rcond=None)
         tested.append(test.with_columns(pl.Series("y_hat_eur_mwh", _design(test, features) @ beta)))

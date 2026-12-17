@@ -22,9 +22,11 @@ from typer.testing import CliRunner
 
 from gateclosure.analytics import auctions, concentration, coupling, efficiency, indices
 from gateclosure.analytics import term_structure as ts
+from gateclosure.analytics.collect import EFFICIENCY_COLUMNS
 from gateclosure.analytics.config import load_analytics_config
 from gateclosure.analytics.prepare import contract_calendar, halt_events
 from gateclosure.analytics.report import build_charts, gate_closure_lead
+from gateclosure.analytics.splits import monthly_splits
 from gateclosure.analytics.summary import DayWindow, ratio, skill, slope
 from gateclosure.cli import app
 from gateclosure.report.results import load_results
@@ -326,9 +328,12 @@ def monthly_observations(months: int) -> pl.DataFrame:
         for i in range(60):
             day = dt.date(2026, 1 + m, 1 + i % 28)
             drift = float(rng.normal())
+            start = dt.datetime.combine(day, dt.time(i % 24), tzinfo=dt.UTC)
             rows.append(
                 {
                     "delivery_date": day,
+                    "gate_closure_utc": start - dt.timedelta(hours=1),
+                    "decision_utc": start - dt.timedelta(hours=7),
                     "month": day.replace(day=1),
                     "hour_local": i % 24,
                     "drift_eur_mwh": drift,
@@ -692,3 +697,83 @@ def test_a_store_too_small_for_the_statistics_fails_with_a_message(tmp_path: Pat
     assert "not enough data" in outcome.output
     assert (reports / "results.json").read_bytes() == before
     assert not (reports / "analytics.md").exists()
+
+
+# Walk-forward splits -------------------------------------------------------------------------
+
+
+def _late_trade_forecast(late_price: float) -> float:
+    """Forecast at 17:00 local on April 30 for May 1 00:00, with one April 30 23:00 trade at
+    21:30 priced `late_price`. That contract is still open when the May forecast is made."""
+    cfg = load_analytics_config(CONFIG)
+    tz = ZoneInfo("Europe/Madrid")
+    minute = dt.timedelta(minutes=1)
+    contracts, trades = [], []
+    for date, hour, da, target in [
+        ("2026-03-14", 0, 40.0, 40.0),
+        ("2026-03-15", 23, 40.0, 40.0),
+        ("2026-04-30", 23, 50.0, late_price),
+        ("2026-05-01", 0, 50.0, 40.0),
+    ]:
+        day = dt.date.fromisoformat(date)
+        start = dt.datetime.combine(day, dt.time(hour), tzinfo=tz).astimezone(dt.UTC)
+        gate = start - 60 * minute
+        contracts.append((day, start, gate, hour, day.replace(day=1), da))
+        trades += [(start, gate, gate - 361 * minute, 40.0, 1.0)]
+        trades += [(start, gate, gate - 30 * minute, target, 1.0)]
+    cal = pl.DataFrame(
+        contracts,
+        orient="row",
+        schema=[
+            "delivery_date",
+            "delivery_start_utc",
+            "gate_closure_utc",
+            "hour_local",
+            "month",
+            "da_price_eur_mwh",
+        ],
+    )
+    frame = pl.DataFrame(
+        trades,
+        orient="row",
+        schema=[
+            "delivery_start_utc",
+            "gate_closure_utc",
+            "trade_ts_utc",
+            "price_eur_mwh",
+            "energy_mwh",
+        ],
+    )
+    times = efficiency.decision_times(cal, 360)
+    halts = halt_events(SPEC, cfg.auctions.halts, cal["delivery_date"].to_list())
+    features = efficiency.decision_features(
+        efficiency.trades_before(frame, times), times, halts, cfg.efficiency
+    )
+    labels = efficiency.targets(frame, times, cfg.indices.id1_minutes)
+    obs = efficiency.observations(features, labels).select(EFFICIENCY_COLUMNS)
+    out = efficiency.walk_forward(obs, cfg.efficiency.min_train_months)
+    return float(out["y_hat_eur_mwh"].item())
+
+
+def test_a_forecast_ignores_contracts_still_open_when_it_is_made() -> None:
+    assert _late_trade_forecast(40.0) == pytest.approx(_late_trade_forecast(60.0))
+
+
+def test_monthly_splits_leave_out_rows_known_after_the_first_test_decision() -> None:
+    def at(month: int, day: int, hour: int) -> dt.datetime:
+        return dt.datetime(2026, month, day, hour, tzinfo=dt.UTC)
+
+    # Row 2 (April) is still open when May's first decision is made, so May never trains on it.
+    obs = pl.DataFrame(
+        {
+            "month": [dt.date(2026, m, 1) for m in (3, 4, 4, 5)],
+            "decided": [at(3, 1, 0), at(4, 1, 0), at(4, 30, 15), at(4, 30, 16)],
+            "known": [at(3, 1, 5), at(4, 1, 5), at(4, 30, 21), at(5, 1, 0)],
+            "row": [0, 1, 2, 3],
+        }
+    )
+    splits = {
+        month: train.get_column("row").to_list()
+        for month, train, _ in monthly_splits(obs, 1, decided="decided", known="known")
+    }
+    assert splits == {dt.date(2026, 4, 1): [0], dt.date(2026, 5, 1): [0, 1]}
