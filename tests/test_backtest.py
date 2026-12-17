@@ -13,19 +13,21 @@ import polars as pl
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from gateclosure.cli import app
 from gateclosure.execution.estimators import ALL_BUCKETS, daily_cost_stats, fallback_tables
 from gateclosure.execution.fills import BUY, SELL, Order, execute, fill_m0, fill_m1, fill_m2
 from gateclosure.replay.day import US_PER_MINUTE, DayInput
-from gateclosure.replay.state import MarketState, decision_steps, market_state
+from gateclosure.replay.state import MarketState, bucket_index, decision_steps, market_state
 from gateclosure.spec import load_market_spec
 from gateclosure.store import AUCTION_FILES
 from gateclosure.strategy.bess_lp import BessLp
 from gateclosure.strategy.config import (
     AssetConfig,
     BacktestConfig,
+    CostConfig,
     load_asset_config,
     load_backtest_config,
 )
@@ -281,14 +283,23 @@ def test_roll_recovers_the_half_spread_of_a_bouncing_tape() -> None:
     assert np.median(state.half_spread[live]) == pytest.approx(1.5, rel=0.35)
 
 
-def test_fill_windows_start_strictly_after_the_decision(day: DayInput) -> None:
-    state = state_of(day)
+def test_fill_windows_run_from_the_decision_to_just_before_the_next(day: DayInput) -> None:
+    tied = _with_trades_at_steps(day)
+    state = state_of(tied)
     for s in range(0, state.n_steps, 9):
-        for j in range(day.n_contracts):
+        for j in range(tied.n_contracts):
             window = slice(int(state.win_lo[s, j]), int(state.win_hi[s, j]))
-            ts = day.trade_ts_us[window]
-            assert (ts > state.steps_us[s]).all()
-            assert (ts <= min(state.steps_us[s] + 15 * US_PER_MINUTE, day.gct_us[j])).all()
+            ts = tied.trade_ts_us[window]
+            assert (ts >= state.steps_us[s]).all()
+            assert (ts < min(state.steps_us[s] + 15 * US_PER_MINUTE, tied.gct_us[j])).all()
+
+
+def test_fills_count_in_the_bucket_of_when_the_order_was_sent_upper_edge_included() -> None:
+    edges = (0, 15, 30, 60, 120)
+    minutes = np.array([15.0, 30.0, 45.0, 60.0, 75.0])
+    # Orders sent 15, 30, 45 and 60 min before gate closure all fill in the last hour.
+    assert bucket_index(minutes, edges, upper_closed=True).tolist() == [0, 1, 2, 2, 3]
+    assert bucket_index(minutes, edges).tolist() == [1, 2, 2, 3, 3]
 
 
 def test_cost_fallbacks_use_only_earlier_days() -> None:
@@ -308,14 +319,90 @@ def test_cost_fallbacks_use_only_earlier_days() -> None:
             )
     stats = daily_cost_stats(pl.DataFrame(rows), EDGES, 60)
     assert ALL_BUCKETS in stats.get_column("bucket").to_list()
-    half, _ = fallback_tables(stats, dt.date(2026, 3, 3), 14, len(EDGES))
     bucket = 3  # pairs 119.5-119.8 minutes before gate closure fall in 60-120
-    assert half[bucket] == pytest.approx(np.median([1.0, 101.0]))  # day 3's 201 is unseen
-    literal, _ = fallback_tables(stats, dt.date(2026, 3, 2), 14, len(EDGES), "median_abs_change")
+    # Day 3 is traded from day 2, while day 2's contracts still trade: only day 1 is seen.
+    half, _ = fallback_tables(stats, dt.date(2026, 3, 3), 14, len(EDGES), lag_days=2)
+    assert half[bucket] == pytest.approx(1.0)
+    later, _ = fallback_tables(stats, dt.date(2026, 3, 4), 14, len(EDGES), lag_days=2)
+    assert later[bucket] == pytest.approx(np.median([1.0, 101.0]))  # day 3's 201 is unseen
+    literal, _ = fallback_tables(
+        stats, dt.date(2026, 3, 3), 14, len(EDGES), "median_abs_change", lag_days=2
+    )
     assert literal[bucket] == pytest.approx(1.0)
+    with pytest.raises(ValueError, match="at least 2"):
+        fallback_tables(stats, dt.date(2026, 3, 3), 14, len(EDGES), lag_days=1)
+
+
+def _cost_history(day: dt.date, last_change: float) -> pl.DataFrame:
+    """Nineteen delivery days of trades 300 min before gate closure. Day D-1 moves by
+    `last_change`. Of the thirteen days before it six move by 0.5 and seven by 2.0, so over
+    D-14..D-1 the median of daily medians is decided by D-1 alone."""
+    rows = []
+    for lag in range(1, 20):
+        d = day - dt.timedelta(days=lag)
+        change = last_change if lag == 1 else (0.5 if lag < 8 else 2.0)
+        gate = dt.datetime.combine(d, dt.time(21), tzinfo=dt.UTC)
+        for k in range(6):
+            rows.append(
+                {
+                    "delivery_date": d,
+                    "delivery_start_utc": gate + dt.timedelta(hours=1),
+                    "gate_closure_utc": gate,
+                    "trade_ts_utc": gate - dt.timedelta(minutes=300) + dt.timedelta(seconds=10 * k),
+                    "price_eur_mwh": 50.0 + (k % 2) * change,
+                }
+            )
+    return pl.DataFrame(rows)
+
+
+def test_the_previous_delivery_day_never_reaches_the_fallback() -> None:
+    # Contracts for D open on D-1 while D-1's own contracts still trade. Whatever D-1's
+    # trades do later that day must not change the fallback a decision for D uses.
+    day = dt.date(2026, 3, 20)
+    edges, lookback = CFG.costs.fallback_bucket_edges_minutes, CFG.costs.fallback_lookback_days
+    stats = [daily_cost_stats(_cost_history(day, c), edges, 60) for c in (0.5, 2.0)]
+    old = [  # the window before the fix ended at D-1
+        s.filter(pl.col("delivery_date") >= day - dt.timedelta(days=lookback))
+        .filter(pl.col("bucket") == ALL_BUCKETS)
+        .get_column("median_nonzero_abs_change_eur_mwh")
+        .median()
+        for s in stats
+    ]
+    assert old[0] != old[1]  # so the data would catch a window that reaches D-1
+    lag = CFG.costs.fallback_lag_days
+    tables = [fallback_tables(s, day, lookback, len(edges), lag_days=lag) for s in stats]
+    np.testing.assert_array_equal(tables[0][0], tables[1][0])
+    np.testing.assert_array_equal(tables[0][1], tables[1][1])
+    with pytest.raises(ValidationError, match="fallback_lag_days"):
+        CostConfig.model_validate({**CFG.costs.model_dump(), "fallback_lag_days": 1})
 
 
 # No look-ahead -------------------------------------------------------------------------------
+
+
+def _with_trades_at_steps(day: DayInput, energy_mwh: float = 25.0) -> DayInput:
+    """The same day with one large trade stamped exactly at every decision step of every
+    contract it can trade at, 3 EUR/MWh above the last price before it."""
+    steps = decision_steps(day, 15).astype(np.int64)
+    offsets, all_ts, all_p, all_e = [0], [], [], []
+    for j in range(day.n_contracts):
+        rows = day.contract_trades(j)
+        ts, p, e = day.trade_ts_us[rows], day.trade_price[rows], day.trade_energy[rows]
+        extra = steps[(steps > ts[0]) & (steps < day.gct_us[j])] if ts.size else steps[:0]
+        before = p[np.searchsorted(ts, extra, side="left") - 1] + 3.0
+        merged_ts = np.concatenate([ts, extra])
+        order = np.argsort(merged_ts, kind="stable")
+        all_ts.append(merged_ts[order])
+        all_p.append(np.concatenate([p, before])[order])
+        all_e.append(np.concatenate([e, np.full(extra.size, energy_mwh)])[order])
+        offsets.append(offsets[-1] + merged_ts.size)
+    return dataclasses.replace(
+        day,
+        offsets=np.asarray(offsets, dtype=np.int64),
+        trade_ts_us=np.concatenate(all_ts),
+        trade_price=np.concatenate(all_p),
+        trade_energy=np.concatenate(all_e),
+    )
 
 
 def _orders(day: DayInput, s: int, position: np.ndarray) -> list[Order]:
@@ -343,12 +430,16 @@ def test_a_decision_is_identical_on_data_truncated_at_t(day: DayInput) -> None:
     assert checked >= 3  # the test must exercise steps that trade
 
 
-def test_a_run_on_data_cut_after_t_places_the_same_orders_up_to_t(day: DayInput) -> None:
+@pytest.mark.parametrize("tied", [False, True], ids=["random_stamps", "trades_at_every_step"])
+def test_a_run_on_data_cut_at_t_places_the_same_orders_up_to_t(day: DayInput, tied: bool) -> None:
+    # With trades stamped exactly at every decision, an earlier fill that used them would
+    # change the position the decision at t starts from.
+    day = _with_trades_at_steps(day) if tied else day
     b3 = benchmarks(ASSET, CFG)["B3"]
     full = run_variant(day, b3, CFG, state_of(day), keep_records=True)
     steps = decision_steps(day, 15)
     t = int(steps[len(steps) * 3 // 4])
-    cut = day.truncated(t + 1)  # trades up to and including t
+    cut = day.truncated(t)  # trades strictly before t
     part = run_variant(cut, b3, CFG, state_of(cut), keep_records=True)
     assert full.detail is not None
     assert part.detail is not None

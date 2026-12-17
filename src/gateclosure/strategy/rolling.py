@@ -395,7 +395,10 @@ def continuous(
             log.ordered_mwh += order.qty_mwh
             if fill.qty_mwh > 0:
                 slip = order.side * (fill.price - order.mark) * fill.qty_mwh
-                b = int(bucket_index(np.array([order.minutes_to_gct]), edges)[0])
+                # By when the order was sent, upper edge included: an order sent 60 min
+                # before gate closure fills in the last hour and counts in 30-60.
+                lead = np.array([order.minutes_to_gct])
+                b = int(bucket_index(lead, edges, upper_closed=True)[0])
                 log.slippage_eur += slip
                 log.bucket_filled[b] += fill.qty_mwh
                 log.bucket_slippage[b] += slip

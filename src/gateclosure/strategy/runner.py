@@ -242,7 +242,12 @@ def day_input(
     )
     edges = cfg.costs.fallback_bucket_edges_minutes
     half, sigma = fallback_tables(
-        stats, day, cfg.costs.fallback_lookback_days, len(edges), cfg.costs.fallback_statistic
+        stats,
+        day,
+        cfg.costs.fallback_lookback_days,
+        len(edges),
+        cfg.costs.fallback_statistic,
+        lag_days=cfg.costs.fallback_lag_days,
     )
     minutes = (cal.get_column("delivery_end_utc") - starts).dt.total_minutes().unique().to_list()
     if len(minutes) != 1:
@@ -316,7 +321,7 @@ def day_inputs(
     imbalance = published_imbalance_prices(store_dir, spec, cfg)
     if imbalance is None:
         log("backtest: residual imbalance at the proxy (no published imbalance prices)")
-    lookback = dt.timedelta(days=cfg.costs.fallback_lookback_days)
+    lookback = dt.timedelta(days=cfg.costs.fallback_lookback_days + cfg.costs.fallback_lag_days)
     if expected is not None and imbalance is not None:
         lookback = max(lookback, dt.timedelta(days=expected.lookback_days + expected.lag_days))
     excluded = set(cfg.exclude_days)

@@ -101,6 +101,9 @@ class CostConfig(_Frozen):
         "median_nonzero_abs_change"
     )
     fallback_lookback_days: int = Field(ge=1)
+    # The window ends this many days before the traded day. Contracts for D open on D-1
+    # while D-1's own contracts still trade, so 1 would let a decision see later trades.
+    fallback_lag_days: int = Field(ge=2)
     fallback_bucket_edges_minutes: tuple[int, ...] = Field(min_length=2)
     sigma_min_changes: int = Field(ge=2)
 

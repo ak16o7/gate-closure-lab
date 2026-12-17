@@ -23,8 +23,9 @@ costs:
   roll_window_minutes: 60
   roll_min_pairs: 10
   # Fallback: median |price change| between consecutive trades of a contract less than
-  # fallback_pair_seconds apart, by bucket of minutes to gate closure, from the delivery days
-  # before the one being traded (median of daily medians over fallback_lookback_days).
+  # fallback_pair_seconds apart, by bucket of minutes to gate closure (median of daily medians
+  # over fallback_lookback_days delivery days ending fallback_lag_days before the traded day).
+  # Contracts for D open on D-1 while D-1's own contracts still trade, so the lag is at least 2.
   fallback_pair_seconds: 60
   # Which |price change| the fallback takes the median of. SPEC: all pairs
   # (median_abs_change). On OMIE more than half of consecutive trades print at the same
@@ -33,6 +34,7 @@ costs:
   # pairs whose price changed (median_nonzero_abs_change). reports/backtest.md shows both.
   fallback_statistic: median_nonzero_abs_change
   fallback_lookback_days: 14
+  fallback_lag_days: 2
   fallback_bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]
   # sigma for the impact term: std of the same trade-to-trade changes over the roll window,
   # with the same fallback by bucket.

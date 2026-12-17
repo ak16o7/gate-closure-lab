@@ -16,6 +16,7 @@ import polars as pl
 from gateclosure.report import charts
 from gateclosure.report.markdown import date_list, fmt, metric_cells, pct, table
 from gateclosure.report.results import Metric, Results
+from gateclosure.stats.bootstrap import resampling_text
 from gateclosure.strategy.config import BACKTEST_CONFIG_NAME, AssetConfig, BacktestConfig
 from gateclosure.strategy.summary import PREFIX, bucket_labels, value_token
 
@@ -196,7 +197,8 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
                 else "all pairs"
             )
             + f" under {cfg.costs.fallback_pair_seconds} s apart, by minutes to gate closure, "
-            f"from the {cfg.costs.fallback_lookback_days} previous delivery days",
+            f"from the {cfg.costs.fallback_lookback_days} delivery days ending "
+            f"{cfg.costs.fallback_lag_days} days before the traded day",
             "backtest:costs",
         ],
         [
@@ -210,7 +212,7 @@ def assumptions_rows(asset: AssetConfig, cfg: BacktestConfig) -> list[list[str]]
             f"M1 price = {TAKER_LEVEL[cfg.fills.taker_price]} ± (half-spread + kappa sigma "
             f"sqrt(q/V)), kappa = {cfg.fills.impact_kappa:g}. "
             f"Fills at most π = {pct(cfg.fills.participation_cap, 0)} of the volume V in "
-            f"(t, t + Δ], M2 passive limit at mark ∓ half-spread, M3 switches to M1 "
+            f"[t, t + Δ), M2 passive limit at mark ∓ half-spread, M3 switches to M1 "
             f"{cfg.fills.hybrid_switch_minutes} min before gate closure",
             "backtest:fills",
         ],
@@ -419,7 +421,7 @@ def waterfall(n: _Numbers) -> Figure | None:
         )
     subtitle = (
         f"{_window(n, 'b3.eur_per_mw_year')} · bars: EUR per MW per year. Whiskers: 95% "
-        "day-block bootstrap. Hatched: not achievable"
+        "block bootstrap. Hatched: not achievable"
     )
     fig.update_layout(barmode="overlay", bargap=0.35)
     fig.update_yaxes(title_text="EUR per MW per year", rangemode="tozero")
@@ -514,7 +516,10 @@ def fills(n: _Numbers, frame: pl.DataFrame, edges: Sequence[int]) -> Figure | No
         )
         if n.has("b4_m2.fill_share_last_60min"):
             title += f", {n.pct('b4_m2.fill_share_last_60min')} of passive fills"
-    subtitle = f"{_window(n, 'b3.eur_per_mw_year')} · positive cost: worse than the mark"
+    subtitle = (
+        f"{_window(n, 'b3.eur_per_mw_year')} · buckets include their upper edge · positive "
+        "cost: worse than the mark"
+    )
     fig.update_layout(barmode="group")
     charts.styled(fig, title, subtitle)
     return Figure("backtest_fills", title, subtitle, fig)
@@ -888,8 +893,9 @@ def render(
             if n.has("b3.end_soc_abs_gap_mwh_per_day") and n.has("b3.end_soc_value_eur_per_day")
             else "."
         ),
-        "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
-        f"delivery days ({boot.n_resamples if boot else 'n/a'} resamples, seed "
+        "- **Intervals:** 95% percentile intervals from "
+        f"{resampling_text(boot.block_days) if boot else 'a block bootstrap over delivery days'} "
+        f"({boot.n_resamples if boot else 'n/a'} resamples, seed "
         f"{boot.seed if boot else 'n/a'}). Benchmarks run on the same days, so differences "
         "are paired by day.",
         "- **What this cannot show:** OMIE publishes trades, not orders. Every fill model is an "

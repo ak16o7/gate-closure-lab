@@ -1,5 +1,5 @@
 """Fill models M0..M3 (SPEC Phase 3). An order placed at t fills against the contract's trades
-in (t, min(t + step, GC)]. OMIE publishes trades, not orders, so every model is an
+in [t, min(t + step, GC)). OMIE publishes trades, not orders, so every model is an
 assumption about how the order would have filled against those trades.
 
 * M0, naive ("what most backtests do"): the full quantity at the window VWAP, or at the mark

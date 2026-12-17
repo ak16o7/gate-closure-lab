@@ -11,12 +11,14 @@ For every step t and contract j (arrays of shape (steps, contracts)):
 * sigma: std of the same price changes, with the same kind of fallback.
 
 These use `searchsorted(..., side="left")` at t, so a trade stamped exactly t is unseen. The
-fill window of an order placed at t is (t, min(t + step, GC)]: `win_lo:win_hi` index the
-day's trade arrays, `win_volume` and `win_vwap` summarise it. Fill windows are used to
-execute orders, never to decide them.
+fill window of an order placed at t is [t, min(t + step, GC)): `win_lo:win_hi` index the
+day's trade arrays, `win_volume` and `win_vwap` summarise it. A trade stamped exactly at the
+next decision belongs to the next window, so no fill the next decision knows about uses it.
+Fill windows are used to execute orders, never to decide them.
 """
 
 from dataclasses import dataclass
+from typing import Literal
 
 import numpy as np
 from numpy.typing import NDArray
@@ -53,9 +55,13 @@ def decision_steps(day: DayInput, step_minutes: int) -> IntArray:
     return np.arange(first, last, step, dtype=np.int64)
 
 
-def bucket_index(minutes: FloatArray, edges: tuple[int, ...]) -> IntArray:
-    """Bucket of minutes to gate closure: [edge_i, edge_{i+1}). The last bucket is open."""
-    idx = np.searchsorted(np.asarray(edges, dtype=np.float64), minutes, side="right") - 1
+def bucket_index(
+    minutes: FloatArray, edges: tuple[int, ...], *, upper_closed: bool = False
+) -> IntArray:
+    """Bucket of minutes to gate closure: [edge_i, edge_{i+1}), or (edge_i, edge_{i+1}] with
+    `upper_closed`. The last bucket is open."""
+    side: Literal["left", "right"] = "left" if upper_closed else "right"
+    idx = np.searchsorted(np.asarray(edges, dtype=np.float64), minutes, side=side) - 1
     return np.clip(idx, 0, len(edges) - 1).astype(np.int64)
 
 
@@ -144,8 +150,8 @@ def market_state(
         )
 
         end = np.minimum(t + step, day.gct_us[j])
-        f_lo = np.searchsorted(ts, t, side="right")
-        f_hi = np.maximum(np.searchsorted(ts, end, side="right"), f_lo)
+        f_lo = np.searchsorted(ts, t, side="left")
+        f_hi = np.maximum(np.searchsorted(ts, end, side="left"), f_lo)
         volume = cum_e[f_hi] - cum_e[f_lo]
         win_lo[:, j], win_hi[:, j] = base + f_lo, base + f_hi
         win_volume[:, j] = volume

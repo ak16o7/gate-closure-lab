@@ -4,8 +4,9 @@ When a contract has too few recent trades for the Roll estimator (see replay.sta
 half-spread falls back to the median |price change| between consecutive trades of a contract
 that are less than `pair_seconds` apart (over all such pairs, or only those whose price
 changed), and sigma to the std of consecutive price changes, both by bucket of minutes to gate
-closure. The table for delivery day D uses only delivery days before D: the median, over the
-`lookback_days` days before D, of each day's value.
+closure. The table for delivery day D is the median, over the `lookback_days` delivery days
+ending `lag_days` before D, of each day's value. Contracts for D open on D-1 while D-1's own
+contracts still trade, so D-1 is never in the window: `lag_days` is at least 2.
 """
 
 import datetime as dt
@@ -84,16 +85,20 @@ def fallback_tables(
     lookback_days: int,
     n_buckets: int,
     statistic: str = "median_nonzero_abs_change",
+    *,
+    lag_days: int,
 ) -> tuple[FloatArray, FloatArray]:
-    """(half_spread, sigma) by bucket for `day`, from the lookback days strictly before it.
+    """(half_spread, sigma) by bucket for `day`, from the `lookback_days` delivery days ending
+    `lag_days` before it.
 
-    NaN where no earlier day has a value: the replay then cannot price that bucket and does
-    not trade it.
+    NaN where no day in the window has a value: the replay then cannot price that bucket and
+    does not trade it.
     """
-    window = stats.filter(
-        (pl.col("delivery_date") < day)
-        & (pl.col("delivery_date") >= day - dt.timedelta(days=lookback_days))
-    )
+    if lag_days < 2:
+        raise ValueError("lag_days must be at least 2: D-1 still trades while D is traded")
+    last = day - dt.timedelta(days=lag_days)
+    first = last - dt.timedelta(days=lookback_days - 1)
+    window = stats.filter(pl.col("delivery_date").is_between(first, last))
     table = window.group_by("bucket").agg(
         pl.col(f"{statistic}_eur_mwh").drop_nulls().median().alias("half"),
         pl.col("std_change_eur_mwh").drop_nulls().median().alias("sigma"),

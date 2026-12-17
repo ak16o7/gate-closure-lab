@@ -1,8 +1,8 @@
 """Phase 3 statistics: backtest metrics for results.json and the tables behind the charts.
 
 Every benchmark runs on the same delivery days, so differences between benchmarks are paired
-by day. Each interval is a 95% percentile interval from the bootstrap that resamples whole
-delivery days (SPEC 6).
+by day. Each interval is a 95% percentile interval from the block bootstrap over delivery
+days (SPEC 6).
 """
 
 import datetime as dt
@@ -250,7 +250,7 @@ def _variant_metrics(b: _Builder, variant: str, fee: float, edges: Sequence[int]
                 f"{k}.fill_vs_window_eur_mwh",
                 ratio_of_sums(window, window_mwh),
                 "EUR/MWh",
-                f"{variant}: side x (VWAP of the trades printed in the fill window (t, t + Δ] - "
+                f"{variant}: side x (VWAP of the trades printed in the fill window [t, t + Δ) - "
                 "fill price), per MWh filled. Positive: the fill beat the trades that followed. Ex "
                 "post, never a decision input.",
             )
@@ -312,7 +312,8 @@ def _last_hour_share(b: _Builder, results: Sequence[DayResult], edges: Sequence[
             f"{key_of(variant)}.fill_share_last_60min",
             ratio_of_sums(near, total),
             "share",
-            f"{variant}: share of filled energy within {LAST_HOUR_MINUTES} min of gate closure.",
+            f"{variant}: share of filled energy from orders sent at most {LAST_HOUR_MINUTES} min "
+            "before gate closure, whose fill windows all lie in the last hour.",
         )
 
 
