@@ -12,9 +12,10 @@ import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from gateclosure.analytics.config import IndicesConfig
+from gateclosure.analytics.config import IndicesConfig, load_analytics_config
 from gateclosure.cli import app
 from gateclosure.flow import register as register_module
+from gateclosure.flow.collect import FlowData
 from gateclosure.flow.config import (
     FOREIGN,
     UNREGISTERED,
@@ -31,8 +32,10 @@ from gateclosure.flow.disclosure import (
     merge_archetypes,
 )
 from gateclosure.flow.register import latest_snapshot, parse_units
+from gateclosure.flow.summary import summarize_flow
 from gateclosure.ingest.sources import DatasetSpec, Granularity, load_source, plan_requests
 from gateclosure.spec import load_market_spec
+from gateclosure.stats.bootstrap import load_bootstrap_config
 from gateclosure.timeutil import TS_DTYPE
 from synthetic_analytics import AGENTS, build_analytics_store
 
@@ -454,3 +457,55 @@ def test_published_flow_tables_give_no_empty_cell_away() -> None:
         + [[(a, h) for h in range(24)] for a in archetypes]
     )
     assert not _recoverable(values, hidden, constraints)
+
+
+def test_a_withheld_bucket_takes_its_partial_figures_with_it() -> None:
+    """Five agents per side overall, but only one pair trades in the last 15 minutes, so the
+    0-15 cells fail the rule. The late-trade and last-hour figures add those cells up, so
+    they must not be published either."""
+    days = [dt.date(2026, 3, n) for n in (3, 4, 5)]
+    units = pl.DataFrame(
+        [
+            {"unit": f"{group}{i}", "archetype": group, "registered": True, "unmapped": False}
+            for group in ("solar", "wind")
+            for i in range(5)
+        ]
+    )
+    trades = []
+    for day in days:
+        start = dt.datetime.combine(day, dt.time(13), tzinfo=MADRID).astimezone(dt.UTC)
+        gate = start - dt.timedelta(minutes=60)
+        for i, minutes, price in [*((j, 40, 50.0) for j in range(5)), (0, 10, 62.0)]:
+            trades.append(
+                {
+                    "delivery_date": day,
+                    "delivery_start_utc": start,
+                    "gate_closure_utc": gate,
+                    "trade_ts_utc": gate - dt.timedelta(minutes=minutes),
+                    "price_eur_mwh": price,
+                    "energy_mwh": 1.0,
+                    "buy_area": "ES",
+                    "sell_area": "ES",
+                    "buy_agent": f"S{i}",
+                    "sell_agent": f"W{i}",
+                    "buy_unit": f"solar{i}",
+                    "sell_unit": f"wind{i}",
+                    "is_cross_border": False,
+                    "is_self_trade": False,
+                }
+            )
+    chunk = chunk_flow(
+        pl.DataFrame(trades), units, CFG, load_analytics_config(CONFIG).indices, MADRID
+    )
+    summary = summarize_flow(FlowData(**vars(chunk)), days, CFG, load_bootstrap_config(CONFIG))
+    last = summary.tables["markouts_by_bucket"].filter(pl.col("bucket") == "0-15")
+    assert set(last["archetype"]) == {"solar", "wind"}
+    assert last["energy_mwh"].null_count() == last.height
+    partial = (
+        ".late_share_h15",
+        ".markout_vs_id1_h15_eur_mwh",
+        "last_hour_volume",
+        "last_hour_share",
+    )
+    exposed = {key: m.value for key, m in summary.metrics.items() if key.endswith(partial)}
+    assert not exposed, exposed

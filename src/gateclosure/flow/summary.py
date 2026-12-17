@@ -101,8 +101,17 @@ def _relabelled(data: FlowData, mapping: dict[str, str]) -> FlowData:
     )
 
 
+@dataclass(frozen=True)
+class _Shown:
+    """Which of an archetype's partial figures pass disclosure control."""
+
+    sides: set[int]
+    last_hour: bool
+    late: bool
+
+
 def _archetype_metrics(
-    b: _Builder, d: FlowData, cfg: FlowConfig, a: str, label: str, allowed_sides: set[int]
+    b: _Builder, d: FlowData, cfg: FlowConfig, a: str, label: str, shown: _Shown
 ) -> None:
     cube = d.cube.filter(pl.col("archetype") == a)
     energy = b.sum(cube, "energy_mwh")
@@ -117,22 +126,23 @@ def _archetype_metrics(
         "share",
         f"{label}: share of all traded leg volume (each trade counts its buy and its sell leg).",
     )
-    b.put(
-        f"{a}.share_of_last_hour_volume",
-        ratio_of_sums(
-            b.sum(cube.filter(last), "energy_mwh"), b.sum(d.cube.filter(last), "energy_mwh")
-        ),
-        "share",
-        f"{label}: share of leg volume traded in the last {cfg.liquidity.last_hour_minutes} min "
-        "before gate closure.",
-    )
-    b.put(
-        f"{a}.own_last_hour_share",
-        ratio_of_sums(b.sum(cube.filter(last), "energy_mwh"), energy),
-        "share",
-        f"{label}: share of its own volume traded in the last "
-        f"{cfg.liquidity.last_hour_minutes} min before gate closure.",
-    )
+    if shown.last_hour:
+        b.put(
+            f"{a}.share_of_last_hour_volume",
+            ratio_of_sums(
+                b.sum(cube.filter(last), "energy_mwh"), b.sum(d.cube.filter(last), "energy_mwh")
+            ),
+            "share",
+            f"{label}: share of leg volume traded in the last "
+            f"{cfg.liquidity.last_hour_minutes} min before gate closure.",
+        )
+        b.put(
+            f"{a}.own_last_hour_share",
+            ratio_of_sums(b.sum(cube.filter(last), "energy_mwh"), energy),
+            "share",
+            f"{label}: share of its own volume traded in the last "
+            f"{cfg.liquidity.last_hour_minutes} min before gate closure.",
+        )
     b.put(
         f"{a}.buy_share",
         ratio_of_sums(b.sum(cube.filter(buy), "energy_mwh"), energy),
@@ -210,7 +220,7 @@ def _archetype_metrics(
         )
     h = cfg.markouts.headline_horizon_minutes
     late = b.sum(cube, f"late_defined_energy_mwh_{h}")
-    if late.sum() > 0:
+    if shown.late and late.sum() > 0:
         b.put(
             f"{a}.late_share_h{h}",
             ratio_of_sums(late, energy),
@@ -227,7 +237,7 @@ def _archetype_metrics(
             "kept apart from the markout.",
         )
     for side, name in ((1, "buy"), (-1, "sell")):
-        if side not in allowed_sides:
+        if side not in shown.sides:
             continue
         part = cube.filter(pl.col("side") == side)
         b.put(
@@ -362,6 +372,40 @@ def summarize_flow(
         str(r["archetype"]): int(r["agents"])
         for r in dominance(d.agents, ["archetype"]).iter_rows(named=True)
     }
+    raw_markouts = _markout_table(b, d, cfg, published)
+    markout_values = ["markout_eur_mwh", "low", "high", "defined_share", "energy_mwh"]
+    markouts, s1 = keep_allowed(
+        raw_markouts,
+        allowed_cells(d.agents, ["archetype", "bucket"], rule),
+        ["archetype", "bucket"],
+        markout_values,
+    )
+    # Each archetype's buckets add up to its published totals, and each bucket's archetypes
+    # to the market's volume by minutes to gate closure.
+    buckets = bucket_labels(cfg.markouts.bucket_edges_minutes)
+    markouts, s1b = _protect(
+        raw_markouts,
+        markouts,
+        ("archetype", "bucket"),
+        "energy_mwh",
+        markout_values,
+        [[(a, k) for k in buckets] for a in published]
+        + [[(a, k) for a in published] for k in buckets],
+    )
+    # A figure over part of an archetype's buckets (the last hour, or the trades too late for
+    # a markout) is published only if every cell it adds up is. Each published cell passes
+    # the rule, so their union does, and its total follows from the table anyway.
+    withheld = {
+        (str(r[0]), str(r[1]))
+        for r in markouts.filter(pl.col("energy_mwh").is_null())
+        .select("archetype", "bucket")
+        .iter_rows()
+    }
+    late_buckets = [
+        label
+        for label, hi in zip(buckets, cfg.markouts.bucket_edges_minutes[1:], strict=False)
+        if hi <= cfg.markouts.headline_horizon_minutes
+    ]
     sides = allowed_cells(d.agents, ["archetype", "side"], rule)
     for a in published:
         allowed_sides = (
@@ -369,7 +413,12 @@ def summarize_flow(
             if a == FOREIGN
             else set(sides.filter(pl.col("archetype") == a).get_column("side").to_list())
         )
-        _archetype_metrics(b, d, cfg, a, labels[a], allowed_sides)
+        partial = _Shown(
+            sides=allowed_sides,
+            last_hour=not any((a, k) in withheld for k in last_hour_buckets(cfg)),
+            late=not any((a, k) in withheld for k in late_buckets),
+        )
+        _archetype_metrics(b, d, cfg, a, labels[a], partial)
 
     cov = d.coverage.select(pl.exclude("delivery_date")).sum().row(0, named=True)
     identified = float(cov["identified_energy_mwh"])
@@ -394,26 +443,6 @@ def summarize_flow(
         "Archetypes published after disclosure control.",
     )
 
-    raw_markouts = _markout_table(b, d, cfg, published)
-    markout_values = ["markout_eur_mwh", "low", "high", "defined_share", "energy_mwh"]
-    markouts, s1 = keep_allowed(
-        raw_markouts,
-        allowed_cells(d.agents, ["archetype", "bucket"], rule),
-        ["archetype", "bucket"],
-        markout_values,
-    )
-    # Each archetype's buckets add up to its published totals, and each bucket's archetypes
-    # to the market's volume by minutes to gate closure.
-    buckets = bucket_labels(cfg.markouts.bucket_edges_minutes)
-    markouts, s1b = _protect(
-        raw_markouts,
-        markouts,
-        ("archetype", "bucket"),
-        "energy_mwh",
-        markout_values,
-        [[(a, k) for k in buckets] for a in published]
-        + [[(a, k) for a in published] for k in buckets],
-    )
     raw_net = _net_by_hour(b, d, published)
     by_hour, s2 = keep_allowed(
         raw_net,

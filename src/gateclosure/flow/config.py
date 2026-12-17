@@ -43,6 +43,10 @@ class MarkoutConfig(_Frozen):
         edges = self.bucket_edges_minutes
         if edges[0] != 0 or list(edges) != sorted(set(edges)):
             raise ValueError("bucket_edges_minutes must start at 0 and increase")
+        if self.headline_horizon_minutes not in edges:
+            # Trades too late for a headline markout must make up whole buckets, so that
+            # disclosure control on the buckets covers them.
+            raise ValueError("headline_horizon_minutes must be a bucket edge")
         return self
 
 
