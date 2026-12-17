@@ -9,16 +9,24 @@ from zoneinfo import ZoneInfo
 import numpy as np
 import polars as pl
 import pytest
+from pydantic import ValidationError
 from typer.testing import CliRunner
 
 from gateclosure.analytics.config import IndicesConfig
 from gateclosure.cli import app
 from gateclosure.flow import register as register_module
-from gateclosure.flow.config import FOREIGN, UNREGISTERED, DisclosureConfig, load_flow_config
+from gateclosure.flow.config import (
+    FOREIGN,
+    UNREGISTERED,
+    DisclosureConfig,
+    MarkoutConfig,
+    load_flow_config,
+)
 from gateclosure.flow.daily import TRADE_COLUMNS, archetype_table, chunk_flow, reference_prices
 from gateclosure.flow.disclosure import (
     DisclosureError,
     allowed_cells,
+    complementary_cells,
     keep_allowed,
     merge_archetypes,
 )
@@ -187,19 +195,27 @@ TRADES = [
 ]
 
 
-def test_reference_prices_use_the_contracts_own_window_then_id1_after_gate_closure() -> None:
+def test_markouts_look_forward_and_keep_id1_apart() -> None:
     trades = frame(TRADES).sort("delivery_start_utc", "trade_ts_utc")
     id1 = pl.Series([400 / 6] * 4 + [500.0] * 2)
-    refs = reference_prices(trades, (5, 15, 30), 2.5, id1)
+    refs, late = reference_prices(trades, (5, 15, 30), 2.5, id1)
     # Trade at GC-40: +5 -> [GC-37.5, GC-32.5] is empty. +15 -> trades at -26 and -24.
-    # +30 -> the trade at -10.
+    # +30 -> the trade at -10. All three land before gate closure, so nothing is late.
     assert np.isnan(refs[0, 0])
     assert refs[0, 1] == pytest.approx((60 * 1 + 70 * 3) / 4)
     assert refs[0, 2] == pytest.approx(80.0)
+    assert np.isnan(late[0]).all()
     # Trade at GC-10: +5 lands at GC-5, before gate closure, in an empty window. +15 and
-    # +30 land after gate closure, so ID1_gct.
-    assert np.isnan(refs[3, 0])
-    assert refs[3, 1:].tolist() == pytest.approx([400 / 6] * 2)
+    # +30 land after gate closure: no forward markout, and ID1_gct only in the late columns.
+    assert np.isnan(refs[3]).all()
+    assert np.isnan(late[3, 0])
+    assert late[3, 1:].tolist() == pytest.approx([400 / 6] * 2)
+
+
+def test_a_markout_window_must_start_after_the_trade() -> None:
+    m = CFG.markouts.model_dump()
+    with pytest.raises(ValidationError, match="half_window_minutes"):
+        MarkoutConfig.model_validate({**m, "half_window_minutes": min(m["horizons_minutes"])})
 
 
 def test_reference_prices_require_contract_time_order() -> None:
@@ -368,3 +384,73 @@ def test_no_agent_or_unit_code_reaches_any_output(flow_run: Path) -> None:
             text = path.read_text(encoding="utf-8")
             leaked = [c for c in codes if c in text]
             assert not leaked, f"{path.name} contains {leaked}"
+
+
+def _recoverable(values: dict, hidden: set, constraints: list) -> set:
+    """Blank cells a reader could solve for: each constraint's total is published."""
+    order = list(values)
+    cells = [c for c in order if c in hidden]
+    rows = np.array([[1.0 if c in con else 0.0 for c in cells] for con in constraints])
+    rows = rows[rows.any(axis=1)]
+    rank = np.linalg.matrix_rank(rows)
+    eye = np.eye(len(cells))
+    return {
+        c for i, c in enumerate(cells) if np.linalg.matrix_rank(np.vstack([rows, eye[i]])) == rank
+    }
+
+
+def test_one_blank_cell_in_a_zero_sum_hour_takes_a_second_one_with_it() -> None:
+    values = {("solar", 2): -2.7, ("wind", 2): 0.4, ("trading", 2): 2.3}
+    values |= {("solar", 3): -1.0, ("wind", 3): 0.5, ("trading", 3): 0.5}
+    hours = [[(a, h) for a in ("solar", "wind", "trading")] for h in (2, 3)]
+    assert _recoverable(values, {("solar", 2)}, hours) == {("solar", 2)}
+    hidden = complementary_cells(values, {("solar", 2)}, hours)
+    assert hidden == {("solar", 2), ("wind", 2)}  # the smallest |value| in that hour
+    assert not _recoverable(values, hidden, hours)
+
+
+def test_complementary_cells_also_respect_published_column_totals() -> None:
+    archetypes, hours = ("solar", "wind", "trading"), (11, 12)
+    values = {
+        (a, h): float(i + 1) for i, (a, h) in enumerate((a, h) for a in archetypes for h in hours)
+    }
+    values[("wind", 11)] = 0.1  # the cheapest partner in hour 11
+    rows = [[(a, h) for a in archetypes] for h in hours]
+    columns = [[(a, h) for h in hours] for a in archetypes]  # e.g. net over the solar hours
+    hidden = complementary_cells(values, {("solar", 11)}, rows + columns)
+    assert ("solar", 11) in hidden
+    assert len(hidden) == 4  # a 2 x 2 rectangle, the least that hides one cell here
+    assert not _recoverable(values, hidden, rows + columns)
+
+
+def test_two_blank_cells_in_one_hour_need_only_two_more() -> None:
+    archetypes = ("solar", "wind", "trading", "unregistered")
+    hours = range(6)
+    values = {
+        (a, h): (-1.0) ** h * (i + 1) * (h + 2) for i, a in enumerate(archetypes) for h in hours
+    }
+    rows = [[(a, h) for a in archetypes] for h in hours]
+    columns = [[(a, h) for h in hours] for a in archetypes]
+    hidden = complementary_cells(values, {("solar", 2), ("unregistered", 2)}, rows + columns)
+    assert len(hidden) == 4
+    assert not _recoverable(values, hidden, rows + columns)
+
+
+def test_published_flow_tables_give_no_empty_cell_away() -> None:
+    """Hours sum to zero, and each archetype's solar-hours and whole-day nets are published:
+    no empty cell of the committed net table may follow from those totals."""
+    table = pl.read_csv(CONFIG.parent / "reports" / "flow" / "net_by_hour.csv")
+    if table.get_column("net_mwh_per_day").null_count() == 0:
+        pytest.skip("no empty cell to protect")
+    lo, hi = CFG.liquidity.solar_hours
+    archetypes = table.get_column("archetype").unique(maintain_order=True).to_list()
+    values = {
+        (r["archetype"], r["hour"]): r["net_mwh_per_day"] for r in table.iter_rows(named=True)
+    }
+    hidden = {k for k, v in values.items() if v is None}
+    constraints = (
+        [[(a, h) for a in archetypes] for h in range(24)]
+        + [[(a, h) for h in range(lo, hi + 1)] for a in archetypes]
+        + [[(a, h) for h in range(24)] for a in archetypes]
+    )
+    assert not _recoverable(values, hidden, constraints)

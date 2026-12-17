@@ -1,7 +1,7 @@
 """Phase 4 statistics: archetype profiles, markouts and liquidity provision, with intervals.
 
-Every interval is a day-block bootstrap over the window (SPEC 6). Archetypes that fail the
-disclosure rule are merged first. Table cells that fail it are left empty.
+Every interval is a block bootstrap over the window's delivery days (SPEC 6). Archetypes
+that fail the disclosure rule are merged first. Table cells that fail it are left empty.
 """
 
 import datetime as dt
@@ -17,6 +17,8 @@ from gateclosure.flow.collect import FlowData
 from gateclosure.flow.config import FOREIGN, FlowConfig
 from gateclosure.flow.disclosure import (
     allowed_cells,
+    blank_cells,
+    complementary_cells,
     dominance,
     keep_allowed,
     merge_archetypes,
@@ -203,10 +205,27 @@ def _archetype_metrics(
             f"{a}.markout_defined_share_h{h}",
             ratio_of_sums(defined, energy),
             "share",
-            f"{label}: share of volume with a defined {h}-min markout (a trade in the "
-            "reference window, or ID1_gct after gate closure).",
+            f"{label}: share of volume with a defined {h}-min markout (t + {h} min at or "
+            "before gate closure and a trade in the reference window).",
         )
     h = cfg.markouts.headline_horizon_minutes
+    late = b.sum(cube, f"late_defined_energy_mwh_{h}")
+    if late.sum() > 0:
+        b.put(
+            f"{a}.late_share_h{h}",
+            ratio_of_sums(late, energy),
+            "share",
+            f"{label}: share of volume less than {h} min before gate closure, where the "
+            "SPEC compares the price with ID1_gct instead of a later price.",
+        )
+        b.put(
+            f"{a}.markout_vs_id1_h{h}_eur_mwh",
+            ratio_of_sums(b.sum(cube, f"late_markout_energy_eur_{h}"), late),
+            EUR_MWH,
+            f"{label}: side x (ID1_gct - price) for that volume. ID1_gct averages the last "
+            "hour, which can include the trade itself, so this is not a later move and is "
+            "kept apart from the markout.",
+        )
     for side, name in ((1, "buy"), (-1, "sell")):
         if side not in allowed_sides:
             continue
@@ -248,6 +267,31 @@ def _markout_table(b: _Builder, d: FlowData, cfg: FlowConfig, published: list[st
                     }
                 )
     return pl.DataFrame(rows, schema_overrides={"defined_share": pl.Float64})
+
+
+def _protect(
+    raw: pl.DataFrame,
+    kept: pl.DataFrame,
+    keys: tuple[str, str],
+    value: str,
+    values: list[str],
+    constraints: Sequence[Sequence[tuple[object, ...]]],
+) -> tuple[pl.DataFrame, int]:
+    """Blank the further cells needed so that no blanked cell follows from `constraints`.
+    Returns the table and the number of cells added."""
+    cells = raw.select(*keys, value).unique(subset=list(keys), keep="first", maintain_order=True)
+    after = kept.select(*keys, pl.col(value).alias("_kept")).unique(
+        subset=list(keys), keep="first", maintain_order=True
+    )
+    joined = cells.join(after, on=list(keys), how="left", maintain_order="left")
+    known: dict[tuple[object, ...], float | None] = {(r[0], r[1]): r[2] for r in joined.iter_rows()}
+    blank: set[tuple[object, ...]] = {
+        (r[0], r[1]) for r in joined.iter_rows() if r[2] is not None and r[3] is None
+    }
+    if not blank:
+        return kept, 0
+    extra = complementary_cells(known, blank, constraints) - blank
+    return blank_cells(kept, keys, values, extra), len(extra)
 
 
 def _net_by_hour(b: _Builder, d: FlowData, published: list[str]) -> pl.DataFrame:
@@ -350,19 +394,48 @@ def summarize_flow(
         "Archetypes published after disclosure control.",
     )
 
+    raw_markouts = _markout_table(b, d, cfg, published)
+    markout_values = ["markout_eur_mwh", "low", "high", "defined_share", "energy_mwh"]
     markouts, s1 = keep_allowed(
-        _markout_table(b, d, cfg, published),
+        raw_markouts,
         allowed_cells(d.agents, ["archetype", "bucket"], rule),
         ["archetype", "bucket"],
-        ["markout_eur_mwh", "low", "high", "defined_share", "energy_mwh"],
+        markout_values,
     )
+    # Each archetype's buckets add up to its published totals, and each bucket's archetypes
+    # to the market's volume by minutes to gate closure.
+    buckets = bucket_labels(cfg.markouts.bucket_edges_minutes)
+    markouts, s1b = _protect(
+        raw_markouts,
+        markouts,
+        ("archetype", "bucket"),
+        "energy_mwh",
+        markout_values,
+        [[(a, k) for k in buckets] for a in published]
+        + [[(a, k) for a in published] for k in buckets],
+    )
+    raw_net = _net_by_hour(b, d, published)
     by_hour, s2 = keep_allowed(
-        _net_by_hour(b, d, published),
+        raw_net,
         allowed_cells(d.agents, ["archetype", "hour"], rule).with_columns(
             pl.col("hour").cast(pl.Int64)
         ),
         ["archetype", "hour"],
         ["net_mwh_per_day", "low", "high"],
+    )
+    # Every hour's net positions sum to zero across archetypes. Each archetype's net over the
+    # solar hours is a published metric, and its net over the whole day follows from the solar
+    # path's last point or from its volume and buy share.
+    lo, hi = cfg.liquidity.solar_hours
+    by_hour, s2b = _protect(
+        raw_net,
+        by_hour,
+        ("archetype", "hour"),
+        "net_mwh_per_day",
+        ["net_mwh_per_day", "low", "high"],
+        [[(a, h) for a in published] for h in range(24)]
+        + [[(a, h) for h in range(lo, hi + 1)] for a in published]
+        + [[(a, h) for h in range(24)] for a in published],
     )
     solar = mapping.get(cfg.solar_archetype, cfg.solar_archetype)
     tables = {
@@ -377,5 +450,5 @@ def summarize_flow(
         archetypes=published,
         merged={a: t for a, t in mapping.items() if a != t},
         agents={a: agent_counts.get(a, 0) for a in published},
-        suppressed_cells=s1 + s2,
+        suppressed_cells=s1 + s1b + s2 + s2b,
     )

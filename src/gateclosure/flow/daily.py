@@ -3,8 +3,11 @@
 A trade has two legs: the buyer (side +1) and the seller (side -1). Each Iberian leg is
 classified by its unit's archetype. The blank leg of a cross-border trade is `foreign`.
 Markouts (SPEC 4, Phase 4): markout_h = side x (reference_h - price), where reference_h is
-the VWAP of the contract's trades in [t + h - w, t + h + w], or ID1_gct when t + h is after
-gate closure. Reference prices use every timed trade with a leg in the reference zone.
+the VWAP of the contract's trades in [t + h - w, t + h + w]. When t + h is after gate
+closure the SPEC takes ID1_gct instead. ID1_gct averages the last hour, which can include
+trades made before the trade itself, so that comparison is not a later move: it is kept
+apart (`late_*` columns) and never pooled with the forward markout. Reference prices use
+every timed trade with a leg in the reference zone.
 
 Outputs are per delivery day and archetype, except `agents`, which holds per-agent volume
 summed over the chunk for disclosure control. Agent codes stay in memory: nothing written
@@ -56,11 +59,13 @@ class ChunkFlow:
 
 def reference_prices(
     trades: pl.DataFrame, horizons: tuple[int, ...], half_window_minutes: float, id1: pl.Series
-) -> NDArray[np.float64]:
-    """(n_trades, n_horizons) reference prices for trades sorted by contract, then time.
+) -> tuple[NDArray[np.float64], NDArray[np.float64]]:
+    """(forward, late): (n_trades, n_horizons) reference prices for trades sorted by
+    contract, then time.
 
-    `id1` is each trade's contract ID1_gct (NaN if undefined). A window with no trade
-    gives NaN.
+    forward is the VWAP around t + h where t + h is at or before gate closure, NaN after it or
+    for a window with no trade. late is the contract's ID1_gct (`id1`, NaN if undefined) where
+    t + h is after gate closure, NaN before it.
     """
     contract = trades.get_column("delivery_start_utc").rank("dense").cast(pl.Int64).to_numpy() - 1
     ts = trades.get_column("trade_ts_utc").dt.epoch("us").to_numpy()
@@ -75,7 +80,8 @@ def reference_prices(
     cum_pe = np.concatenate([[0.0], np.cumsum(price * energy)])
     half = round(half_window_minutes * US_PER_MINUTE)
     id1_values = id1.to_numpy().astype(np.float64)
-    out = np.full((len(ts), len(horizons)), np.nan)
+    forward = np.full((len(ts), len(horizons)), np.nan)
+    late = np.full((len(ts), len(horizons)), np.nan)
     for k, h in enumerate(horizons):
         target = ts + h * US_PER_MINUTE
         lo = np.searchsorted(key, (contract << _CONTRACT_SHIFT) | (target - half - base), "left")
@@ -83,8 +89,10 @@ def reference_prices(
         e = cum_e[hi] - cum_e[lo]
         with np.errstate(invalid="ignore", divide="ignore"):
             vwap = np.where(e > 0, (cum_pe[hi] - cum_pe[lo]) / e, np.nan)
-        out[:, k] = np.where(target > gct, id1_values, vwap)
-    return out
+        after = target > gct
+        forward[:, k] = np.where(after, np.nan, vwap)
+        late[:, k] = np.where(after, id1_values, np.nan)
+    return forward, late
 
 
 def _legs(trades: pl.DataFrame, archetype_of: pl.DataFrame) -> pl.DataFrame:
@@ -131,7 +139,7 @@ def chunk_flow(
     )
     id1 = contract_indices(trades, indices).select("delivery_start_utc", "id1_gct_eur_mwh")
     trades = trades.join(id1, on="delivery_start_utc", how="left", maintain_order="left")
-    refs = reference_prices(
+    refs, late_refs = reference_prices(
         trades, m.horizons_minutes, m.half_window_minutes, trades.get_column("id1_gct_eur_mwh")
     )
     midnight = (
@@ -144,6 +152,7 @@ def chunk_flow(
     since = minutes(TS - midnight) - 60.0 * liq.path_start_hours
     trades = trades.with_columns(
         *(pl.Series(f"ref_{h}", refs[:, k]) for k, h in enumerate(m.horizons_minutes)),
+        *(pl.Series(f"late_ref_{h}", late_refs[:, k]) for k, h in enumerate(m.horizons_minutes)),
         bucket_expr(m.bucket_edges_minutes).alias("bucket"),
         START.dt.convert_time_zone(tz.key).dt.hour().cast(pl.Int8).alias("hour"),
         (since // liq.path_bin_minutes).cast(pl.Int32).alias("bin"),
@@ -167,12 +176,13 @@ def chunk_flow(
 
     marks: list[pl.Expr] = []
     for h in m.horizons_minutes:
-        markout = pl.col("side").cast(pl.Float64) * (pl.col(f"ref_{h}") - PRICE)
-        defined = markout.is_not_nan() & markout.is_not_null()
-        marks += [
-            ENERGY.filter(defined).sum().alias(f"defined_energy_mwh_{h}"),
-            (ENERGY * markout).filter(defined).sum().alias(f"markout_energy_eur_{h}"),
-        ]
+        for prefix in ("", "late_"):
+            markout = pl.col("side").cast(pl.Float64) * (pl.col(f"{prefix}ref_{h}") - PRICE)
+            defined = markout.is_not_nan() & markout.is_not_null()
+            marks += [
+                ENERGY.filter(defined).sum().alias(f"{prefix}defined_energy_mwh_{h}"),
+                (ENERGY * markout).filter(defined).sum().alias(f"{prefix}markout_energy_eur_{h}"),
+            ]
     cube = legs.group_by("delivery_date", "archetype", "side", "bucket", "hour", "xb").agg(
         ENERGY.sum().alias("energy_mwh"), pl.len().alias("legs"), *marks
     )

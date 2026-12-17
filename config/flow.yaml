@@ -93,9 +93,11 @@ disclosure:
 markouts:
   horizons_minutes: [5, 15, 30]
   headline_horizon_minutes: 15
-  # Reference price: VWAP of the contract's trades in [t + h - 2.5 min, t + h + 2.5 min].
-  # If t + h is after gate closure, ID1_gct (config/analytics.yaml indices) instead. A window
-  # with no trade leaves the markout undefined. The report gives the defined share.
+  # Reference price: VWAP of the contract's trades in [t + h - 2.5 min, t + h + 2.5 min],
+  # which starts after the trade. A window with no trade leaves the markout undefined. The
+  # report gives the defined share. If t + h is after gate closure the SPEC compares with
+  # ID1_gct (config/analytics.yaml indices). That average can include the trade itself, so it
+  # is reported apart from the markout, never pooled with it.
   half_window_minutes: 2.5
   # Minutes to gate closure at the trade, buckets [lo, hi). The last bucket is open-ended.
   bucket_edges_minutes: [0, 15, 30, 60, 120, 240, 480]

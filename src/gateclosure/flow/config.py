@@ -37,6 +37,9 @@ class MarkoutConfig(_Frozen):
     def _consistent(self) -> "MarkoutConfig":
         if self.headline_horizon_minutes not in self.horizons_minutes:
             raise ValueError("headline_horizon_minutes must be one of horizons_minutes")
+        if self.half_window_minutes >= min(self.horizons_minutes):
+            # The reference window must start after the trade, or a markout looks back.
+            raise ValueError("half_window_minutes must be shorter than every horizon")
         edges = self.bucket_edges_minutes
         if edges[0] != 0 or list(edges) != sorted(set(edges)):
             raise ValueError("bucket_edges_minutes must start at 0 and increase")

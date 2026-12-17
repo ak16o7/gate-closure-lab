@@ -17,6 +17,7 @@ from gateclosure.flow.summary import PREFIX, FlowSummary
 from gateclosure.report import charts
 from gateclosure.report.markdown import fmt, pct, table
 from gateclosure.report.results import Metric
+from gateclosure.stats.bootstrap import resampling_text
 
 FIGURES_DIR = "figures"
 TABLES_DIR = "flow"
@@ -126,7 +127,7 @@ def markout_figure(s: FlowSummary, cfg: FlowConfig) -> FlowFigure:
     )
     subtitle = (
         f"{_window(n, f'{best}.markout_h{h0}_eur_mwh')} · volume-weighted, both sides · "
-        "whiskers: 95% day-block bootstrap"
+        "whiskers: 95% block bootstrap"
     )
     fig = charts.styled(fig, title, subtitle)
     return FlowFigure("flow_markouts", title, subtitle, fig)
@@ -189,7 +190,7 @@ def last_hour_figure(s: FlowSummary, cfg: FlowConfig) -> FlowFigure:
         f"{labels[top]} carry {pct(n.v(f'{top}.share_of_last_hour_volume'), 0)} of the "
         f"volume traded in the last {minutes} min before gate closure"
     )
-    subtitle = f"{_window(n, f'{top}.share_of_volume')} · whiskers: 95% day-block bootstrap"
+    subtitle = f"{_window(n, f'{top}.share_of_volume')} · whiskers: 95% block bootstrap"
     fig = charts.styled(fig, title, subtitle)
     return FlowFigure("flow_last_hour", title, subtitle, fig)
 
@@ -294,7 +295,7 @@ def solar_path_figure(s: FlowSummary, cfg: FlowConfig) -> FlowFigure | None:
     )
     subtitle = (
         f"{_window(n, f'{solar}.share_of_volume')} · mean over days of the cumulative net "
-        "position · band: 95% day-block bootstrap"
+        "position · band: 95% block bootstrap"
     )
     fig = charts.styled(fig, title, subtitle, legend=False)
     return FlowFigure("flow_solar_path", title, subtitle, fig)
@@ -328,8 +329,9 @@ def _findings(s: FlowSummary, cfg: FlowConfig) -> list[str]:
                 f"{buys} *Implication:* solar flow is not informed flow. The side that "
                 "buys from solar sellers gains that much before spread and fees, so a desk "
                 "can quote tighter to it than to the market as a whole. "
-                f"*Caveat:* defined for {defined} of solar volume (a trade in the reference "
-                "window, or ID1_gct). The undefined rest is not known to behave the same."
+                f"*Caveat:* defined for {defined} of solar volume (at least {h} min before "
+                "gate closure, with a trade in the reference window). The undefined rest is "
+                "not known to behave the same."
             )
         elif n.sign(key) > 0:
             out.append(
@@ -484,6 +486,25 @@ def _markout_rows(s: FlowSummary, cfg: FlowConfig) -> str:
     )
 
 
+def _late_rows(s: FlowSummary, cfg: FlowConfig) -> str:
+    n = _N(s)
+    labels = cfg.labels()
+    h0 = cfg.markouts.headline_horizon_minutes
+    rows = []
+    for a in s.archetypes:
+        share, value = f"{a}.late_share_h{h0}", f"{a}.markout_vs_id1_h{h0}_eur_mwh"
+        if n.has(share) and n.has(value):
+            rows.append([labels[a], pct(n.v(share)), _signed_ci(n.m(value))])
+    return table(
+        [
+            "Archetype",
+            f"Volume less than {h0} min before gate closure",
+            "side x (ID1_gct - price), EUR/MWh (95% CI)",
+        ],
+        rows,
+    )
+
+
 def _bucket_rows(s: FlowSummary, cfg: FlowConfig) -> str:
     labels = cfg.labels()
     h0 = cfg.markouts.headline_horizon_minutes
@@ -538,13 +559,17 @@ def render(
         f"- **Disclosure rule:** a group or table cell is shown only if at least "
         f"{rule.min_agents} agents trade in it and none holds more than "
         f"{pct(rule.max_top_agent_share, 0)} of its volume. Archetypes merged: {merged}. "
-        f"Cells left empty: {s.suppressed_cells}.",
+        f"Cells left empty: {s.suppressed_cells}, counting those left empty only because "
+        "published totals would otherwise give an empty cell away.",
         "- **Self-trades** (same agent on both sides) move energy between one firm's "
         "units. They are "
         + ("left out of every flow statistic" if cfg.exclude_self_trades else "included")
         + ", and their share is reported per archetype.",
-        "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
-        "delivery days.",
+        "- **Intervals:** 95% percentile intervals from "
+        + resampling_text(
+            next((m.ci.block_days for m in s.metrics.values() if m.ci is not None), 1)
+        )
+        + ".",
         "- **What this cannot show:** OMIE publishes trades, not orders, so nothing here "
         "says who was the aggressor. A unit's technology does not say how its owner trades "
         "it, and the register is today's list, so units retired earlier are unregistered.",
@@ -574,8 +599,9 @@ def render(
             lines += [
                 "markout_h = side x (reference_h - price), side +1 for a buy and -1 for a "
                 f"sell. Here reference_h is the contract's VWAP in [t + h - {hw:g} min, t + h + "
-                f"{hw:g} min], or ID1_gct when t + h is after gate closure. Positive: the "
-                "price moved in the leg's favour.",
+                f"{hw:g} min], a window that starts after the trade. Positive: the price moved "
+                "in the leg's favour. A trade less than h min before gate closure has no later "
+                "price to compare with, so it has no markout at h.",
                 "",
                 _markout_rows(s, cfg),
                 "",
@@ -585,11 +611,12 @@ def render(
                 "",
                 _bucket_rows(s, cfg),
                 "",
-                f"For a trade less than {h0} min before gate closure, t + {h0} min is "
-                "after gate closure, so the reference is ID1_gct, the VWAP of the last "
-                "hour. That average includes trades made before the trade itself, so the "
-                "first row compares a price with the last-hour average rather than "
-                "measuring a later move.",
+                f"For a trade less than {h0} min before gate closure the SPEC compares the "
+                "price with ID1_gct, the VWAP of the last hour, instead. That average can "
+                "include trades made before the trade, and the trade itself, so it is not a "
+                "later move. It is reported apart and never pooled with the markout:",
+                "",
+                _late_rows(s, cfg),
                 "",
             ]
     coverage = s.tables["coverage_by_month"]
