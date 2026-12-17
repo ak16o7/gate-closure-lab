@@ -1,5 +1,9 @@
-# Confidence intervals (SPEC 6): block bootstrap that resamples whole delivery days.
+# Confidence intervals (SPEC 6): circular block bootstrap over whole delivery days.
 bootstrap:
   n_resamples: 2000
   level: 0.95
   seed: 20261209
+  # Consecutive delivery days per block. Daily results carry over from one day to the next
+  # (B3's daily P&L has a lag-one autocorrelation of about 0.6), so single days understate
+  # the uncertainty. Seven days is about n^(1/3) for a year of days and spans a full week.
+  block_days: 7

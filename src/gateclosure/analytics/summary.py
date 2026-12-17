@@ -1,8 +1,8 @@
 """Phase 2 statistics: the metrics for results.json and the table behind each chart.
 
 Every metric covers a stated window of complete delivery days and carries its N. Estimates
-carry a 95% percentile interval from the bootstrap that resamples whole delivery days
-(SPEC 6). Fitted models are scored out of sample only, walk-forward by month.
+carry a 95% percentile interval from the block bootstrap over delivery days (SPEC 6).
+Fitted models are scored out of sample only, walk-forward by month.
 """
 
 import datetime as dt
@@ -114,6 +114,7 @@ class DayWindow:
                 level=est.level,
                 n_resamples=est.n_resamples,
                 seed=est.seed,
+                block_days=est.block_days,
             ),
             note=note,
         )

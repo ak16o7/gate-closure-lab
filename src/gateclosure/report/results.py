@@ -41,7 +41,8 @@ class Window(_Frozen):
 
 
 class ConfidenceInterval(_Frozen):
-    """Percentile interval from a block bootstrap that resamples whole delivery days."""
+    """Percentile interval from a block bootstrap that resamples blocks of whole delivery days
+    (`block_days` consecutive days per block)."""
 
     low: float
     high: float
@@ -49,6 +50,7 @@ class ConfidenceInterval(_Frozen):
     method: Literal["block_bootstrap_by_delivery_day"] = "block_bootstrap_by_delivery_day"
     n_resamples: int = Field(ge=1)
     seed: int
+    block_days: int = Field(default=1, ge=1)
 
     @model_validator(mode="after")
     def _check_bounds(self) -> Self:

@@ -21,6 +21,7 @@ from gateclosure.report import charts
 from gateclosure.report.markdown import date_list, fmt, metric_cells, pct, table
 from gateclosure.report.results import Metric, Results
 from gateclosure.spec import GateClosureKind, MarketSpec, Scope
+from gateclosure.stats.bootstrap import resampling_text
 
 FIGURES_DIR = "figures"
 
@@ -250,7 +251,7 @@ def _fundamentals_chart(
             f"earlier months (first test month after {k} training months), scored against a "
             "zero forecast (ID3_gct = DA) and against the training mean.",
             "Bins in the chart group contracts by residual-load revision. Each point is the "
-            "bin's mean revision and mean ID3_gct - DA, with a day-block bootstrap interval.",
+            "bin's mean revision and mean ID3_gct - DA, with a block bootstrap interval.",
         ],
     )
 
@@ -287,7 +288,7 @@ def build_charts(
                 "hour before delivery"
             ),
             subtitle=_subtitle(
-                n, days_key, f"{trades} trades · 5-minute buckets · 95% day-block bootstrap band"
+                n, days_key, f"{trades} trades · 5-minute buckets · 95% block bootstrap band"
             ),
             implication=(
                 "Liquidity and price risk peak together: in the last "
@@ -930,8 +931,9 @@ def render(
         f"- **Market:** Iberian continuous intraday (SIDC, local NEMO OMIE). Price statistics "
         f"use trades with an {cfg.reference_zone} leg, as OMIE's published {cfg.reference_zone} "
         "prices do. Volume and flow statistics use every trade once.",
-        "- **Intervals:** 95% percentile intervals from a bootstrap that resamples whole "
-        f"delivery days ({boot.n_resamples if boot else 'n/a'} resamples, seed "
+        "- **Intervals:** 95% percentile intervals from "
+        f"{resampling_text(boot.block_days) if boot else 'a block bootstrap over delivery days'} "
+        f"({boot.n_resamples if boot else 'n/a'} resamples, seed "
         f"{boot.seed if boot else 'n/a'}). Fitted models are scored out of sample only, "
         "walk-forward by month.",
         "- **What this cannot show:** OMIE publishes trades, not orders, so nothing here "

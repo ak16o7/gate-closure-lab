@@ -1,1 +1,1 @@
-"""Statistics shared across phases: day-block bootstrap."""
+"""Statistics shared across phases: block bootstrap over delivery days."""

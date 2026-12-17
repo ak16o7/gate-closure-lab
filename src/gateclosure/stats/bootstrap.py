@@ -1,9 +1,15 @@
-"""Block bootstrap by delivery day (SPEC 6).
+"""Circular block bootstrap over delivery days (SPEC 6).
 
-Trades within a day are dependent, so the resampling unit is the whole delivery day. Each
-resample is a vector of day multiplicities (weights) drawn by sampling days with replacement.
-Statistics are written as functions of per-day aggregates and those weights, so a CI over tens
-of millions of trades costs a few small matrix products.
+Trades within a day are dependent, and so are neighbouring days: market conditions carry
+over from one day to the next. The resampling unit is therefore a block of `block_days`
+consecutive delivery days (Politis and Romano's circular block bootstrap). Each resample
+joins blocks that start at random days, wrapping from the last day of the window to the
+first, until it holds as many days as the window. A window shorter than two blocks uses
+blocks of half its length. With `block_days` = 1 this is the plain bootstrap of days.
+
+Each resample is a vector of day multiplicities (weights). Statistics are written as
+functions of per-day aggregates and those weights, so a CI over tens of millions of trades
+costs a few small matrix products. Days must be in date order.
 """
 
 from collections.abc import Callable
@@ -26,6 +32,7 @@ class BootstrapConfig(BaseModel):
     n_resamples: int = Field(ge=100)
     level: float = Field(gt=0, lt=1)
     seed: int
+    block_days: int = Field(default=1, ge=1)
 
 
 class _StatsConfig(BaseModel):
@@ -45,6 +52,16 @@ def load_bootstrap_config(config_dir: Path = DEFAULT_CONFIG_DIR) -> BootstrapCon
     return load_yaml_model(config_dir / "stats.yaml", _StatsConfig).bootstrap
 
 
+def resampling_text(block_days: int) -> str:
+    """How the intervals resample days, for the methods sections of the reports."""
+    if block_days > 1:
+        return (
+            f"a circular block bootstrap that resamples runs of {block_days} consecutive "
+            "delivery days"
+        )
+    return "a bootstrap that resamples whole delivery days"
+
+
 @dataclass(frozen=True)
 class Estimate:
     value: float
@@ -54,18 +71,26 @@ class Estimate:
     n_resamples: int
     seed: int
     level: float
+    block_days: int
+
+
+def block_length(n_days: int, block_days: int) -> int:
+    """Days per block: `block_days`, or half the window when it is shorter than two blocks."""
+    return max(1, min(block_days, n_days // 2))
 
 
 @lru_cache(maxsize=8)
-def day_weights(n_days: int, n_resamples: int, seed: int) -> FloatArray:
+def day_weights(n_days: int, n_resamples: int, seed: int, block_days: int = 1) -> FloatArray:
     """(n_resamples, n_days) multiplicities of each day in each resample.
 
-    Cached (one draw per window and seed). The returned array is read-only.
+    Cached (one draw per window, seed and block length). The returned array is read-only.
     """
     if n_days < 1:
         raise ValueError("bootstrap needs at least one day")
+    k = block_length(n_days, block_days)
     rng = np.random.default_rng(seed)
-    draws = rng.integers(0, n_days, size=(n_resamples, n_days))
+    starts = rng.integers(0, n_days, size=(n_resamples, -(-n_days // k)))
+    draws = ((starts[:, :, None] + np.arange(k)) % n_days).reshape(n_resamples, -1)[:, :n_days]
     weights = np.zeros((n_resamples, n_days))
     np.add.at(weights, (np.arange(n_resamples)[:, None], draws), 1.0)
     weights.flags.writeable = False
@@ -92,7 +117,9 @@ def bootstrap(
             raise UndefinedStatisticError(
                 f"the statistic is undefined on these {n_days} delivery days (no observations)"
             )
-        replicates = statistic(day_weights(n_days, config.n_resamples, config.seed))
+        replicates = statistic(
+            day_weights(n_days, config.n_resamples, config.seed, config.block_days)
+        )
     finite = replicates[np.isfinite(replicates)]
     if finite.size < min_defined_share * replicates.size:
         raise UndefinedStatisticError(
@@ -109,6 +136,7 @@ def bootstrap(
         n_resamples=config.n_resamples,
         seed=config.seed,
         level=config.level,
+        block_days=block_length(n_days, config.block_days),
     )
 
 

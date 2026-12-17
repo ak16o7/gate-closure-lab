@@ -1,4 +1,4 @@
-"""Market facts for the Phase 1 checkpoint: per-day aggregates and day-block bootstrap CIs.
+"""Market facts for the Phase 1 checkpoint: per-day aggregates and block bootstrap CIs.
 
 Every statistic covers complete delivery days only (both sessions D-1 and D built). Shares of
 volume near gate closure use trades whose timestamp is known (ambiguous DST stamps excluded).
@@ -91,6 +91,7 @@ def _metric(
             level=estimate.level,
             n_resamples=estimate.n_resamples,
             seed=estimate.seed,
+            block_days=estimate.block_days,
         )
         if ci
         else None
