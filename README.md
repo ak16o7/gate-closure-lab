@@ -4,7 +4,7 @@
 
 Gate Closure Lab replays every trade of the Iberian continuous intraday market (OMIE, SIDC) to measure what a 10 MW / 20 MWh battery earns there once its orders pay costs and take only volume that actually traded. With taker fills priced at the mark it earns 90.3k €/MW/yr, 24.0k more than its day-ahead schedule alone. With the same fills priced from the trades in the 15 minutes after each decision it earns 70.7k, 4.4k more than the day-ahead schedule. Without order-book data neither price can be confirmed, and a real taker could do worse than both. Naive fills (all at the window VWAP, no size limit) would report 145.3k.
 
-The idea behind it: continuous intraday is less a forecasting problem than a sequential decision problem ([Boukas et al., 2021](https://doi.org/10.1007/s10994-021-06020-8)) with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is market-agnostic: German EPEX trades map onto the same schema through an adapter.
+The idea behind it: continuous intraday is less a forecasting problem than a sequential decision problem ([Boukas et al., 2021](https://doi.org/10.1007/s10994-021-06020-8)) with limited liquidity, a hard deadline (gate closure) and an outside option (imbalance settlement). The edge comes from information, flexibility and execution. The engine is designed such that it is market-agnostic.
 
 ## Headline scorecard
 
