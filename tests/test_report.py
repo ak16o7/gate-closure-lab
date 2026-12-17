@@ -82,7 +82,7 @@ def _with_interval(ctx: pages.PageContext, key: str, low: float, high: float) ->
 
 def test_wording_follows_the_interval_not_the_point_estimate(ctx: pages.PageContext) -> None:
     flat = _with_interval(ctx, "backtest.inflation_b2_minus_b3_eur_per_mw_year", -1000.0, 1000.0)
-    assert "naive fills report no measurably different value" in pages.readme(flat)
+    assert "Naive fills report no measurably different value" in pages.readme(flat)
     assert "Fill models do not move" in pages.desk_memo(flat)
     none = _with_interval(ctx, "backtest.uplift_b3_minus_b0_eur_per_mw_year", -500.0, 900.0)
     assert "adds nothing measurable" in pages.desk_memo(none)

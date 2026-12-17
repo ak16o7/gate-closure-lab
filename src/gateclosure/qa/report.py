@@ -35,7 +35,7 @@ from gateclosure.report.citations import (
 from gateclosure.report.markdown import date_list, fmt, frame_table, pct, table
 from gateclosure.report.results import Metric, Window
 from gateclosure.spec import MarketSpec
-from gateclosure.stats.bootstrap import BootstrapConfig
+from gateclosure.stats.bootstrap import BootstrapConfig, resampling_text
 from gateclosure.store import (
     AUCTION_FILES,
     CONT_PRICES,
@@ -332,10 +332,8 @@ def _render(**ctx: Any) -> str:
     add("## Market facts (Phase 1 checkpoint)\n")
     interval = metrics["market.volume_per_day"].ci
     resamples = interval.n_resamples if interval else 0
-    add(
-        "95% confidence intervals from a block bootstrap that resamples delivery days "
-        f"({resamples} resamples).\n"
-    )
+    blocks = interval.block_days if interval else 1
+    add(f"95% confidence intervals from {resampling_text(blocks)} ({resamples} resamples).\n")
     add(
         table(
             ["Statistic", "Value", "Unit", "95% CI", "N (days)", "Window"],
@@ -701,10 +699,8 @@ def _render(**ctx: Any) -> str:
         "battery as a producer (`operator_fees` in `config/assets/`) and no fee per MWh. A "
         "per-MWh fee, as a representative or clearing member might charge, is a sensitivity "
         "(reports/backtest.md). The system operator's own charges (REE) are not modelled.\n"
-        "- **Imbalance prices.** Spanish imbalance prices come from REE's ESIOS API, which needs "
-        "a token this project does not have. Residual imbalance is settled at the proxy in "
-        "`config/backtest/default.yaml` (`settlement`), not at real imbalance prices.\n"
-        "- **Spread fallback.** Most consecutive trades of a contract print at the same price, "
+        + _imbalance_source(ctx["esios"])
+        + "- **Spread fallback.** Most consecutive trades of a contract print at the same price, "
         "so the SPEC's fallback (median |price change| of trades under 60 s apart) is zero. "
         "The section *Spread estimates and the fallback* in reports/backtest.md gives the numbers "
         "and the statistic used instead.\n"
@@ -815,6 +811,30 @@ def _render(**ctx: Any) -> str:
 
     # One trailing newline, as the end-of-file hook expects of committed reports.
     return "\n".join(out).rstrip() + "\n"
+
+
+def _imbalance_source(coverage: pl.DataFrame | None) -> str:
+    """Section 14's imbalance-price line, from what this run's store holds."""
+    rows = (
+        coverage.filter(pl.col("indicator").str.starts_with("imbalance"))
+        if coverage is not None
+        else None
+    )
+    if rows is None or rows.is_empty() or int(rows.get_column("present").sum()) == 0:
+        return (
+            "- **Imbalance prices.** Not in the store: REE's e·sios API needs a token (section "
+            "18). Residual imbalance is settled at the proxy in `config/backtest/default.yaml` "
+            "(`settlement`), not at real imbalance prices.\n"
+        )
+    present = int(rows.get_column("present").sum())
+    missing = int(rows.get_column("missing").sum())
+    return (
+        "- **Imbalance prices.** REE's published peninsular imbalance prices (e·sios, section "
+        f"18): {present:,} values over the window, {missing:,} missing. The backtest settles "
+        "residual imbalance at them and falls back to the proxy in "
+        "`config/backtest/default.yaml` (`settlement`) only where none is published. "
+        "reports/backtest.md gives each benchmark's share settled at published prices.\n"
+    )
 
 
 def _esios_section(coverage: pl.DataFrame | None, spec: EsiosSpec | None) -> str:
